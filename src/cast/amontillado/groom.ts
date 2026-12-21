@@ -4,7 +4,7 @@ import { blend, ease, fade, mix, mm, Piece, sides, tau, v, type Pin } from '../f
 import { fibre, flyaways, seed } from './fibres'
 import { finish, silk, stitch } from './loom'
 import type { Principal } from './sittings'
-import { removeBrows, whiskers } from './whiskers'
+import { removeAtlasHair, whiskers } from './whiskers'
 
 const { sin, cos, PI, abs } = Math
 const hair: Record<Principal, PortraitHair['dye']> = {
@@ -58,7 +58,7 @@ export function barber(f: PortraitFit, who: Principal) {
   const full = who === 'Fortunato'
   const random = seed(full ? 5724 : 2819)
   const locks = new Piece(), cheek = new Piece(), ribbon = new Piece()
-  removeBrows(f)
+  removeAtlasHair(f)
   const finishHair = fibre(f)
   f.hair.material.setValues(fibre(f, true))
   const center = f.p.head.clone().setY(f.p.eyeL.y), scalp = measure(f.face.geometry, center)

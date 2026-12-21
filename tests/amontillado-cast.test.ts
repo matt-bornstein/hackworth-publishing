@@ -133,6 +133,7 @@ function apertures(root: Group) {
       assert.equal(shut, !!blink, `${root.name} ${name}: blink`)
     }
     assert.equal(ray.intersectObject(skinned(root, 'Hair'), false).length, 0)
+    assert.equal(ray.intersectObject(skinned(root, 'Lash fibres'), false).length, 0, `${name}: obstructed pupil`)
     if (mask) {
       for (const x of [0, -.008, .008]) {
         ray.ray.origin.copy(centre).addScaledVector(v(1).transformDirection(head.matrixWorld), x)
@@ -147,11 +148,54 @@ function apertures(root: Group) {
   assert.equal(ray.intersectObject(beard, false).length, 0, 'mouth obstructed')
 }
 
+function eyelashFit(root: Group, face: SkinnedMesh, lashes: SkinnedMesh) {
+  const eye = bind(face, 'eyeL'), skin = face.geometry.attributes
+  for (const i of face.geometry.index!.array) {
+    if (skin.color.getW(i) > .95 && Math.abs(skin.position.getY(i) - eye.y) < .012 &&
+      skin.position.getZ(i) > eye.z + .0168) assert.fail('old lash card still rendered')
+  }
+  // Each shaft is seven longitudinal intervals on a four-sided section.
+  // Check opposite points on its first and last rings, not its bounds.
+  const { position, color } = lashes.geometry.attributes
+  const stride = 8 * 5, perEye = position.count / (2 * stride), shades = new Set<number>()
+  const diameter = (i: number) => v().fromBufferAttribute(position, i).distanceTo(v().fromBufferAttribute(position, i + 16))
+  assert.ok(Number.isInteger(perEye) && perEye > 100)
+  for (let i = 0; i < position.count; i += stride) {
+    const width = diameter(i), tip = diameter(i + 7)
+    assert.ok(width > .00003 && width < .0001 && tip > 0 && tip < .1 * width)
+    shades.add(color.getX(i))
+  }
+  assert.ok(shades.size > 15)
+
+  const forward = v(0, 0, 1).transformDirection(root.getObjectByName('head')!.matrixWorld)
+  const key = face.morphTargetDictionary!.blink, weights = face.morphTargetInfluences!
+  const origin = (i: number) => lashes.getVertexPosition(i, v()).lerp(lashes.getVertexPosition(i + 16, v()), .5)
+  for (const side of [0, 1]) for (const row of [.3, .82]) {
+    const i = stride * (side * perEye + Math.floor(perEye * row))
+    const rest = origin(i), tip = origin(i + 7)
+    for (const blink of [0, .5, 1, 0]) {
+      weights[key] = blink
+      const root = origin(i)
+      const ray = new Raycaster(root.clone().addScaledVector(forward, .008), forward.clone().negate(), 0, .016)
+      // The upper lid can pass in front of the lower one at closure.
+      assert.ok(ray.intersectObject(face, false).some(hit => Math.abs(hit.distance - .008) < .00038),
+        `${lashes.name}: detached follicle at ${blink}`)
+      if (blink === 1 && row === .3) {
+        assert.ok(root.distanceTo(rest) > .006, 'upper roots do not follow the lid')
+        assert.ok(origin(i + 7).sub(root).distanceTo(tip.clone().sub(rest)) > .001, 'no shaft rotation')
+      }
+    }
+    assert.ok(rest.equals(origin(i)) && tip.equals(origin(i + 7)))
+  }
+}
+
 function expressionHair(root: Group, who: Principal) {
   const face = skinned(root, 'Face'), brow = skinned(root, 'Brow fibres')
   const beard = skinned(root, who === 'Fortunato' ? 'Parted moustache' : 'Clipped beard')
+  const lashes = skinned(root, 'Lash fibres')
+  eyelashFit(root, face, lashes)
   const weights = face.morphTargetInfluences!
-  for (const name of ['Hair', 'Sideburns and down', 'Gathered queue', 'Unbound crown fibres', brow.name, beard.name]) {
+  for (const name of ['Hair', 'Sideburns and down', 'Gathered queue', 'Unbound crown fibres', brow.name, beard.name, lashes.name]) {
     const { map, normalMap } = mesh(root, name).material
     assert.ok(map instanceof DataTexture && normalMap instanceof DataTexture && map.generateMipmaps)
     assert.ok(map.image.height >= 1024 && normalMap.image.height >= 1024)
@@ -166,7 +210,7 @@ function expressionHair(root: Group, who: Principal) {
       assert.fail('old brow chart is still rendered')
     }
   }
-  for (const [m, key] of [[brow, 'brow'], [beard, 'speak']] as const) {
+  for (const [m, key] of [[brow, 'brow'], [beard, 'speak'], [lashes, 'blink']] as const) {
     assert.equal(m.morphTargetInfluences, weights)
     assert.deepEqual(m.morphTargetDictionary, face.morphTargetDictionary)
     const index = face.morphTargetDictionary![key], start = weights[index]

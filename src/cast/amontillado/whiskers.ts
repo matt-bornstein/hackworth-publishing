@@ -3,21 +3,27 @@ import type { PortraitFit } from '../portrait'
 import { blend, ease, fade, mix, mm, Piece, sides, tau, v, type Pin } from '../fitting/pattern'
 import { seed } from './fibres'
 import { form } from './forms'
+import { lashes } from './lashes'
 import { stitch } from './loom'
 import type { Principal } from './sittings'
 
 const { abs, min, max, sin, cos, PI, floor } = Math
 
-// Remove the two old atlas islands, not just the ink in their middles.
-// Seed by motion and chart, not donor vertex numbers: the nearby lashes,
-// lids, eyeballs and every expression stream must stay intact.
-export function removeBrows(f: PortraitFit) {
+// Discard the brow and lash cards by connectivity. In both heads the
+// tips of the two lash islands extend beyond the globe (16.02 mm at
+// most); the lids themselves belong to the skin chart. Keep all the
+// original vertex indices, expression streams and ocular pivots.
+export function removeAtlasHair(f: PortraitFit) {
   const { geometry, morphTargetDictionary } = f.face
   const { position, color } = geometry.attributes
   const lift = geometry.morphAttributes.position![morphTargetDictionary!.brow]
   const cards = new Set<number>(), ids = geometry.index!.array
   for (const i of ids) {
-    if (color.getW(i) > .95 && position.getY(i) > f.p.eyeL.y + .008 && lift.getY(i) > .0012) cards.add(i)
+    if (color.getW(i) <= .95) continue
+    const eye = position.getX(i) > 0 ? f.p.eyeL : f.p.eyeR
+    const h = position.getY(i) - eye.y
+    const lash = abs(h) < .012 && position.getZ(i) - eye.z > .0168
+    if (lash || h > .008 && lift.getY(i) > .0012) cards.add(i)
   }
   let count
   do {
@@ -73,7 +79,7 @@ function chart(f: PortraitFit) {
     bearings.push(tri)
     return { p: v(x, y, z + lift * mm), bind: 'head' }
   }
-  function set(name: string, cut: Piece, material: MeshPhysicalMaterialParameters) {
+  function set(name: string, cut: Piece, material: MeshPhysicalMaterialParameters, lashRoll?: number[]) {
     const m = stitch(f, name, cut, material)
     const rest = m.geometry.attributes.position.array
     const morphs = f.face.geometry.morphAttributes.position!
@@ -85,6 +91,9 @@ function chart(f: PortraitFit) {
           shaped[3 * i + j] += wa * delta.getComponent(a, j) + wb * delta.getComponent(b, j) + wc * delta.getComponent(c, j)
         }
       })
+      if (target === 'blink' && lashRoll) {
+        for (let i = 0; i < shaped.length; i++) shaped[i] += lashRoll[i]
+      }
       form(m, target, shaped)
     }
     m.userData.followsFace = true
@@ -96,6 +105,8 @@ function chart(f: PortraitFit) {
 export function whiskers(f: PortraitFit, who: Principal, finish: MeshPhysicalMaterialParameters) {
   const full = who === 'Fortunato', random = seed(full ? 6241 : 733)
   const { surface, set } = chart(f)
+  const { hairs, roll } = lashes(f, who, surface)
+  set('Lash fibres', hairs, finish, roll)
   const pigment = (silver: number) => random() < silver ?
     blend(0x8a7561, 0xb8aca1, random()) : blend(full ? 0x352019 : 0x1e1616, full ? 0x765640 : 0x4b342f, random())
   const brows = new Piece()
@@ -116,9 +127,12 @@ export function whiskers(f: PortraitFit, who: Principal, finish: MeshPhysicalMat
       const reach = (.112 + .13 * random()) * tilt * (wisp ? 1.19 : 1)
       const lift = .61 + random() * (wisp ? 1.69 : 1.03)
       const rise = (random() - .47) * (wisp ? 6.73 : 3.38) + 2.1 * (1 - tilt)
-      const ink = pigment(full ? .067 : .023)
+      const ink = blend(pigment(full ? .067 : .023), 0x987252, full ? .126 : .194)
       brows.patch(7, 1, (t, u) => {
-        const w = (u * 2 - 1) * width * (1 - .88 * t ** 1.6)
+        // Keep both embedded roots exactly in place, thinning the shaft
+        // as it emerges. The dark-haired sitter needs the lighter touch.
+        const taper = mix(1, full ? .68 : .54, ease(0, .16, t))
+        const w = (u * 2 - 1) * width * (1 - .88 * t ** 1.6) * taper
         const r = s + min(1.058 - s, reach) * t
         const x = inner + span * r - (1 - tilt) * w
         const y = arch(r) + root * (1 - .78 * t) + 1.13 * sin(PI * t) + rise * t + w
