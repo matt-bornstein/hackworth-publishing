@@ -81,7 +81,10 @@ stage business, discoveries and the music are never added to the reading.
   turns. [Iris, eyelid and skin details](../../cast/amontillado/dermis/README.md)
   follow changes of expression and light. Contacts are solved on the fitted
   bodies. The [two grips](grip.ts) let the second hand close around the
-  narrow neck of the bottle before the first slides away.
+  narrow neck of the bottle before the first slides away. On the throw,
+  follow the neck's rotation briefly, clear the belly and return to
+  meet the descending handle. The [glass checks](../../../tests/amontillado-wine.test.ts)
+  sample the fingertips, signet and face throughout the spin.
 - The [props](props.ts), fuel, occlusion and [air](air.ts) follow those poses.
   The [music and effects](audio.ts) follow the same text; seeking past an
   event doesn't replay a backlog of impacts. The quay players and synthesizer

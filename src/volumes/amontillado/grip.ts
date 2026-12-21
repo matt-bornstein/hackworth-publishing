@@ -1,4 +1,5 @@
 import { Euler, Quaternion, type Bone } from 'three'
+import type { Player } from './players'
 
 // Local rotations (radians, knuckle to nail) fitted against the actual
 // skinned fingertips of both principals. The 33 mm shaft passes across
@@ -30,4 +31,12 @@ const joints = closed.flatMap((finger,i)=>finger.map((bend,j)=>({
 
 export function closeGrip(bones:Record<string,Bone>, weight:number) {
   for (const {name,ready,hold} of joints) bones[name].quaternion.slerpQuaternions(ready,hold,weight)
+}
+
+// The high pinch on the flagon brings the loop up against the index.
+// As Fortunato crouches he straightens that finger before sliding his
+// hand up. Keep the load on the thumb and the other three fingers.
+const extended = [[.070,-.154,-.038],[.098,.129,.128],[.080,.103,.105]].map(turn)
+export function clearLoop(player: Player, weight: number) {
+  for (const [i,q] of extended.entries()) player.part(`f2${i+1}R`).quaternion.slerp(q,weight)
 }
