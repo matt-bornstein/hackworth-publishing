@@ -99,7 +99,7 @@ test('the three pre-Poe caption-only recordings retain their keys and never retr
     gatsby: '8d5855db8052977b59a4db56d37121f71a29c7c51aab6c94745a121085e0d4da',
     leagues: '4b415cea8177fa3b977ecb497951011563447383c71c1780e6ed08f810a40ca6',
     'time-machine': 'feb6ca728225fdd747222f1797a0ca6f7f7062540ffc6a44a557f60e0cfbdec8',
-  } satisfies Record<Exclude<SpokenTitle, 'amontillado'>, string>
+  } satisfies Record<Extract<SpokenTitle, 'gatsby' | 'leagues' | 'time-machine'>, string>
   const cache = recordingCache(async () => db)
   const upstream = t.mock.method(globalThis,'fetch',()=>assert.fail('unexpected synthesis'))
   for (const book of Object.keys(historical) as (keyof typeof historical)[]) {
@@ -135,8 +135,9 @@ test('only successful generations are stored, keyed by voice, settings, text and
   assert.equal((await read(take)).status,200)
   assert.equal((await read(take)).status,200)
   assert.equal(upstream.mock.callCount(),4)
-  // The same phrase and caption offsets have four distinct recordings.
-  for (const book of Object.keys(voices) as SpokenTitle[]) {
+  // The same phrase and caption offsets have a distinct recording per voice.
+  const books = Object.keys(voices) as SpokenTitle[]
+  for (const book of books) {
     const phrase = await fixtureTake(t, book, text)
     const before = upstream.mock.callCount()
     assert.equal((await read(phrase)).status, 200, book)
@@ -149,8 +150,8 @@ test('only successful generations are stored, keyed by voice, settings, text and
   t.after(() => { Object.assign(voice.settings,{speed:original}) })
   Object.assign(voice.settings,{speed:.95})
   await read(take)
-  assert.equal(upstream.mock.callCount(),10)
-  assert.equal((await db.query('select fingerprint from narration_clips')).length,7)
+  assert.equal(upstream.mock.callCount(),6+books.length)
+  assert.equal((await db.query('select fingerprint from narration_clips')).length,3+books.length)
 })
 
 test('an unavailable database never turns a replay into another paid generation', async t => {

@@ -79,5 +79,5 @@ test('every setting can be cued directly or rewound without fetching speech', t 
       }
     }
   }
-  assert.equal(visits, 468)
+  assert.equal(visits, 661)
 })

@@ -14,6 +14,8 @@ test('each binding and its catalog sample use the assigned server voice and Flas
       sample: 'e6206d1a-0721-4787-aafb-06a6e705cac5' },
     amontillado: { name: 'Callum', voice: 'N2lVS1w4EtoT3dr4eOWO', stability: .71, speed: .95,
       sample: 'ac833bd8-ffda-4938-9ebc-b0f99ca25481' },
+    'peter-pan': { name: 'Lily', voice: 'pFZP5JQG7iQjIQuC4Bku', stability: .61, speed: .97,
+      sample: '89b68b35-b3dd-4348-a84a-a3c13a3c2b30' },
   }
   const ids = collection(() => {}, () => {}).map(({ book }) => book.id)
   assert.deepEqual(ids, Object.keys(expected))

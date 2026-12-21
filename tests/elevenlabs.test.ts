@@ -212,7 +212,7 @@ test('an expired session never starts the system voice and ElevenLabs can resume
 test('full chapter takes stay inside a single visit and preserve every text offset', () => {
   const tracks = collection(() => {}, () => {}).flatMap(({ book }) =>
     book.id === 'gatsby' ? book.readings : includedReading(book.id))
-  assert.equal(tracks.length, 73)
+  assert.equal(tracks.length, 90)
   for (const track of tracks) {
     const takes = planTakes(track)
     assert.ok(track.changes.every(cut => takes.some(take => take.first === cut)))

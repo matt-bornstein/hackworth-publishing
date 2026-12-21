@@ -46,7 +46,7 @@ const cursor = new SceneCursor(canvas, mode => {
   if (engine && !theatre.hidden) showMouseHint()
 })
 const readingPanel = new ReadingPanel(() => cursor.unlock(), at => seekPassage(at, true))
-const bookshelf = new Bookshelf(collection((selected, index, pointerType) => {
+const editions = collection((selected, index, pointerType) => {
   if (!bookshelf.opened || transitioning || bookshelf.selected?.book !== selected) return
   if (pointerType === 'mouse' || (!pointerType && matchMedia('(pointer: fine)').matches)) {
     cursor.lock('chapter')
@@ -67,7 +67,8 @@ const bookshelf = new Bookshelf(collection((selected, index, pointerType) => {
     panel.style.setProperty('--case',binding.cloth)
   }
   void go(index, 0)
-}, about), opening => {
+}, about)
+const bookshelf = new Bookshelf(editions, opening => {
   sound.flip()
   // Fetch the stage machinery while the reader browses the open spread.
   if (opening) {
@@ -430,8 +431,12 @@ function about(title: Book) {
   if (title.id !== 'gatsby') {
     const info = catalog[title.id]
     const voice = voices[title.id]
+    const note = title.id === 'peter-pan'
+      ? '<p>First published as <i>Peter and Wendy</i> in 1911. This reading retains Barrie’s original language, including racial stereotypes.</p>'
+      : ''
     modal(`${publisher} · ${info.imprint}`,info.title,`
       <p>Includes the complete reading from the <a href="${info.source}" target="_blank" rel="noopener noreferrer">Project Gutenberg edition</a>.</p>
+      ${note}
       ${voiceSample(title.id)}
       <p class="small">${info.author}. ${title.chapters.length === 1 ? 'One complete story' : `${title.chapters.length} sections`} · ${title.settings.flat().length} scenes.
         ${voice.description} by ${voice.name} using ElevenLabs Flash v2.5.
@@ -535,9 +540,10 @@ refreshSound()
 get('about').onclick = () => {
   const edition = bookshelf.selected
   if (edition) return edition.about()
+  const titles = new Intl.ListFormat('en').format(editions.map(e => `<em>${e.title}</em>`))
   modal('About the shelf', publisher, `
     <p>Drag to turn the shelf. Select a spine or an exposed cover to pull the book forward. Select the cover again to open it, or the shelf to put it back.</p>
-    <p><em>The Great Gatsby</em>, <em>Twenty Thousand Leagues Under the Sea</em>, <em>The Time Machine</em> and <em>The Cask of Amontillado</em> include the full text. Pick a chapter to start reading or listening.</p>`)
+    <p>${titles} include the full text. Pick a chapter to start reading or listening.</p>`)
 }
 get('controls').onclick = get('world-controls').onclick = controls
 get('sound').onclick = get('world-sound').onclick = toggleSound

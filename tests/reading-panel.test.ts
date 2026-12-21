@@ -88,8 +88,8 @@ test('all books print every paragraph and seek to every scene cut, including ret
       scenes += track.changes.length
     }
   }
-  assert.equal(chapters, 73)
-  assert.equal(scenes, 468)
+  assert.equal(chapters, 90)
+  assert.equal(scenes, 661)
 })
 
 test('switching books at the same chapter redraws long paragraphs as text, not markup', () => {

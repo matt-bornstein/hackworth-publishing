@@ -15,6 +15,7 @@ const expected: Record<VolumeId,[number,number,number]> = {
   leagues: [46,2294,263],
   'time-machine': [17,306,105],
   amontillado: [1,89,9],
+  'peter-pan': [17,1653,193],
 }
 
 function checkReading(settings: VolumeVisit[][], copy: string[][]) {
@@ -104,6 +105,31 @@ test('Poe’s complete unnumbered tale keeps its nine cuts and changes of focus'
   assert.deepEqual(track.changes, [0,12,42,48,72,82,104,125,142])
   assert.equal(track.end, 168)
   assert.equal(track.passage(track.end - 1)[0], lineAt(1,89))
+})
+
+test('Barrie’s original text keeps its songs, close cuts and last generation in the correct chapters', () => {
+  const { chapters, settings, paragraphCounts } = scores['peter-pan']
+  const copy = paragraphs('peter-pan')
+  assert.equal(catalog['peter-pan'].source, 'https://www.gutenberg.org/cache/epub/16/pg16-images.html')
+  assert.equal(createHash('sha256').update(JSON.stringify(copy)).digest('hex'),
+    '280512fcd895d723212a4bb799d8c85c02b6f956f8bfdb6255314ce0504605d1')
+  assert.equal(chapters[14].title,'“Hook or Me This Time”')
+  assert.match(copy[0][0],/^All children, except one, grow up\./)
+  assert.match(copy[5][99],/^“I wish I had a pretty house, .* roof of mossy green\.”$/)
+  assert.match(copy.at(-1)!.at(-1)!,/gay and innocent and heartless\.$/)
+  const visits = settings.flat()
+  assert.equal(new Set(visits.map(v=>v.beat)).size,193)
+  for (const [i,chapter] of settings.entries()) {
+    for (const [j,v] of chapter.entries()) {
+      assert.equal(v.chapter,i+1)
+      assert.equal(v.line,lineAt(v.chapter,v.start))
+      assert.equal(v.end,chapter[j+1]?.start ?? paragraphCounts[i]+1)
+    }
+  }
+  assert.equal(settings[16].at(-1)?.line, lineAt(17,168))
+  const tracks = spokenScore(settings,lineAt,copy)
+  assert.equal(tracks.flatMap(t=>t.cues).length,3058)
+  assert.equal(tracks.flatMap(t=>planTakes(t)).length,616)
 })
 
 test('opening and cueing share one text load per book, and failed loads can be retried', async t => {

@@ -508,6 +508,34 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.equal(get('play').title, 'Replay chapter')
       assert.equal(get('next-chapter').title, 'Finish book')
     })
+    if (book.id === 'peter-pan') await t.test('Barrie: finish the last generation and return to the third contents leaf', async () => {
+      assert.equal(voice, 'Lily · ElevenLabs')
+      await click('contents')
+      const leaf = document.querySelector<HTMLElement>(`.sheet.right[data-book="${i}"]`)!
+      const lastRange = leaf.querySelectorAll<HTMLButtonElement>('.contents-pages button')[2]
+      lastRange.click()
+      const lastChapter = leaf.querySelector<HTMLButtonElement>('li:not([hidden]) button')!
+      assert.equal(lastChapter.getAttribute('aria-label'), 'Chapter XVII: When Wendy Grew Up')
+      lastChapter.click()
+      await label(voice)
+      await click('read-along')
+      const last = book.readings.at(-1)!
+      const start = last.changes.at(-1)!
+      passage(start).click()
+      await label(voice)
+      assert.equal(get('scene-name').textContent, 'The next spring cleaning')
+      assert.equal(get('spoken-line').textContent,last.passage(start)[2])
+      assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [170168, true])
+      passage(last.end-1).click()
+      await label(voice)
+      playToEnd!()
+      await label('Chapter complete')
+      assert.equal(get('next-chapter').title, 'Finish book')
+      await click('contents')
+      assert.equal(lastRange.getAttribute('aria-current'), 'page')
+      lastChapter.click()
+      await label(voice)
+    })
     const plays = started
     await click(book.id === 'amontillado' ? 'next-chapter' : 'exit')
     await tick(5000)
@@ -574,6 +602,10 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.equal(get('info-title').textContent, title)
       assert.ok(info.textContent!.includes(author))
       if (book.id === 'amontillado') assert.match(info.textContent!, /One complete story · 9 scenes/)
+      if (book.id === 'peter-pan') {
+        assert.match(info.textContent!, /Peter and Wendy in 1911/)
+        assert.match(info.textContent!, /17 sections · 193 scenes/)
+      }
       assert.ok(info.querySelector('a[href^="https://www.gutenberg.org/"]'))
       assert.ok(info.querySelector('a[href="/NOTICES.txt"]'))
       const audio = info.querySelector('audio')!
