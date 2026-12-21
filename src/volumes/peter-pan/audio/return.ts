@@ -80,8 +80,9 @@ export const returnHome = [
     [42,'into the sea','splash',-.82,31],
     [44,'lantern','links',.21,18],
     [44,'sped into','run',-.42,21],
+    // Peter snuffs the wick inside the cabin. Hook only describes it at 46.
+    [45,'ready','out',.01,15],
     [45,'staggering out','foot',.14,21],
-    [46,'blew out','out',.01,15],
     [50,'mutinous sounds','board',.38,16],
     [53,'raising a cheer','cheer',-.23,19],
     [55,'pushed into','links',.03,23],

@@ -4,6 +4,7 @@ import { Group, InstancedMesh, PointLight, SkinnedMesh, SpotLight, Vector3, type
 import { makeActor } from '../src/cast'
 import { looks } from '../src/cast/peter-pan'
 import { volumes } from '../src/volumes/library'
+import { sheets } from '../src/volumes/peter-pan/audio'
 import { Direction, point, vec } from '../src/volumes/peter-pan/direction'
 import { at, phase } from '../src/volumes/peter-pan/time'
 import { actorAt } from '../src/world/acting'
@@ -212,7 +213,11 @@ function snuff({s,role,prop,seek}:Scene) {
   assert.ok(point(light).distanceTo(old)>7)
   near(point(light),role('peter').joint('lips'),286,'breath reaches wick')
   const inLight=role('peter').pupil()
-  seek(word(45,'ready'))
+  const puffs=sheets[14].cues.filter(cue=>cue.sound==='out')
+  assert.deepEqual(puffs.map(cue=>cue.p),[word(45,'ready')])
+  seek(puffs[0].p-.001)
+  assert.ok(light.intensity>0 && beam.intensity>0)
+  seek(puffs[0].p)
   assert.equal(light.intensity+beam.intensity,0)
   assert.ok(!need(lamp,'flame').visible)
   seek(word(46,'blew out'))
