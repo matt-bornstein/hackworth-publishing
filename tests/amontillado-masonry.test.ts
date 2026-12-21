@@ -302,6 +302,8 @@ test('the bearing, loose bones, salts, surface wear and footprints rewind togeth
   }
   sample({ uncover: 0 })
   const hidden = cover(-1.595, -.615, .85)
+  assert.ok(!walkable(-1.26, .85, s.bounds, s.walls))
+  close(hit(solids(seat), point(-1.26, .72, .85), point(0, -1, 0)).point.y, .54, .001)
   const load = pile.getObjectByName('First bone lifted clear')!
   for (const [word, palm] of [
     ['pile of bones', point(-1.077, .532, .891)],
@@ -316,9 +318,13 @@ test('the bearing, loose bones, salts, surface wear and footprints rewind togeth
   }
   sample({ tiers: 4 })
   assert.ok(hidden > .72 && cover(-1.595, -.615, .85) < hidden - .26)
-  const bearing = hit(solids(seat), point(-1.26, .72, .85), point(0, -1, 0))
+  // Clearing the stones moves the low bank far enough into the aisle
+  // to let the mason actually stand in front of the second pile.
+  assert.ok(walkable(-1.26, .85, s.bounds, s.walls))
+  assert.ok(!hit(solids(seat), point(-1.26, .72, .85), point(0, -1, 0)))
+  const bearing = hit(solids(seat), point(-1.26, .72, 1.79), point(0, -1, 0))
   close(bearing.point.y, .54, .001)
-  assert.ok(!walkable(-1.26, .85, s.bounds, s.walls))
+  assert.ok(!walkable(-1.26, 1.79, s.bounds, s.walls))
   const finishes = surfaceDetail(s)
   assert.ok(finishes.size >= 3)
   const stone = solids(c.slab)[0].material as T.MeshStandardMaterial
@@ -335,6 +341,7 @@ test('the bearing, loose bones, salts, surface wear and footprints rewind togeth
   sample({ ...entry, rampart: 1, years: 1 })
   assert.ok(frost.visible && frost.count > 40 && cover(-.44, .44, 2.09) > .85)
   assert.ok(!hit(solids(pile), point(-1.26, .72, .85), point(0, -1, 0)))
+  assert.ok(!hit(solids(pile), point(-1.26, .72, 1.79), point(0, -1, 0)))
   assert.ok(shader.uniforms.stockWet.value > .9 && color !== stone.color.getHex())
   close(shared.userData.wet, .18)
   sample(entry)

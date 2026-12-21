@@ -13,6 +13,9 @@ import { efflorescence } from './age'
 import type { Finishes } from './finishes'
 
 const { floor, max, min, sin } = Math
+// The last low rank is swept towards the aisle, clearing the working
+// strip in front of the two stacks. Montresor later sits on this bank.
+const sweep = .94
 const mark = (x: number, y: number, z: number, roll = 0, yaw = 0, tilt = 0) => ({
   p: new Vector3(x, y, z),
   q: new Quaternion().setFromEuler(new Euler(roll, yaw, tilt, 'YXZ')),
@@ -224,6 +227,10 @@ export function mound(s: Stage, finish: Finishes) {
   s.walls.push(work, scatter, built)
 
   function track(from: Mark, thrown: Mark | undefined, home: Mark, place: Place) {
+    if (!thrown && from.p.x > -1.75 && from.p.z < 1.3) {
+      const { x, y, z } = from.p
+      thrown = { p:new Vector3(x,y,z+sweep), q:from.q }
+    }
     const start = .634 * clamp(1 - from.p.y / 1.22) + .122 * rand()
     const placed = min(1, .091 + .857 * home.p.y / 2.1 + .042 * rand())
     const flight = .062 + rand() * .023, spin = (rand() - .5) * 5
@@ -292,6 +299,7 @@ export function mound(s: Stage, finish: Finishes) {
     if (uncover === oldUncover && rampart === oldRampart) return
     oldUncover = uncover
     oldRampart = rampart
+    bench.position.z = .85+sweep*ease(uncover,.39,.87)
     for (const { cell, at } of anchors) cell.position.set(
       mix(-1.391 - .383 * uncover, at.x, rampart), mix(.521, at.y, rampart), mix(.742, at.z, rampart))
     for (const place of poses) place(uncover, rampart)
@@ -303,7 +311,9 @@ export function mound(s: Stage, finish: Finishes) {
       work.fill(-1000)
       scatter.fill(-1000)
     } else {
-      work[0] = -1.73; work[1] = -.856; work[2] = .559; work[3] = 1.28
+      work[0] = -1.73; work[1] = -.856
+      work[2] = .559+sweep*ease(uncover,.79,1)
+      work[3] = 1.28+sweep*ease(uncover,.19,.43)
       scatter[0] = -2.348; scatter[1] = -1.7; scatter[2] = .49; scatter[3] = 1.647
     }
     if (rampart > 0) {
