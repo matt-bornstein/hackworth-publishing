@@ -238,6 +238,7 @@ test('XII · two physical strikes only; the silent order opens a two-yard line',
     }
     seek(21.999)
     const order = ['smee','starkey','bill','noodler','giant']
+    assert.equal(player('starkey').getObjectByName('Tarpaulin'),undefined)
     for (const [i,id] of order.slice(1).entries()) {
       assert.ok(abs(point(player(id)).distanceTo(point(player(order[i])))-1.8288)<.002)
     }

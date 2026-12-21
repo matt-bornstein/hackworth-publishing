@@ -149,8 +149,14 @@ function study({get,player,seek}: Marks, beat: string, d: Direction) {
     const john = player('john'), starkey = player('starkey')
     const rail = get('Jolly Roger · pulling boat')
     const sword = get('Starkey · cutlass'), hat = get('Starkey · tarpaulin')
-    seek(120.97)
-    assert.ok(!hat.visible && get('Tarpaulin',starkey.g).visible)
+    // The seated brim must not slide back into his forehead as the
+    // skinned costume piece gives way to the prop, in either direction.
+    for (const p of [120.999999,121,120.999999,121]) {
+      seek(p)
+      assert.equal(hat.visible,p>=121)
+      assert.equal(!!starkey.g.getObjectByName('Tarpaulin')?.visible,p<121)
+      if (hat.visible) near(point(hat),starkey.at('head',0,.087,-.006),.01)
+    }
     seek(123.7)
     near(point(hat),vec(.52,.98,-.6),.01)
     assert.equal(starkey.g.getObjectByName('Tarpaulin'),undefined)
@@ -405,6 +411,7 @@ function study({get,player,seek}: Marks, beat: string, d: Direction) {
     assert.ok(boat.position.x>10 && pole.position.x>10 && peter.g.position.x>boat.position.x)
     seek(23.63)
     assert.ok(!peter.g.visible && player('starkey').g.visible)
+    assert.equal(player('starkey').g.getObjectByName('Tarpaulin'),undefined)
     assert.ok(get('Never bird · bundle 3').position.length()>.41)
     assert.ok(!get('Next spring · the broad brim').visible)
     seek(23.99)

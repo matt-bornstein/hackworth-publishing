@@ -28,7 +28,7 @@ export function combatants(d: Direction, set: Lagoon) {
   const full = children(d)
   const { boys,peter,wendy } = full
   const hook = d.actor('hookBare',-.35,.32,east)
-  const starkey = d.actor(d.v.beat==='skirmish' ? 'starkey' : 'starkeyBare',-1.66,-.26,east-.22)
+  const starkey = d.actor('starkey',-1.66,-.26,east-.22)
   const smee = d.actor('smee',-1.34,.90,east+.05)
   const boat = dinghy(d.s)
   const { hat } = hatOnPole(d)

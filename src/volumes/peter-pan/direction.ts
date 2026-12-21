@@ -2,6 +2,7 @@ import type { Object3D } from 'three'
 import type { Pose } from '../../cast'
 import type { Role } from '../../cast/peter-pan'
 import type { Direction as Guide, Stage } from '../../world/stage'
+import { lineAt } from '../contract'
 import { Performer, type Facing } from './performer'
 import type { Visit } from './story'
 import { at, clamp, ease, phase } from './time'
@@ -56,7 +57,10 @@ export class Direction {
   }
 
   actor(role:Role,x:number,z:number,yaw:Facing=0,pose:Pose='idle',y=this.s.heightAt(x,z)) {
-    const player = new Performer(this.s,this.chapter,role,x,z,yaw,pose,y,this.company.length)
+    // The skirmish stages the handoff itself. In every subsequent entrance
+    // the hat belongs to the Never bird, even on a direct jump to the brig.
+    const look = role==='starkey' && this.v.line>=lineAt(8,121) ? 'starkeyBare' : role
+    const player = new Performer(this.s,this.chapter,look,x,z,yaw,pose,y,this.company.length)
     this.company.push(player)
     return player
   }

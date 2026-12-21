@@ -15,6 +15,9 @@ const names: Record<Block, string> = {
 }
 const n = 96
 
+// Head-local centre of the sweatband, shared with the loose hat at VIII:121.
+export const tarpaulinSeat = [0, .087, -.006] as const
+
 // Envelope the convex sections of the *actual* hair, allowing for the ends
 // added by the close-up worker. The centre is the ear axis, not the eye.
 // Only the turned-in sweatband goes under the dressed surface.
@@ -61,7 +64,7 @@ export function headwear(f: PortraitFit, fitting: Fitting, style: Block, ground:
   // opening, eight gores, pitch and soft-set brim are world measurements;
   // undo the portrait's scale around the measured head-local reference.
   const unit = fitting.sitter.frame[1] * 1e-6 / fitting.sitter.frame[0]
-  const flange = f.p.head.clone().add(v(0, .087, -.006))
+  const flange = f.p.head.clone().add(v(...tarpaulinSeat))
   const outline = (a: number, t: number, lift = 0) => {
     if (tar) {
       const bow = 6 + lift - 7 * t ** 4 + sin(PI * t) * (4 + 1.57 * cos(8 * a) + 1.23 * sin(7 * PI * t + 3 * a))

@@ -359,6 +359,7 @@ function bunks({seek,role,item,s}: Scene) {
   seek(word(99,'nurse',1.1))
   const basket = item('Starkey’s new charge')
   assert.ok(point(basket).x>20 && point(role('smee').pivot).x>20)
+  assert.equal(role('starkey').actor.root.name,looks.starkeyBare.role)
   near(role('starkey').grip('left'),point(basket,0,-.081,-.144),33,'cradle in Starkey’s arms')
   seek(word(100,'glistening'))
   assert.ok(w.pulse(3)>.68)

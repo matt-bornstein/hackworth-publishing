@@ -81,6 +81,7 @@ type Scene=Awaited<ReturnType<typeof enter>>
 
 function sewing({seek,item,role}:Scene) {
   const smee=role('smee')
+  assert.equal(role('starkey').costume(),looks.starkeyBare.role)
   const crank=item('Sailmaker · free-running handle'), guide=item('Sailmaker · guiding hand')
   const initial=point(crank)
   let span=0

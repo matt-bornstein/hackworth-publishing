@@ -179,6 +179,7 @@ function twoEntrances({role,seek}:Scene) {
 function refusal({role,seek,s}:Scene) {
   const hook=role('hook'),starkey=role('starkey')
   seek(word(41,'proffering'))
+  assert.equal(starkey.actor().root.name,looks.starkeyBare.role)
   near(starkey.grip('right'),hook.joint('Hook point'),175,'the refused handshake')
   seek(word(42,'upon Long Tom'))
   near(starkey.pivot.position,vec(-4.22,1.06,-1.5),1,'both feet on Long Tom')

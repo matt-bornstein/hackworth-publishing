@@ -1,4 +1,5 @@
 import { Quaternion } from 'three'
+import { tarpaulinSeat } from '../../../cast/peter-pan/company/millinery'
 import { type Direction, ease, hold, peak, point, vec, turn } from '../direction'
 import { ashore, iron } from '../oars/company'
 import { board } from './boarding'
@@ -13,7 +14,7 @@ function hang(c: Company, p: number, start: number, away: number, hangAt: number
   const { starkey,hat } = c
   hat.visible = p>=start
   const lift = ease(p,start,away), lower = ease(p,away,hangAt)
-  hat.position.copy(starkey.at('head',0,.087,-.027))
+  hat.position.copy(starkey.at('head',...tarpaulinSeat))
   hat.position.y += .22*lift
   hat.position.lerp(vec(.52,1.21,-.60),lower).lerp(vec(...onStave),ease(lower,.74,1))
   hat.quaternion.copy(starkey.part('head').getWorldQuaternion(new Quaternion()))

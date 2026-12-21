@@ -11,8 +11,10 @@ from the nest to Peter’s palms and finally sit inside the inverted crown.
 
 The [treasure stave](stave.ts) rises 1.12 m at XZ (.52, −.60). Starkey
 still wears the tarpaulin at the cut to 8:116. At 8:121 he slips it over
-the stave, where it stays until 9:21. His bare-headed look continues to
-the bitter return at 9:23. Peter’s loose green [overshirt](shirt.ts) opens
+the stave, where it stays until 9:21. The loose brim starts at the fitted
+sweatband. Starkey remains bare-headed at the bitter return (9:23), in
+the raid, on the brig and ashore (15:99).
+Peter’s loose green [overshirt](shirt.ts) opens
 along the front and spreads out as the sail; the full leaf suit remains
 underneath. Wendy’s kite flies west. Peter sails east and beaches the
 nest at the wash line below the fig trees.

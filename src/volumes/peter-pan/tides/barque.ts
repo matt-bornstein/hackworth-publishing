@@ -83,7 +83,7 @@ export function sail(d: Direction, set: Lagoon) {
   const shape = d.word(23,'that shape','The next generation copies the deep crown in rushes.')
   const steps = d.word(23,'youngsters','Two young birds step out for their first turn around the brim.')
   const { peter,bird,root,eggs,hat,pole,footprint,bundles } = castaway(d)
-  const starkey = d.actor('starkeyBare',11.85,.38,west)
+  const starkey = d.actor('starkey',11.85,.38,west)
   const young = descendants(d,shape,steps)
   const billow = (p: number) => hold(p,knot,sail,land,beach)
   overshirt(d,peter,{ pole,lift:billow })
