@@ -8,6 +8,7 @@ const plates = {
   leagues: ['sea','seaJacket'],
   'time-machine': ['clock','clockJacket'],
   amontillado: ['amontillado','amontilladoJacket'],
+  'peter-pan': ['peter-pan','peterPanJacket'],
 }
 
 const clamp = x=>Math.max(0,Math.min(255,Math.round(x)))

@@ -11,8 +11,9 @@ import type { Surface } from '../src/book-mesh'
 
 test('the published binding directory and preloads match the playable shelf exactly', () => {
   const books = collection(() => {}, () => {})
-  assert.equal(books.length, 4)
-  assert.equal(books.at(-1)!.artwork, '/binding/press/amontillado')
+  assert.equal(books.length, 5)
+  assert.equal(books[3].artwork, '/binding/press/amontillado')
+  assert.equal(books.at(-1)!.artwork, '/binding/press/peter-pan')
   const prints = books.flatMap(({ artwork }) =>
     ['cover', 'spine', 'back', 'frontispiece'].map(plate => `${artwork}/${plate}.webp`))
   const materials = ['/binding/pages.webp', '/binding/paper.webp', '/binding/walnut.webp']
@@ -21,7 +22,7 @@ test('the published binding directory and preloads match the playable shelf exac
     .map(file => '/' + relative('public', join(file.parentPath, file.name)).split(sep).join('/'))
   assert.deepEqual(files.sort(), [...prints, ...materials].sort())
   const unique = new Set(prints.map(path => createHash('sha256').update(readFileSync(`public${path}`)).digest('hex')))
-  assert.equal(unique.size, 16, 'each book has its own front, back, spine and frontispiece')
+  assert.equal(unique.size, 20, 'each book has its own front, back, spine and frontispiece')
 
   const { document } = parseHTML(readFileSync('index.html', 'utf8'))
   const preloads = [...document.querySelectorAll('link[rel="preload"][as="image"]')].map(link => link.getAttribute('href'))
