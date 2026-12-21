@@ -1,0 +1,300 @@
+{
+  "license": "CC0-1.0",
+  "terms": "https://polyhaven.com/license",
+  "sources": {
+    "bark_brown_02": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/bark_brown_02",
+      "metres": 1,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg",
+        "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/bark_brown_02/bark_brown_02_nor_gl_2k.png",
+        "sha256": "d37078fc9b058f60b9445e53f8fef7c74caf8065b325a07521152b6033229456"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_arm_2k.jpg",
+        "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_disp_2k.jpg",
+        "sha256": "bbcbba94be86527048d658974e43046a53bf2ada01aa8dd991c85d5069b48b23"
+      }
+    },
+    "forest_ground_06": {
+      "artists": "Charlotte Baglioni",
+      "page": "https://polyhaven.com/a/forest_ground_06",
+      "metres": 2.11,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_06/forest_ground_06_diff_2k.jpg",
+        "sha256": "7e40f1a8e8a84db5f69f084d4fcbe962fe85da81c63ddc929964b5ae6a40b3c5"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_ground_06/forest_ground_06_nor_gl_2k.png",
+        "sha256": "81f91f15e0bcd6a66b7e48957e55f477aef82c6b17b7d36fbe8529030aa28734"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_06/forest_ground_06_arm_2k.jpg",
+        "sha256": "720f6cd3e0d9d87e3564f5aaaf7a64fe853dde9d3ff288c1b52957a9bc66893d"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_06/forest_ground_06_disp_2k.jpg",
+        "sha256": "811204f484d9fd5123b04d0ae8e5132cf62bd609c7f5bfa8761042cefb63af89"
+      }
+    },
+    "mud_forest": {
+      "artists": "eye-candy.xyz",
+      "page": "https://polyhaven.com/a/mud_forest",
+      "metres": 2.35,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_diff_2k.jpg",
+        "sha256": "6726cf9ad9b1be9bf284c629dd95d732527b18fc92be06ae9093a96a68f77628"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/mud_forest/mud_forest_nor_gl_2k.png",
+        "sha256": "999d8791e94860ce4b011b8e64167f5804a5fd397bafe3b775ba76d729b3aa9a"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_arm_2k.jpg",
+        "sha256": "909f709f75601721689f019afe2e1127d7a2fadb90711bba70fd365037003f94"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_forest/mud_forest_disp_2k.jpg",
+        "sha256": "8f53b64ec43678c7a281529c24c91b53547d9a954c5a2d23919bc10a1da418fe"
+      }
+    },
+    "forest_leaves_02": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/forest_leaves_02",
+      "metres": 3.001,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_diffuse_2k.jpg",
+        "sha256": "9c38b2b151a0415457a6914966422cfca5a546c94674442e5395e0b1e908a196"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_leaves_02/forest_leaves_02_nor_gl_2k.png",
+        "sha256": "b352e89611239796aa307afd3d34a83aca77b8e2a98244e3458ec3fa5b635af2"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_arm_2k.jpg",
+        "sha256": "d8423b522d86285e26036d27fc51f4db7b8c6716b1558deb4575b288e14c28b7"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_02/forest_leaves_02_disp_2k.jpg",
+        "sha256": "0e3e244b3e3cfd4910762515e7d723b50abe1c7b72b456b3e39e9029eeb5defe"
+      }
+    },
+    "moss_wood": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/moss_wood",
+      "metres": 1,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moss_wood/moss_wood_diff_2k.jpg",
+        "sha256": "43b1dfea5be88045f0d6cd74d1c94aedf697d39ee3359433d96de3ad717626e5"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/moss_wood/moss_wood_nor_gl_2k.png",
+        "sha256": "fd2eca01c5982606abc40b2960e64a1518c2480784db2a66761172fd548f3286"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moss_wood/moss_wood_arm_2k.jpg",
+        "sha256": "3e63e247bcd5240e28d1189a9c167866403b4a209ddc54f7e7a611244c91805e"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moss_wood/moss_wood_disp_2k.jpg",
+        "sha256": "462ee66701428c9f9f133dce601af4b70ae2ed8fe273676a6f6af5e540e47aa7"
+      }
+    },
+    "coast_sand_04": {
+      "artists": "Rob Tuytel, Dario Barresi",
+      "page": "https://polyhaven.com/a/coast_sand_04",
+      "metres": 3.94,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_diff_2k.jpg",
+        "sha256": "02744081f9aef538b829b00db8ef9d5a11d25c22fc439d5acb4c4353d7dcd4dc"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/coast_sand_04/coast_sand_04_nor_gl_2k.png",
+        "sha256": "38a181e643ae16c7b5644858a00c54ab1080c0a90fdc3e04836317e85fcc44ff"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_arm_2k.jpg",
+        "sha256": "40ea69a79f8f88a1158ca62c3211f54a756e6014b835415021469b225d47f6c4"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_disp_2k.jpg",
+        "sha256": "1ff0807523f41af8f8a3a894cbd6dfc4a430d5a1684b4767a5f3d69d658fc806"
+      }
+    },
+    "damp_beach_sand_02": {
+      "artists": "Dimitrios Savva",
+      "page": "https://polyhaven.com/a/damp_beach_sand_02",
+      "metres": 1.87,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_diff_2k.jpg",
+        "sha256": "9c502efd588ac0d89d4b983a3287e88a7d627d85407729a6a08f9e259cef19e7"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/damp_beach_sand_02/damp_beach_sand_02_nor_gl_2k.png",
+        "sha256": "b21fa596522a56425214cd407ab74ae9ddae15602dcc173bf502cc061067da3d"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_arm_2k.jpg",
+        "sha256": "43c608b8bd48e95045c3cab22ba421397a65ac889288fdf3fb95dd72f18a1505"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_disp_2k.jpg",
+        "sha256": "b2ca0040a3ff72928d5ef1f7945a514b4f04cb817da7ce8efc86e22d5ddc4e7f"
+      }
+    },
+    "coral_ground_02": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/coral_ground_02",
+      "metres": 2,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coral_ground_02/coral_ground_02_diff_2k.jpg",
+        "sha256": "2905e2711da7e5945bd0e92d22277102c30d58388f9dd3719611c80646e03797"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/coral_ground_02/coral_ground_02_nor_gl_2k.png",
+        "sha256": "26de7d3c85889d5220400d9bdbf670856a79feb440ecf7324a0eeb3976fe63d9"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coral_ground_02/coral_ground_02_arm_2k.jpg",
+        "sha256": "65523533461cd3b07c9d2d5559a6351e31585609f23884b9834e50c01032937d"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coral_ground_02/coral_ground_02_disp_2k.jpg",
+        "sha256": "4e2525d789cf88ace0279fac8dd386cc67851dcd8643ebfb32323640e0431e3a"
+      }
+    },
+    "rock_3": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/rock_3",
+      "metres": 1.5,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_3/rock_3_diff_2k.jpg",
+        "sha256": "2e7d3905a272ac7a83b0011e8d453909a6a69bb020bfa99ea1e203c9f7d549df"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_3/rock_3_nor_gl_2k.png",
+        "sha256": "04adb75b2c355b7052be97bbb5482f3e34f5c004483efd25ab1511a4dbbe02e4"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_3/rock_3_arm_2k.jpg",
+        "sha256": "a28aafa9b206d7cc0805c4403a01091bdbd9ee6cc13ee8cb113b234bba58be11"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_3/rock_3_disp_2k.jpg",
+        "sha256": "446022b51bb0e887d9ad97d9b6c3d309998280a3276cb68610ebab648313cb76"
+      }
+    },
+    "oak_wood_planks": {
+      "artists": "Dimitrios Savva",
+      "page": "https://polyhaven.com/a/oak_wood_planks",
+      "metres": 1.2,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_wood_planks/oak_wood_planks_diff_2k.jpg",
+        "sha256": "ec3d2deb1fe21150ede5f987b48c691b3c7dbffe4183850a9b8717e904917a46"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/oak_wood_planks/oak_wood_planks_nor_gl_2k.png",
+        "sha256": "6b499e196c13315cd2329414a118fb2980a3226fe0481ebc43881bf67402b42b"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_wood_planks/oak_wood_planks_arm_2k.jpg",
+        "sha256": "f8822f8c5d87e6408ba07207fa5c8d722f3681dc292b4bc5ca7af1d59bcf521e"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_wood_planks/oak_wood_planks_disp_2k.jpg",
+        "sha256": "00fde4caabb0538e3b058627fcf2105178c9d80f807e2653d5e4f0fb75c0e35d"
+      }
+    },
+    "brown_planks_03": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/brown_planks_03",
+      "metres": 1,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_diff_2k.jpg",
+        "sha256": "1140ceac531c2dfe2e714357e34cd81cce62878ced24fa711b87c4ca24416058"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_planks_03/brown_planks_03_nor_gl_2k.png",
+        "sha256": "7eaa5d09a58fb2d4b1bb2320a173977758d728f2d1c3dc5122993a910ba95a8c"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_arm_2k.jpg",
+        "sha256": "ee1e6f626913af7b56268ac396d887b941f27efc85006f0ec22b416e5d50e570"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_disp_2k.jpg",
+        "sha256": "27a63c6c8a2bfabdfc1847ffe0d6bc7a9665af3e5d0ed4594f604673eeabcf61"
+      }
+    },
+    "rough_linen": {
+      "artists": "colormass, Rico Cilliers",
+      "page": "https://polyhaven.com/a/rough_linen",
+      "metres": 0.271,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+        "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rough_linen/rough_linen_nor_gl_2k.png",
+        "sha256": "1de2d1e782a54340b9a047a78382c1a0218cc1933bdffb331d6ed5fa2164e932"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_arm_2k.jpg",
+        "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_disp_2k.jpg",
+        "sha256": "7d3764a5d574432b701b12bb047826de768a47200f7e70bf9430a6404a5f3688"
+      }
+    },
+    "roof_slates_03": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/roof_slates_03",
+      "metres": 3,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_slates_03/roof_slates_03_diff_2k.jpg",
+        "sha256": "955eb467fc609e4509c2354f0b88755ffa137dac352b651efed95026f4a6aa5c"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/roof_slates_03/roof_slates_03_nor_gl_2k.png",
+        "sha256": "697447fb11b1b7743afb28556af24ab930ecc9ea5bdbef577b1d83549521214e"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_slates_03/roof_slates_03_arm_2k.jpg",
+        "sha256": "d3bae518a1eb1473dc1d6636a5c9c9358e3869739de6d50453ddd9de18a98023"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_slates_03/roof_slates_03_disp_2k.jpg",
+        "sha256": "84e305c7d08f0de5b32de510377e01989197c4a0af22ba19a94a0b151c5075a0"
+      }
+    },
+    "dark_rock_02": {
+      "artists": "Amal Kumar",
+      "page": "https://polyhaven.com/a/dark_rock_02",
+      "metres": 2.001,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_diff_2k.jpg",
+        "sha256": "da78fb6dd90414ada98f6e1627aca6bc1acb480c8bce7aabfbde8e3beb666a71"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/dark_rock_02/dark_rock_02_nor_gl_2k.png",
+        "sha256": "5dde27931ec17e3f664b0cef14665315dbadbd18b78627b67b7e82327ec7002b"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_arm_2k.jpg",
+        "sha256": "e34aa572f0c578eadbf9d812ad514a22775880c7b19a6b98e979d99474fccbb5"
+      },
+      "height": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_disp_2k.jpg",
+        "sha256": "65cf6d7072bfabab4736d165e986c4ae6e0cb2789be1babbb55618bf010779ea"
+      }
+    }
+  }
+}
