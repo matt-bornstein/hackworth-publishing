@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { parseHTML } from 'linkedom'
 import { Box3, Group, Mesh, PerspectiveCamera, Vector3 } from 'three'
@@ -48,11 +49,13 @@ test('each style of support is grounded, readable and contained by its collision
   localStage(t)
   const gatsby = settings.flat().filter(v=>['west','lift','coast','tea'].includes(v.id))
   const variants = new Map<string,Setting>()
+  const styles = new Set<string>()
   for (const { book } of volumes) for (const v of book.settings.flat()) {
     assert.ok('volume' in v)
-    variants.set(v.stand,v)
+    styles.add(v.stand)
+    variants.set(`${v.volume}:${v.stand}`,v)
   }
-  assert.deepEqual([...variants.keys()].sort(),['crate','desk','ebony','lattice','stone','trunk'])
+  assert.deepEqual([...styles].sort(),['crate','desk','ebony','lattice','stone','trunk'])
   for (const v of [...gatsby,...variants.values()]) {
     const s = new Stage(v)
     s.inside = v.id==='tea'
@@ -94,6 +97,7 @@ test('an angled stand keeps solid corners without hiding its own miniature', () 
 test('every return visit has its own articulated miniature and punch line', async t => {
   localStage(t)
   const titles = new Map<string,string>(), jokes = new Map<string,string>()
+  const poeModels = new Map<string,string>()
   const issues: string[] = []
   const filter = process.env.VOLUME_SCENES?.split(',')
   const extra = volumes.flatMap(({id,book})=>book.settings.flat().filter(v=>
@@ -128,10 +132,24 @@ test('every return visit has its own articulated miniature and punch line', asyn
       if (![x,y,z].every(n=>Number.isFinite(n) && n>.05 && n<1.05)) {
         issues.push(`${s.id}: invalid scale: ${x},${y},${z}`)
       }
+      if ('volume' in visit && visit.volume === 'amontillado') {
+        // A new plaque or paint job on the same model is not a new surprise.
+        const shape = createHash('sha256')
+        for (const part of parts) shape.update(part.geometry.attributes.position.array)
+        const signature = shape.digest('hex')
+        if (poeModels.has(signature)) issues.push(`${s.id}: model repeated from ${poeModels.get(signature)}`)
+        poeModels.set(signature, s.id)
+        const [left,right,back,front] = s.secret!.footprint
+        if (bounds.min.x < left || bounds.max.x > right || bounds.min.z < back || bounds.max.z > front ||
+            Math.abs(bounds.min.y - tableHeight) > .005) issues.push(`${s.id}: motion outside the stand`)
+      }
     } finally {
       s.dispose()
     }
   }
   assert.deepEqual(issues,[])
+  if (!filter || filter.includes('amontillado')) assert.equal(poeModels.size, 9)
+  if (!filter) assert.equal(titles.size, 468)
+  assert.equal(jokes.size, titles.size)
   t.diagnostic(`${titles.size} unique moving discoveries across the selected books`)
 })
