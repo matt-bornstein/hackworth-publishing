@@ -28,11 +28,30 @@ H. G. Wells, The Time Machine (1895), Chapters I–XVI and Epilogue.
   https://www.gutenberg.org/cache/epub/35/pg35-images.html
   https://elevenlabs.io/app/voice-library?voiceId=JBFqnCBsd6RMkjVDRZzb
 
+The Cask of Amontillado — theatrical reading
+-------------------------------------------
+Edgar Allan Poe, The Cask of Amontillado (1846). English text, public
+domain in the United States. Project Gutenberg 1063, produced by Levent
+Kurnaz, HTML by Al Haines. All 89 paragraphs in order, normalizing spaces
+and omitting HTML styling, headings, the cover note and boilerplate.
+  https://www.gutenberg.org/cache/epub/1063/pg1063-images.html
+  Narrator: Callum.
+  https://elevenlabs.io/app/voice-library?voiceId=N2lVS1w4EtoT3dr4eOWO
+
+The illustrated binding, cabinet mechanisms, performances, Italian
+river-port setting, original courante and synthesized sound effects are
+new interpretations for this edition. The scene titles are navigation
+labels. Material studies use ten CC0 Poly Haven texture sets. Credits,
+source URLs and modifications: /scene/amontillado/CREDITS.md and
+/scene/amontillado/scans.json. See /cast/CREDITS.md for the performers.
+
+Narration and playback
+----------------------
 The narrator names above identify ElevenLabs catalog voices, not
 author recordings. Samples are from the public voice catalog. Synthesis
 uses Eleven Flash v2.5.
 
-For all three readings, starting a chapter with sound on or
+For all four readings, starting a chapter with sound on or
 enabling sound during playback automatically requests narration. Short
 passages go to Hackworth Publishing and, only for new audio, to ElevenLabs.
 Hackworth Publishing retains the generated audio, caption times and
@@ -55,8 +74,8 @@ staging are original to this project. The adult cast is based on CC0 meshes
 and textures; see /cast/CREDITS.md for the complete material provenance.
 
 The adjoining rooms, exploratory routes, supporting performances and
-animated miniatures in all three books were designed for Hackworth Publishing.
-The miniature captions are original jokes, not quotations from the novels.
+animated miniatures in all four books were designed for Hackworth Publishing.
+The miniature captions are original jokes, not quotations from the texts.
 The close-up grain, weave, glaze, metal, mineral and leaf detail maps
 are generated in code.
 

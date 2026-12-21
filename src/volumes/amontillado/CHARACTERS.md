@@ -60,9 +60,10 @@ the silk goes up. These are original studies on isolated copies of the
 For the close views at 1:2, 1:29 and 1:54, keep rough edges in the
 grooming. Montresor's brows run to fine points; Fortunato's are heavier
 at the root, with a few long, pale strays. The [brows and whiskers](../../cast/amontillado/whiskers.ts)
-take their movement from the underlying skin triangles. Over each
-temple a layer of close dark down shows through the combed and silvered
-hair. The linen stock turns back over the coloured coat at the neck.
+take their movement from the underlying skin triangles. The upper row
+of [lashes](../../cast/amontillado/lashes.ts) rolls down with each blink.
+Over each temple a layer of close dark down shows through the combed and
+silvered hair. The linen stock turns back over the coloured coat at the neck.
 
 ## The public square and the empty house
 

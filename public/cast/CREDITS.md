@@ -45,3 +45,18 @@ The character studies, silhouettes, hair and clothing are in each book’s
 source references, scene fittings and performances. The sea creatures and
 the giant crabs of the far future use original procedural models. These
 are interpretations of the books, not likenesses of screen performers.
+
+# The Cask of Amontillado — portraits and carnival company
+
+Montresor and Fortunato are original studies after Poe’s 1846 story.
+Each has a visiting and a carnival wardrobe. The sixteen people in the
+square are inventions for the staging. None depicts a real performer.
+
+The two principals in `src/cast/amontillado/` and the supporting company
+in `src/volumes/amontillado/masque/` use the CC0 anatomy, expression
+targets, skin and joint data credited above. Modifications include new
+body proportions and portraits, fitted hair and whiskers, period shoes,
+knitted and embroidered fabrics, masks, jewelry and musical instruments.
+The skin relief, vascular and iris plates, wet eyelid margins, cloth
+motion, cap, five suspended bells and clappers are built for this reading.
+See `src/volumes/amontillado/CHARACTERS.md` for evidence and design choices.
