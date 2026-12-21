@@ -1,0 +1,192 @@
+import { Mesh, MeshBasicMaterial, type Group, type Object3D } from 'three'
+import { paint } from '../../../furniture/finishes'
+import { pi, signs, Workshop, type P } from '../../../furniture/workshop'
+import { ease, hold, peak, point, ramp, turn, vec, type Direction } from '../direction'
+import { animal } from '../fauna'
+import { tether } from './chain'
+import { crossing, pace, palmAtHeart } from './crossings'
+import { knob, supper, type Square } from './dinner'
+import { hinge, origin } from './joinery'
+
+const {sin,cos} = Math
+
+/** No actors on the *outside* of the glass. Jointed cut shadows immediately
+ * inside the woven curtain, revealed by the light farther back in the room.
+ * Even the smallest boy has separate knee, sole and nightshirt silhouettes. */
+function silhouettes(screen:Group) {
+  const paper = paint('satin',0x332132)
+  const mat = new MeshBasicMaterial({color:0x251928,name:'Lamp-black on muslin'})
+  function cut(parent:Object3D, name:string, offset:P, shape:(m:Workshop)=>void) {
+    const m = new Workshop()
+    shape(m)
+    const joint = hinge(parent,name,offset)
+    joint.add(new Mesh(m.batches.get('satin')!.mesh('satin').geometry,mat))
+    return joint
+  }
+  return ['Wendy','John','Michael','Peter'].map((who,i)=>{
+    const peter=i===3
+    const root = cut(screen,who+' · shadow',origin,m=>{
+      m.turn(paper,origin,[[-.126,peter?.093:i===0?.148:.112],
+        [-.091,.101],[.029,.071],[.096,.086],[.14,.049]],18,.53)
+      m.rod(paper,[0,.109,0],[.01,.171,0],.032)
+      m.bead(paper,[.019,.196,0],[.083,.091,.044],20,10)
+      m.bead(paper,[.091,.189,0],[.029,.014,.016])
+      for (let j=0;j<6;j++) {
+        const a=j*.564
+        m.bead(paper,[.017-.064*cos(a),.231+.047*sin(a),0],[.031,.033,.023])
+      }
+      if (i===0) {
+        m.tube(paper,[[-.056,.226,0],[-.106,.209,0],[-.146,.164,0],[-.199,.189,0]],
+          [.053,.035,.024,.017],8,12)
+        m.bead(paper,[-.077,.268,0],[.044,.026,.021])
+      }
+      if (i===1) {
+        m.block(paper,[.008,.277,0],[.238,.015,.038],.006)
+        m.block(paper,[.011,.321,0],[.14,.101,.037],.008)
+      }
+      if (peter) for (let j=-2;j<=2;j++)
+        m.rod(paper,[j*.037,-.068,0],[.045*j-.026,-.148-.018*cos(j*3),0],.034,.002,7)
+    })
+    const legs=signs.map(k=>{
+      const thigh = cut(root,'Bent knee',[.046*k,-.104,0],m=>{
+        m.rod(paper,origin,[0,-.118,0],.04,.026)
+        m.bead(paper,[0,-.118,0],.027)
+      })
+      const shin = cut(thigh,'Heel',[0,-.118,0],m=>{
+        m.rod(paper,origin,[0,-.096,0],.027,.018)
+        m.bead(paper,[.021,-.098,0],[.042,.019,.016])
+      })
+      return {thigh,shin,k}
+    })
+    const arms=signs.map(k=>cut(root,'Flying sleeve',[.056*k,.087,0],m=>{
+      m.tube(paper,[[0,0,0],[.089*k,-.018,0],[.158*k,.019,0]],[.038,.024,.03],7,7)
+      m.bead(paper,[.172*k,.024,0],.021)
+      for (let j=-1;j<=1;++j)
+        m.rod(paper,[.18*k,.021+.009*j,0],[.216*k,.04+.016*j,0],.006,.004)
+    }))
+    return (angle:number,appear:number) => {
+      const a=angle+i*pi*.5, move=sin(a*3)
+      root.visible = !peter || appear>0
+      root.position.set(1.241*cos(a),.456*sin(a),-.006*i)
+      root.rotation.z = -.46*sin(a)+.112*cos(a*2)
+      const scale=[.826,.711,.637,.794][i]*(.886+.12*sin(a))
+      root.scale.set(scale,scale,.057)
+      for (const {thigh,shin,k} of legs) {
+        thigh.rotation.z=.31*k+(peter ? -.298 : .41*k*move)
+        shin.rotation.z=peter ? -.131 : -.53+.3*k*sin(3*a+.74)
+      }
+      arms[0].rotation.z = -.48-.46*move
+      arms[1].rotation.z = .93+.44*sin(a*4)
+    }
+  })
+}
+
+export function shadows(d:Direction,set:Square) {
+  const start = d.cue(184,'The last yards out of 27; the dog is setting the pace.')
+  const run = d.word(184,'hurried with Nana','Mary nearly passes her husband. Neither of them looks where they are going.')
+  const street = d.word(184,'middle of the street','Plant both feet; the little remaining length of chain swings forward.')
+  const up = d.word(184,'look up','Nana’s head lifts first, George’s last.')
+  const window = d.word(184,'nursery window','Let the light pick them out against the darker walk.')
+  const shut = d.word(184,'still shut','Sudden false relief. George begins to lower the hand he had thrown up.')
+  const ablaze = d.word(184,'ablaze','A turn from the glass towards the other face below it.')
+  const see = d.word(184,'they could see','Mary turns him straight back to the blind.')
+  const three = d.word(184,'three little figures','Count Wendy’s streaming hair, John’s high hat and Michael’s bare heels.')
+  const circles = d.word(184,'round and round','Stagger their kicks and their shadows; none ever touches the sill.')
+  const air = d.word(184,'in the air','The fourth profile is still exactly under the sweep of the smallest.')
+  const correction = d.cue(185,'The free flyer separates cleanly from the other three.')
+  const four = d.word(185,'four','Hold the eyes wide. Mary grips her husband’s arm.')
+  const shake = d.cue(186,'Turn and break for home. The five links follow the dog.')
+  const open = d.word(186,'opened','George gets to the knob the instant the dog draws clear.')
+  const latch = d.word(186,'street door','Thrust it inwards and advance with the knob.')
+  const hurry = d.word(186,'rushed upstairs','One long step towards the newel; Mary has him by the cuff.')
+  const quiet = d.word(186,'signed him','Her other hand goes to her mouth. Set the raised boot down carefully.')
+  const softly = d.word(186,'go softly','The held arm goes slack; Nana makes herself small too.')
+  const heart = d.word(186,'her heart','Lay that hand on the bodice, willing the beating to stop.')
+  const time = d.cue(187,'Measure what remains of the hall with the eyes alone.')
+  const relief = d.word(187,'delightful','The first step is quiet enough. Try one more.')
+  const story = d.word(187,'no story','The dog hangs back just long enough to let the couple pass.')
+  const end = d.word(187,'come right','Go up in single file. Hold them a moment short of the nursery.')
+
+  const {s} = d
+  const mary = d.actor('maryEvening',-.656,2.93,pi)
+  const george = d.actor('georgeEvening',.364,3.359,pi)
+  const nana = animal(s,'nana')
+  const short = tether(d,nana,set.ring)
+  const meal = supper(d)
+  const flyers = silhouettes(set.screen)
+  const travel = crossing([-.418,1.859],[-.876,.277],[-1.279,-3.387],[-1.105,-5.342],[-.939,-6.114])
+  const enter = crossing([-.939,-6.114],[-.677,-6.49],[-.409,-7.26],[-.357,-8.011],[-.197,-9.513])
+  const beam = point(set.screen)
+  const guide = hinge(s.live,'The nursery blind')
+  d.guide(guide)
+  d.guide(mary,undefined,true)
+  s.view(1.671,6.12,-1.032,-1.475,3.82)
+  const freedom = (p:number) => ease(p,open,latch+.035)
+  const warning = (p:number) => hold(p,hurry,quiet,softly,heart)
+  d.block((p,t)=>{
+    set.door27(1-ease(p,street,window))
+    set.door14(freedom(p))
+    set.window(0)
+    meal.table(p,1,1,george)
+    const knob27 = knob(27,1-ease(p,street,window),true)
+    meal.maid.place(knob27.x-.324,knob27.z+.359,[knob27.x,knob27.z])
+    meal.maid.watch(mary)
+    const floor=pace(ramp(p,start,street))*.38+.62*d.u(p,air,open)
+    const slip = d.u(p,latch,quiet)
+    const a = travel(floor), b = enter(slip)
+    const first = p<latch, front = first?a:b
+    const walk = first ? a.weight*(1-hold(p,run,street,air,shake)) : b.weight
+    nana.root.position.set(front.x,0,front.z)
+    nana.root.rotation.y = turn(front.yaw,pi,ease(p,softly,time))
+    nana.sample({phase:t,stride:(a.distance+b.distance)/.74,walk,
+      pitch:-.735*hold(p,street,up,four,shake)+.095*warning(p),crouch:.445*hold(p,quiet,softly,relief,story),
+      turn:.47*peak(p,time,relief,story),bite:.21*peak(p,correction,four,shake),tail:.049})
+    short(1,walk,t)
+
+    // The upper casement is 30 feet off the pavement. Leave the guide
+    // high only until the instant they run for the hall.
+    const split = ease(p,correction,four)
+    const angle = .91*(t-d.phase(three))
+    for (let i=0;i<4;++i) flyers[i](angle-(i===3 ? (1-split)*pi/2 : 0),split)
+    const stare = hold(p,street,up,air,shake)
+    george.route(p,[start,.364,3.359,pi],[run,.234,2.127,pi],[street,.241,.51,-2.867],
+      [air,.256,.418,-2.863],[shake,.18,-2.161,pi],[open,-.155,-6.491,pi],
+      [latch,.146,-7.338,pi],[hurry,.474,-8.42,2.174],[quiet,.464,-8.463,.382],
+      [time,.528,-8.369,1.612],[relief,1.194,-8.294,1.81,0],
+      [story,1.668,-8.625,pi,.331],[end,1.821,-10.21,pi,1.656])
+    mary.route(p,[start,-.656,2.93,pi],[run,-.573,1.916,pi],[street,-.638,.184,-2.937],
+      [see,-.53,.183,-2.81],[air,-.462,.16,-2.953],[shake,-.392,-1.459,pi],
+      [open,-.43,-5.547,pi],[latch,-.43,-6.935,pi],[hurry,-.15,-7.902,2.29],
+      [softly,-.072,-7.978,2.231],[time,.018,-7.986,1.985],[relief,.322,-8.211,1.773,0],
+      [story,1.327,-8.234,1.824,0],[end,1.749,-9.52,pi,.993])
+    mary.watch(beam,stare)
+    george.watch(beam,stare*(1-peak(p,shut,ablaze,see)))
+    george.watch(mary,peak(p,shut,ablaze,see)+hold(p,hurry,quiet,heart,time))
+    mary.watch(george,ease(p,shake,latch))
+    george.watch(vec(.04,1,-7),peak(p,shake,open,latch))
+    mary.mood.brow = .25+.33*stare+.257*warning(p)
+    mary.mood.tilt = .091*peak(p,three,circles,air)-.143*peak(p,correction,four,shake)
+    mary.mood.lids = .16*peak(p,softly,heart,time)
+    george.mood.brow = .63*stare
+    george.mood.shake = .016*sin(31*t)*hold(p,four,shake,latch,hurry)
+    george.mood.bend = -.145*stare+.17*peak(p,latch,hurry,quiet)
+    george.pose('brace',.394*peak(p,correction,four,shake))
+    const stunned = peak(p,air,four,shake)
+    for (const parent of [mary,george]) {
+      parent.mood.smile=.12*peak(p,window,shut,ablaze)
+      parent.mood.jaw=.21*stare+.16*stunned
+      parent.mood.grief=.4*ease(p,shut,see)
+    }
+    guide.position.copy(mary.local(0,1.91,0)).lerp(beam,hold(p,street,window,air,shake))
+  })
+  d.contact(p=>{
+    const front=1-ease(p,street,window)
+    meal.maid.hand('left',knob(27,front,true))
+    george.hand('right',george.local(-.362,1.714,.344),hold(p,up,window,window,shut),.261,.061)
+    george.hand('right',knob(14,freedom(p)),hold(p,shake,open,latch,hurry))
+    mary.hand('left',george.at('elbowR'),
+      peak(p,ablaze,see,three)+peak(p,air,four,shake)+hold(p,latch,hurry,quiet,softly),.811,.683)
+    mary.hand('right',mary.at('lips',-.005,.009,.031),warning(p),.94,.025)
+    palmAtHeart(mary,hold(p,softly,heart,time,story))
+  })
+}
