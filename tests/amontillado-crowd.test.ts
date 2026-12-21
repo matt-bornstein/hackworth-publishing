@@ -6,6 +6,7 @@ import {
 import { direction, measure } from '../src/cast/fitting/scalp'
 import { portraitFor } from '../src/cast/portrait'
 import { refine } from '../src/cast/refine'
+import { bars, quaver, strains, trill } from '../src/volumes/amontillado/audio/score'
 import { crowd } from '../src/volumes/amontillado/crowd'
 import { locals } from '../src/volumes/amontillado/masque/company'
 import { brushTip } from '../src/volumes/amontillado/masque/goods'
@@ -230,27 +231,90 @@ test('Campo company · period fittings, practical grips and a reversible street'
     const lips = actor('reed').root.getObjectByName('lips')!
     const separations: number[] = []
     const face = actor('reed').root.getObjectByName('Face') as SkinnedMesh
-    const { skinIndex } = face.geometry.attributes
-    const pads = holes.map((y, j) => {
-      const tip = `f${2 + j % 3}3${j < 3 ? 'L' : 'R'}`
-      const vertices = [...new Set(face.geometry.index!.array)].filter(i => face.skeleton.bones[skinIndex.getX(i)].name === tip)
-      return { vertices, centre: new Vector3(0, y, bore(y)), min: Infinity, max: 0 }
-    })
-    const point = new Vector3(), matrix = new Matrix4()
+    const pads = holes.map(y => ({ y, min: Infinity, max: 0 }))
     for (let i = 0; i < 64; ++i) {
       seek(4 + i / 64)
       separations.push(at(lips).distanceTo(at(pipe)))
-      matrix.copy(pipe.matrixWorld).invert().multiply(face.matrixWorld)
       for (const pad of pads) {
-        let gap = Infinity
-        for (const j of pad.vertices)
-          gap = Math.min(gap, face.getVertexPosition(j, point).applyMatrix4(matrix).distanceTo(pad.centre))
+        if (pad.min < .001 && pad.max > .008) continue
+        // Look up through each aperture. Measure against the triangles
+        // themselves; a vertex can sit several mm away from the centre.
+        const ray = new Raycaster(at(pipe, 0, pad.y),
+          new Vector3(0, 0, 1).transformDirection(pipe.matrixWorld), 0, .06)
+        const hit = ray.intersectObject(face, false)[0]
+        assert.ok(hit)
+        const gap = pipe.worldToLocal(hit.point).z - bore(pad.y)
         pad.min = Math.min(pad.min, gap)
         pad.max = Math.max(pad.max, gap)
       }
     }
     assert.ok(Math.max(...separations) > .056 && Math.min(...separations) < .003)
-    for (const { min, max } of pads) assert.ok(min < .004 && max > .008, `inactive pad ${min}–${max}`)
+    for (const { min, max } of pads) assert.ok(Math.abs(min) < .001 && max > .008, `inactive pad ${min}–${max}`)
+  })
+
+  await t.test('the written corrente drives stops, single-bow trills, reed breaths and displaced accents', () => {
+    const violin = item('Campo · Baroque violin'), bow = item('Campo · Horsehair bow')
+    const fingers = actor('violin').root.getObjectByName('Face') as SkinnedMesh
+    const pipe = item('Campo · Boxwood piffero'), drum = item('Campo · Calfskin tamburello')
+    const lips = actor('reed').root.getObjectByName('lips')!
+    // Invert phase on the real paragraph divisions, including re-entries.
+    const play = (bar: number, eighth: number, entrance = 0) => {
+      const t = phase(strains[entrance].start) + (6 * bar + eighth) * quaver
+      let p = 4
+      while (phase(p + 1) < t) p++
+      seek(p + (t - phase(p)) / (phase(p + 1) - phase(p)))
+      return bow.worldToLocal(at(violin, 0, 0, bow.position.z)).x
+    }
+    function stop(course: number, midi: number) {
+      const length = .321 * 2 ** (([55, 62, 69, 76][course] - midi) / 12)
+      const [x, y, z] = stringAt(course, length)
+      const ray = new Raycaster(at(violin, x, y + .036, z),
+        new Vector3(0, -1, 0).transformDirection(violin.matrixWorld), 0, .05)
+      assert.ok(ray.intersectObject(fingers, false).some(hit =>
+        Math.abs(violin.worldToLocal(hit.point).y - y) < .001), `missed MIDI ${midi}`)
+      const contact = bow.worldToLocal(at(violin, ...stringAt(course, bow.position.z)))
+      assert.ok(Math.abs(hairY - contact.y - (.00101 - course * .000077)) < .00001)
+    }
+    const starts = play(0, .34), middle = play(0, 1.15), end = play(0, 1.85)
+    assert.ok(starts > middle && middle > end && play(0, 2.7) > end)
+    for (const [bar, q, course, midi] of [[0, 1, 2, 74], [1, 3.4, 1, 67], [2, 4.5, 3, 81]]) {
+      play(bar, q)
+      stop(course, midi)
+    }
+    const stroke = [76, 74, 76, 74].map((pitch, j) => {
+      const travel = play(8, (j * trill + .058) / quaver)
+      stop(2, pitch)
+      return travel
+    })
+    assert.ok(stroke.slice(1).every((x, i) => (x - stroke[i]) * (stroke[1] - stroke[0]) > 0))
+    assert.ok(Math.abs(play(7, 4.23) - play(7, 4.81)) < 1e-6, 'bow moved during rest')
+    for (const [bar, q, entrance, sounds] of [[0, .5, 0, 0], [4, .5, 0, 1], [7, 4, 0, 0],
+      [8, .5, 0, 1], [0, .5, 1, 0], [0, .5, 2, 1]]) {
+      play(bar, q, entrance)
+      const gap = at(pipe).distanceTo(at(lips))
+      assert.ok(sounds ? gap < .003 : gap > .056, `reed at ${entrance}:${bar}:${q}`)
+    }
+    // The reed enters on F, then A and a forked B-flat. Check which
+    // holes are actually vented, not just that the hands are moving.
+    for (const [q, open] of [[.5, '000010'], [2.5, '001111'], [4.5, '010111']] as const) {
+      play(4, q)
+      const pads = actor('reed').root.getObjectByName('Face')!
+      assert.equal(holes.map(y => {
+        const ray = new Raycaster(at(pipe, 0, y), new Vector3(0, 0, 1).transformDirection(pipe.matrixWorld))
+        return +(pipe.worldToLocal(ray.intersectObject(pads, false)[0].point).z - bore(y) > .005)
+      }).join(''), open)
+    }
+    // The sixth bar stresses beats 1 and 3; the seventh only beat 2.
+    for (const j of [0, 1, 5, 6]) for (let i = 0; i < 6; ++i) {
+      play(j, i)
+      const hit = bars[j].drum.some(mark => mark.i === i)
+      const height = drum.worldToLocal(hand('drum', 'right')).y
+      assert.ok(hit ? height < .03 : height > .064, `drum at ${j}:${i}`)
+    }
+    play(0, .91)
+    const accent = drum.worldToLocal(hand('drum', 'right')).y
+    play(0, 4.91)
+    assert.ok(accent > drum.worldToLocal(hand('drum', 'right')).y + .04)
   })
 
   await t.test('gold stays where applied, ribbons follow the hand and the same admission goes there and back', () => {

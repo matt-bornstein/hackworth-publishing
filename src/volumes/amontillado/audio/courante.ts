@@ -1,33 +1,8 @@
-import { at, phase } from '../phrasing'
+import { phase } from '../phrasing'
 import { Take, type chamber } from './acoustics'
 import { tambourine } from './foley'
+import { bars, measure, quaver, strains, trill } from './score'
 
-// La maschera alla riva · original corrente in D minor, 3/4, A = 415.
-// Six quavers to a measure; 0 continues the preceding bow, -1 is a rest.
-// Two violins and bowed bass. Each strain repeats with divisions; the
-// quayside reed doubles the answer, the hand drum marks the hemiolas.
-type Part = [number, number, number, number, number, number]
-const parts: [Part, Part, Part][] = [
-  [[74,0,69,74,77,76],  [65,0,65,0,62,0],  [50,0,53,0,50,0]],
-  [[74,0,70,67,73,0],   [70,69,67,70,64,67],[43,0,46,0,45,0]],
-  [[74,76,77,0,81,77],  [65,0,69,0,72,0],  [50,0,48,0,53,0]],
-  [[76,0,79,76,72,70],  [67,65,64,67,64,0],[48,0,0,0,52,0]],
-  [[69,72,77,81,79,77], [65,0,69,0,70,0],  [53,0,53,52,50,0]],
-  [[76,0,74,72,74,0],   [67,0,65,64,65,0], [48,0,0,0,46,0]],
-  [[74,0,76,0,77,76],   [65,0,67,0,70,0],  [46,0,48,0,0,0]],
-  [[77,0,0,0,-1,72],    [69,0,0,0,-1,65],  [53,0,48,0,53,0]],
-
-  [[81,79,77,76,74,0],  [72,0,69,0,65,0],  [53,0,57,0,50,0]],
-  [[79,77,76,74,72,0],  [70,0,67,0,64,0],  [55,0,55,53,52,0]],
-  [[77,76,74,72,70,69], [62,0,65,0,67,0],  [46,0,46,48,43,0]],
-  [[68,69,73,76,69,0],  [64,0,61,0,64,67], [45,0,45,0,49,0]],
-  [[77,76,74,69,70,74], [65,0,69,0,67,0],  [50,0,53,0,55,0]],
-  [[79,0,77,76,74,0],   [70,0,69,67,65,0], [46,0,0,0,45,0]],
-  [[74,0,73,0,74,73],   [65,0,64,0,67,0],  [45,0,0,0,45,0]],
-  [[74,0,0,0,-1,69],    [65,0,0,0,-1,64],  [50,0,45,0,38,0]],
-]
-// Same underlying pulse as the dance and the bow in masque/motion.
-const quaver = .5 / 1.82, measure = 6 * quaver
 const tau = Math.PI * 2
 
 // Synthesize one cycle of bridge force. Finite bow width cuts notches in
@@ -86,47 +61,29 @@ function note(t: Take, player: number, midi: number, at: number, seconds: number
  * library. The next bar can be queued on the audio clock before this ends. */
 function playBar(c: AudioContext, index: number) {
   const t = new Take(c, measure + .14, 1778 + index * 991)
-  const bar = index % 8, repeat = index % 16 >= 8
-  const lines = parts[(index >= 16 ? 8 : 0) + bar]
-  const strong = (i: number) => bar === 5 ? i === 0 || i === 4 : bar === 6 ? i === 2 : i === 0
-  for (let player = 0; player < 4; player++) {
-    if (player === 3 && !repeat && bar < 4) continue
-    const part = lines[player === 3 ? 1 : player]
-    const length = player === 3 && bar % 4 === 3 ? 3 : 6 // the piper draws breath
-    for (let i = 0; i < length; i++) {
-      const pitch = part[i]
-      if (pitch <= 0 || (i === 5 && index === 31)) continue
-      let beats = 1
-      while (i + beats < length && part[i + beats] === 0) beats++
+  const { voices, drum } = bars[index]
+  for (const [player, part] of voices.entries()) {
+    for (const { i, pitch, beats, accent, neighbour } of part) {
       const time = quaver * i + t.dice() * .013 + (i % 2 ? .008 : 0)
-      const force = (strong(i) ? 1.11 : i % 2 ? .76 : .92) * (.91 + .14 * t.dice())
-      if (player === 0 && repeat && beats > 1 && (bar === 6 || i === 0)) {
+      const force = accent * (.91 + .14 * t.dice())
+      if (neighbour) {
         // A short upper-note trill resolving on the written note.
-        const neighbour = pitch + ([1, 4, 9].includes(pitch % 12) ? 1 : 2)
         for (let j = 0; j < 3; j++) {
-          note(t, player, j === 1 ? pitch : neighbour, time + j * .078, .078, force * .87)
+          note(t, player, j === 1 ? pitch : neighbour, time + j * trill, trill, force * .87)
         }
-        note(t, player, pitch, time + .234, beats * quaver - .234, force)
+        note(t, player, pitch, time + 3 * trill, beats * quaver - 3 * trill, force)
       } else note(t, player, pitch, time, beats * quaver, force)
     }
   }
-  for (const i of [0, 2, 4]) {
-    if (strong(i) || (i === 4 && bar < 5)) {
-      tambourine(t, i * quaver + .013 + .012 * t.dice(), strong(i) ? .29 : .13)
-    }
+  for (const { i, accent } of drum) {
+    tambourine(t, i === 5 ? i * quaver : i * quaver + .013 + .012 * t.dice(), accent)
   }
-  if (bar % 2 && bar < 5) tambourine(t, 5 * quaver, .087)
   return t.finish(.056, 4920, 2.18)
 }
 
 // Listen through the bustle in three glimpses. Leave the repeated cries of
 // "Amontillado!" alone. Once in earshot, the players keep their own tempo;
 // a stretched word or changing frame rate mustn't bend their pitch.
-const strains = [
-  { start: 4, fade: at(7,'Amontillado'), end: at(7,'losing'), first: 0, count: 32, level: .92 },
-  { start: at(13,'Luchesi'), fade: 17, end: at(18,'vaults'), first: 16, count: 8, level: .56 },
-  { start: at(22,'merely'), fade: at(23,'Putting'), end: at(23,'palazzo'), first: 24, count: 8, level: .74 },
-]
 export function courante(c: AudioContext) {
   let strain: typeof strains[number] | undefined
   let origin: number | undefined
