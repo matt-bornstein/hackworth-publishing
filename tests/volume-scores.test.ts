@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { planTakes } from '../src/elevenlabs'
+import { spokenScore } from '../src/story/score'
+import { maxTakeChars, maxTakeCues } from '../src/story/voices'
+import { catalog } from '../src/volumes/catalog'
+import { division, lineAt, type VolumeId, type VolumeVisit } from '../src/volumes/contract'
+import { volumes } from '../src/volumes/library'
+import { printed, scores } from '../src/volumes/scores'
+import { paragraphs } from './reading-fixture'
+
+const expected: Record<VolumeId,[number,number,number]> = {
+  // Reading divisions, paragraphs and visits.
+  leagues: [46,2294,263],
+  'time-machine': [17,306,105],
+}
+
+function checkReading(settings: VolumeVisit[][], copy: string[][]) {
+  const tracks = spokenScore(settings,lineAt,copy)
+  for (const [c,track] of tracks.entries()) {
+    const scenes = settings[c]
+    assert.equal(track.changes.length,scenes.length)
+    assert.equal(track.start,0)
+    assert.equal(track.end,track.cues.length)
+    for (const [i,scene] of scenes.entries()) {
+      const cut = track.changes[i]
+      assert.equal(track.setting(cut),i,scene.id)
+      if (i) assert.equal(track.setting(cut-1),i-1,scene.id)
+      assert.equal(track.passage(cut)[0],scene.line,scene.id)
+      if (scene.turn!==undefined) {
+        const turn = track.cues.findIndex(cue=>cue[0]===scene.turn)
+        assert.ok(turn>cut && track.setting(turn)===i,scene.id)
+      }
+    }
+    for (const [i,[,at,s]] of track.cues.entries()) {
+      assert.equal(at,i)
+      assert.ok(s.length<=144 && s.trim())
+    }
+    // Compare without including any text in assertions or test logs.
+    const joined = track.cues.map(cue=>cue[2]).join(' ')
+    assert.ok(joined===copy[c].join(' ').replace(/\s+/g,' '),`lost words in ${scenes[0].id}`)
+    let end=0
+    for (const take of planTakes(track)) {
+      assert.equal(take.first,end)
+      assert.equal(track.setting(take.first),track.setting(take.end-1))
+      assert.ok(take.text.length<=maxTakeChars && take.offsets.length<=maxTakeCues)
+      for (const [i,at] of take.offsets.entries()) {
+        assert.ok(take.text.startsWith(track.cues[take.first+i][2],at))
+      }
+      end=take.end
+    }
+    assert.equal(end,track.end)
+  }
+}
+
+test('the printed volumes align every chapter, cut and change of focus to the full reading', t=>{
+  t.mock.method(globalThis,'fetch',()=>assert.fail('No external narration during tests'))
+  const ids=new Set<string>()
+  assert.deepEqual(Object.keys(scores),Object.keys(catalog))
+  assert.deepEqual(Object.keys(printed), Object.keys(catalog))
+  for (const id of Object.keys(catalog) as VolumeId[]) {
+    const { chapters,paragraphCounts,settings } = scores[id]
+    const [count,paragraphTotal,visits] = expected[id]
+    assert.equal(chapters.length,count)
+    assert.equal(settings.length,count)
+    assert.equal(paragraphCounts.reduce((sum,n)=>sum+n,0),paragraphTotal)
+    assert.equal(settings.flat().length,visits)
+    for (const [c,scenes] of settings.entries()) {
+      assert.ok(chapters[c].title && !division(chapters[c]).includes('Chapter 0'))
+      assert.equal(scenes[0].line,lineAt(c+1,1))
+      for (const scene of scenes) {
+        assert.ok(scene.title.trim() && scene.volume===id && scene.id.startsWith(id+'-'))
+        assert.ok(!('opening' in scene) && !('response' in scene),scene.id)
+        assert.ok(!ids.has(scene.id),scene.id)
+        ids.add(scene.id)
+      }
+    }
+    const copy = paragraphs(id)
+    assert.ok(!copy.flat().some(p=>/Project Gutenberg|^\*\*\* (START|END) OF/.test(p)))
+    assert.deepEqual(copy.map(lines=>lines.length),paragraphCounts)
+    checkReading(settings,copy)
+    t.diagnostic(`${id}: ${count} divisions, ${paragraphTotal} paragraphs, ${visits} visits`)
+  }
+})
+
+test('opening and cueing share one text load per book, and failed loads can be retried', async t => {
+  for (const { id, book } of volumes) {
+    const text = paragraphs(id)
+    const responses = [
+      new Response(null, { status: 503 }),
+      Response.json(text.slice(1)),
+      Response.json([text[0].slice(1), ...text.slice(1)]),
+      Response.json(text),
+    ]
+    const fetch = t.mock.method(globalThis, 'fetch', async (url: URL) => {
+      assert.equal(url, printed[id])
+      return responses.shift()!
+    })
+    const prepare = book.prepare!
+    for (const error of [/Could not load/, /does not match/, /does not match/]) {
+      await assert.rejects(prepare(), error)
+      assert.equal(book.readings.length, 0)
+    }
+    const opening = prepare()
+    assert.equal(prepare(), opening)
+    await opening
+    assert.equal(prepare(), opening)
+    assert.equal(fetch.mock.callCount(), 4)
+    assert.equal(book.readings.length, book.chapters.length)
+    assert.equal(book.readings[0].cues[0][2], spokenScore(book.settings, lineAt, text)[0].cues[0][2])
+    fetch.mock.restore()
+  }
+})

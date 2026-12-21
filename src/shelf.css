@@ -1,0 +1,106 @@
+/* The transparent book canvas masks out nearer woodwork. The HTML
+   contents leaf is always in front of the closed bindings. */
+#binding { isolation: isolate; overflow: hidden; }
+.shelf-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.reading-spread { z-index: 7; }
+
+/* These materials are applied to faces of the display, in binding units. */
+.shelf-piece {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  --grain: url('/binding/walnut.webp') center / 3420px 1364px repeat-x;
+}
+
+.walnut {
+  background: linear-gradient(#24100359, #1707012b), var(--grain), #81482a;
+}
+.walnut.top, .walnut.bottom {
+  --grain: url('/binding/walnut.webp') center / 3420px 100% repeat-x;
+}
+.walnut.top {
+  background:
+    linear-gradient(#3f210f7a, #3b1a090a 14%, #ffd5972b 96%, #ffdc9b40 99%, #65321a44),
+    linear-gradient(109deg, #fff7e739, transparent 26%, #210e0629 78%, #edaf5c1a),
+    var(--grain), #a96f43;
+  box-shadow: inset 0 0 9px #30120091, inset 0 -5px 4px #ffde9d7a;
+  border-radius: 8px;
+}
+.walnut.fascia, .walnut.rear {
+  border-radius: 6px;
+  box-shadow: inset 4px 0 7px #ffcb8861, inset -5px 0 6px #351305b8;
+  background:
+    linear-gradient(#ffdf9d82, #b7682414 6%, #290e031f 40%, #2109034d 93%, #2a1006 100%),
+    var(--grain), #804629;
+  background-position: center, center 74%;
+}
+.walnut.end {
+  background:
+    repeating-radial-gradient(ellipse at 27% 270%, #40190024 0 2px, #ffd5a00a 4px 9px, transparent 11px 15px),
+    linear-gradient(#49240922, #27100277), var(--grain), #744528;
+  box-shadow: inset 0 5px 6px #ffd79b5c, inset 0 -7px 8px #32150073;
+}
+.walnut.bottom {
+  background: linear-gradient(164deg, #220b0359, #361906bf), var(--grain), #5d331b;
+  box-shadow: inset 0 0 23px 6px #200b0566;
+}
+
+/* Square-cut graphite, with a lighter top plane and a fine matte grain. */
+.graphite {
+  background: linear-gradient(152deg, #454749, #353638 64%, #292a2c 100%),
+    url('/binding/paper.webp') center / 640px;
+  background-blend-mode: multiply;
+  box-shadow: inset 2px 3px 3px #ffffff16, inset -3px -4px 4px #0003;
+}
+.graphite.top {
+  background-image: linear-gradient(107deg, #3d3f40, #626467 40%, #727477), url('/binding/paper.webp');
+}
+.graphite.end, .graphite.bottom {
+  background-image: linear-gradient(160deg, #303235, #18191a), url('/binding/paper.webp');
+}
+
+/* Tight contact at the foot, softer shadows on the wall behind the row. */
+.block-shadow {
+  background: #180c05e6;
+  box-shadow: 0 0 10px 4px #150800c4, 5px -22px 26px 8px #23130282;
+}
+.foot-shadow {
+  background: #180c05e6;
+  box-shadow: 0 0 20px 9px #150800cb, 26px -17px 58px 25px #1c0900a1, 63px -44px 108px 50px #250c004d;
+  border-radius: 16px;
+}
+.shelf-shadow {
+  background: #361b0e33;
+  border-radius: 50px;
+  box-shadow: 29px 10px 96px 39px #44240948, 59px 55px 150px 46px #40241033;
+  filter: blur(39px);
+}
+.book-shadow {
+  background: #3f2e1d33;
+  border-radius: 55px;
+  filter: blur(73px);
+}
+.spine-shadow {
+  background: #160e0880;
+  filter: blur(32px);
+}
+
+#shelf-actions { display: flex; align-items: center; justify-content: center; gap: 22px; }
+#shelf-actions button:disabled { opacity: .38; }
+.shelf-hints { display: flex; align-items: center; min-height: 40px; gap: 18px; }
+.shelf-hints .hint, #reset-shelf { display: inline-flex; color: var(--muted); font-size: 15px; gap: 9px; }
+.shelf-hints svg { color: var(--gold); }
+#pick-hint::after { content: ''; margin-left: 9px; height: 15px; width: 1px; background: var(--line); }
+#orbit-hint, #reset-shelf { width: 132px; justify-content: flex-start; }
+#reset-shelf:hover { color: var(--ink); }
+#cover-actions .primary { min-width: auto; }
+@media (max-width: 460px), (max-height: 569px) {
+  .shelf-hints { gap: 12px; }
+  .shelf-hints .hint, #reset-shelf { font-size: 13px; gap: 6px; }
+  .shelf-hints svg { width: 18px; }
+  #pick-hint::after { margin-left: 6px; }
+  #orbit-hint, #reset-shelf { width: 111px; }
+  #shelf-actions[data-browsable] #pick-hint { display: none; }
+}
+@media (max-width: 400px) {
+  #cover-actions button { padding-inline: 16px; gap: 8px; min-width: 0; }
+}

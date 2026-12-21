@@ -1,0 +1,47 @@
+# The Great Gatsby — wardrobe and ensemble
+
+These are original stage interpretations of characters in F. Scott
+Fitzgerald's 1925 novel. No film scans, portraits of performers, or assets
+from screen adaptations were used.
+
+The principal and supporting performers in `src/cast/gatsby/` have shaped
+faces, hairlines and fitted wardrobes based on the novel. Daisy’s daughter,
+Pammy, is a separate, hand-built jointed figure with modeled ringlets,
+dress, stockings and shoes (`src/cast/pammy.ts`). The millinery, eyewear
+and other fittings are original procedural models.
+
+The underlying MakeHuman data used for the adult rigs was released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
+
+- MakeHuman Team, Data Collection AB, Joel Palmius and Jonas Hauquier:
+  [HM08 reference mesh](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/3dobjs),
+  [default joint locations and weights](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/rigs),
+  and the CC0 shape and expression targets from MakeHuman 1.3.2.
+- [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html):
+  adult skin maps, short01–04, bob01–02 and afro01 hair, brows, eyelashes,
+  high-poly eye geometry, teeth_base, shoes01/03/04, male_worksuit01.
+- Margaret Toigo, [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html):
+  suit with tie and jacket, male suit 3, double-breasted suit and dinner jacket.
+- Æthelraed Unræd, flapper dress; Margaret Toigo, shift dress, tiered skirt
+  dress and camisole dress with full skirt, from
+  [dress01](https://static.makehumancommunity.org/assets/assetpacks/dress01.html).
+
+Modifications include individual facial and body shapes, garment fitting and
+cutouts, skin and hair grading, makeup, irises, textile patterns, dress shoes,
+spectacles, jewelry, baked contact shading, and adaptation to a shared
+54-joint stage rig with six facial blend shapes. Each GLB is self-contained:
+one WebP atlas, meshopt-compressed geometry and no external resource URLs.
+The underlying rigs are shared across books. `src/cast/portrait.ts` builds
+individual looks from isolated copies, refitting eyes, expression targets,
+hair, clothes and accessories. The CC0 terms apply to the underlying
+source assets.
+
+# Verne and Wells — portraits and creatures
+
+The casts for *Twenty Thousand Leagues Under the Sea* and *The Time Machine*
+use the same credited CC0 source rigs.
+The character studies, silhouettes, hair and clothing are in each book’s
+`src/cast/` directory. The corresponding `src/volumes/` directory contains
+source references, scene fittings and performances. The sea creatures and
+the giant crabs of the far future use original procedural models. These
+are interpretations of the books, not likenesses of screen performers.

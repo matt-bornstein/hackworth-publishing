@@ -1,0 +1,37 @@
+{
+  "name": "hackworth-publishing",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "press": "node --import tsx art/press/print.mjs",
+    "narration:roots": "tsx scripts/narration-roots.ts",
+    "predev": "npm run press",
+    "dev": "vite --host 127.0.0.1 --port 4397",
+    "prebuild": "npm run press",
+    "build": "tsc && vite build && node scripts/migrate.mjs",
+    "pretest": "npm run press",
+    "test": "tsx --test tests/*.test.ts",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/three": "^0.187.0",
+    "fontkit": "^3.1.1",
+    "linkedom": "^0.18.15",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "lucide": "^1.91.0",
+    "pg": "^8.23.1",
+    "three": "^0.187.0"
+  }
+}

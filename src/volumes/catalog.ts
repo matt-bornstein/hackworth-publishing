@@ -1,0 +1,21 @@
+import type { VolumeId } from './contract'
+
+export const publisher = 'Hackworth Publishing'
+
+// Imprints date the original work, not the transcription or translation.
+export const catalog = {
+  leagues: {
+    title: 'Twenty Thousand Leagues Under the Sea', author: 'Jules Verne', imprint: 'Paris  ·  1869–70',
+    cloth: '#076064', height: 1450, breadth: 296, accent: '#a9f5e4',
+    source: 'https://www.gutenberg.org/cache/epub/164/pg164-images.html',
+  },
+  'time-machine': {
+    title: 'The Time Machine', author: 'H. G. Wells', imprint: 'London  ·  1895',
+    cloth: '#533321', height: 1406, breadth: 202, accent: '#ffdf91',
+    source: 'https://www.gutenberg.org/cache/epub/35/pg35-images.html',
+  },
+} satisfies Record<VolumeId, {
+  title: string; author: string; imprint: string
+  cloth: string; height: number; breadth: number; accent: string
+  source: string
+}>

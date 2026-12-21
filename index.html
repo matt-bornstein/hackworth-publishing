@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/binding/spine.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/binding/press/leagues/spine.webp" />
+    <link rel="preload" as="image" href="/binding/press/time-machine/spine.webp" />
+    <link rel="preload" as="image" href="/binding/press/time-machine/cover.webp" fetchpriority="high" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fcfcfa" />
+    <meta name="application-name" content="Hackworth Publishing" />
+    <meta name="description" content="Walk through Gatsby’s gardens, explore the Nautilus and travel into the far future as you read or listen to three public-domain novels." />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/binding.css" />
+    <link rel="stylesheet" href="/src/shelf.css" />
+    <link rel="stylesheet" href="/src/theatre.css" />
+    <link rel="stylesheet" href="/src/reading-panel.css" />
+    <title>Hackworth Publishing · Bookshelf</title>
+  </head>
+  <body>
+    <main id="library" data-view="shelf">
+      <h1 class="visually-hidden" id="book-title" aria-live="polite">Hackworth Publishing bookshelf</h1>
+      <header class="masthead">
+        <div class="imprint">
+          <img src="/favicon.svg" alt="" width="42" height="37" />
+          <span class="wordmark">Hackworth <span>Publishing</span></span>
+        </div>
+        <div class="utilities">
+          <button id="sound" class="tool" aria-pressed="true" aria-label="Sound" title="Toggle sound">
+            <span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span>Sound on</span>
+          </button>
+          <button id="fullscreen" class="tool square" aria-label="Full screen" title="Full screen" data-icon="Maximize"></button>
+        </div>
+      </header>
+      <div id="binding" role="group" aria-label="Bookshelf" aria-describedby="shelf-help"></div>
+      <p class="visually-hidden" id="shelf-help">Use the arrows to browse. Drag or use Shift and the arrow keys to turn the shelf. Press R or Escape to restore the angled overview. Select a book, then select the cover to open it.</p>
+      <div id="book-actions">
+        <div id="shelf-actions">
+          <button id="previous-book" class="tool square" aria-label="Previous book" data-icon="ChevronLeft" hidden></button>
+          <div class="shelf-hints">
+            <span class="hint" id="pick-hint"><span data-icon="MousePointerClick"></span>Choose a book</span>
+            <span class="hint" id="orbit-hint"><span data-icon="Orbit"></span>Drag to rotate</span>
+            <button class="quiet" id="reset-shelf" title="Reset shelf view (R)" hidden><span data-icon="RotateCcw"></span>Reset view</button>
+          </div>
+          <button id="next-book" class="tool square" aria-label="Next book" data-icon="ChevronRight" hidden></button>
+        </div>
+        <div id="cover-actions" hidden>
+          <div class="cover-buttons">
+            <button id="put-back" class="secondary"><span data-icon="Undo2"></span>Put back</button>
+            <button id="open" class="primary"><span data-icon="BookOpen"></span>Open book</button>
+          </div>
+          <div class="hint" id="rotate-hint"><span data-icon="Orbit"></span>Drag to rotate</div>
+        </div>
+        <nav id="contents-actions" aria-label="Book" hidden>
+          <button id="close-book" class="secondary"><span data-icon="ArrowLeft"></span>Bookshelf</button>
+          <button id="next" class="primary">Next<span data-icon="ArrowRight"></span></button>
+        </nav>
+      </div>
+      <footer>
+        <button id="about" class="quiet"><span data-icon="Info"></span><span id="about-label">About Hackworth Publishing</span></button>
+        <button id="controls" class="quiet"><span data-icon="Keyboard"></span>Controls</button>
+      </footer>
+    </main>
+    <main id="theatre" hidden>
+      <canvas id="world" aria-label="Walk with W A S D. Move the mouse or swipe to look around. Press Escape to use the controls. Click the scene to resume mouse look." tabindex="0"></canvas>
+      <div id="no-graphics" hidden>
+        <img src="/binding/frontispiece.webp" alt="" />
+        <h2>Read along</h2>
+        <p>WebGL 2 isn’t available here. You can listen and follow the text, or enable hardware acceleration and reload to explore in 3D.</p>
+      </div>
+      <div class="shade"></div>
+      <div id="reticle" aria-hidden="true" hidden></div>
+      <button id="marker" hidden><span></span><i data-icon="ChevronRight"></i></button>
+      <nav class="world-nav" aria-label="Chapter navigation">
+        <div class="world-exits">
+          <button id="exit" class="glass-button" aria-label="Exit to bookshelf" title="Exit to bookshelf"><i data-icon="X"></i><span>Exit</span></button>
+          <button id="contents" class="glass-button" aria-label="Table of contents" title="Table of contents"><i data-icon="List"></i><span>Contents</span></button>
+        </div>
+        <div class="setting-switch">
+          <button id="previous-setting" class="round-button" aria-label="Previous setting" title="Previous setting" data-icon="ChevronLeft"></button>
+          <button id="setting-list" aria-label="Choose setting" aria-haspopup="dialog" title="Choose setting">
+            <span id="chapter-index"></span>
+            <span class="scene-heading"><span id="scene-name"></span><i data-icon="ChevronRight"></i></span>
+          </button>
+          <button id="next-setting" class="round-button" aria-label="Next setting" title="Next setting" data-icon="ChevronRight"></button>
+        </div>
+        <button id="next-chapter" class="glass-button"><span>Next chapter</span><i data-icon="ArrowRight"></i></button>
+      </nav>
+      <aside id="discovery" role="status" aria-atomic="true" hidden>
+        <strong></strong>
+        <span></span>
+      </aside>
+      <div id="joystick" aria-hidden="true"><i></i></div>
+      <div id="subtitles"><p id="spoken-line"></p></div>
+      <div id="world-tools">
+        <div class="player">
+          <button id="play" aria-label="Pause scene" aria-keyshortcuts="Space" title="Pause scene" data-icon="Pause"></button>
+          <div class="track">
+            <div>
+              <span id="voice-label" role="status"><span id="caption-status"></span><span id="voice-status">Narration</span></span>
+              <button id="retry-voice" aria-label="Retry ElevenLabs narration" aria-describedby="voice-label" hidden>Retry</button>
+              <span id="progress"></span>
+            </div>
+            <input type="range" min="0" value="0" step="1" aria-label="Seek to passage" id="seek" />
+          </div>
+          <button id="repeat-scene" aria-pressed="false" aria-label="Repeat scene" aria-keyshortcuts="L" title="Repeat scene (L)" data-icon="Repeat1"></button>
+          <button id="captions" aria-pressed="true" aria-label="Captions" title="Captions" data-icon="Captions"></button>
+        </div>
+        <div id="instructions">WASD to walk · Esc for cursor</div>
+        <div class="world-options">
+          <button id="read-along" class="glass-button" aria-label="Chapter text" title="Chapter text (T)" aria-keyshortcuts="T" aria-controls="reading-panel" aria-expanded="false"><i data-icon="BookOpen"></i><span>Text</span></button>
+          <button id="guide" aria-pressed="true" aria-label="Navigation arrows" title="Navigation arrows (G)" class="glass-button"><i data-icon="Compass"></i><span>Arrows on</span></button>
+          <button id="world-sound" aria-label="Sound" title="Toggle sound" class="round-button" data-icon="Volume2"></button>
+          <button id="world-controls" aria-label="Controls" title="Controls" class="round-button" data-icon="Keyboard"></button>
+          <button id="world-screen" aria-label="Full screen" title="Full screen" class="round-button" data-icon="Maximize"></button>
+        </div>
+      </div>
+      <aside id="reading-panel" aria-labelledby="reading-kind reading-title" hidden>
+        <header>
+          <div>
+            <span id="reading-kind">Chapter text</span>
+            <h2 id="reading-title"></h2>
+          </div>
+          <button id="reading-follow" aria-pressed="true" aria-label="Follow the current passage"><i data-icon="Check"></i>Follow</button>
+          <button id="reading-close" aria-label="Close text" title="Close text (T)" data-icon="X"></button>
+        </header>
+        <article id="reading-text" tabindex="0" aria-labelledby="reading-title"></article>
+      </aside>
+    </main>
+    <section id="curtain" aria-live="polite" aria-atomic="true" hidden>
+      <div id="loading">
+        <span id="loading-chapter"></span>
+        <h2 id="loading-setting"></h2>
+        <div class="rule">✦</div>
+        <p id="loading-message">Setting the stage…</p>
+        <button id="retry" hidden>Try again</button>
+        <button id="cancel-load" hidden>Back to contents</button>
+      </div>
+    </section>
+    <dialog id="info" aria-labelledby="info-title">
+      <button id="dismiss" class="tool square" data-icon="X" aria-label="Close"></button>
+      <article></article>
+    </dialog>
+    <noscript>Please enable JavaScript to open this interactive edition.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
