@@ -107,6 +107,22 @@ test('The crossing: a clear fall to the sea, through the slip; shelter and chart
   assert.equal(sea.material.uniforms.sunDirection.value,s.sun)
   assert.match(sea.material.vertexShader,/\.041 \+ smoothstep/)
   assert.match(sea.material.fragmentShader,/backwash/)
+  // The rocking cutters aren't part of the fixed-set survey. Exercise
+  // the actual sail tips as well as the high-detail tower and slipway.
+  const cutters = s.live.getObjectsByProperty('name','A cutter hove to in the offing')
+  assert.equal(cutters.length,3)
+  const normal = new Vector3()
+  for (const cutter of cutters) {
+    const cloth = cutter.children.find(o=>o instanceof Mesh && o.material.name==='woven_linen')
+    assert.ok(cloth instanceof Mesh)
+    const { position, normal:n } = cloth.geometry.attributes
+    let head = false
+    for (let i=0;i<n.count;i++) {
+      assert.ok(Math.abs(normal.fromBufferAttribute(n,i).lengthSq()-1)<1e-5,`cutter sail normal ${i}`)
+      if (position.getY(i)>3.4) head = true
+    }
+    assert.ok(head,'the jib reaches the forestay above the gaff')
+  }
   const eye: XYZ = [0,1.588,4.7]
   assert.ok(!ray(eye,flightMarks.nadir),'the lip must not hide Michael')
   for (const x of [-4,-1.5,1,3.5]) {

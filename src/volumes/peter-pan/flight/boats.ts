@@ -67,7 +67,14 @@ function cutter(m: Workshop) {
       return [.153-h*(2.132-.261*v),.336-.092*h+v*(2.097+.921*h),-.319*sin(pi*h)*sin(pi*v),1,h*2.1,v*2.61]
     })
   }
-  m.patch(canvas,18,20,(u,v)=>[.282+u*(1-v)*2.55,.343+v*2.967+.12*u,.145*sin(pi*u)*(1-v)])
+  // The luff runs on the forestay. Bring *both* edges to one head cringle:
+  // carrying the foot's rise through the last row left two collinear
+  // tangents and a zero normal at the peak.
+  m.patch(canvas,18,20,(u,v)=>[
+    .282+u*(1-v)*2.65, 3.407*v+(.343+.12*u)*(1-v), .145*sin(pi*u)*(1-v),
+  ])
+  m.hoop(brass,[.282,3.407,0],.025,.005,20,6)
+  m.hoop(brass,[2.932,.463,0],.025,.005,20,6)
   m.hoop(brass,[.21,3.157,0],.042,.011)
 }
 
