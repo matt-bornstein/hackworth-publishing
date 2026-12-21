@@ -77,4 +77,22 @@ export const approvedChapters = new Set([
   '8C3nFOKTPVeLtspqtGRCyXKtXsz5K7xTqDXt8cWd8Sk=',
   // amontillado
   '1sg5gEYjcFSYV4vvPFxS/0Qhv7oQM9EPMDKqi3qC0zA=',
+  // peter-pan
+  'ilYDmZB35kBIBs2kH6rQtz1i6oz+U7slZ506Gsliu78=',
+  '951LXX1bkKrOt2tGG2NTg14leqb9FjxBrLp2/fau5co=',
+  '8y3yxrXAXzl3baEciWueWcgs9/5xe8FSnoP7ef0Lso4=',
+  'xZ5rWd6bHG95QS/XdxjGkm491oZtebwVGX2hWpbOS50=',
+  '8PQVpOXBvYeJGsioe4ELxEX1uwwxdME/otSoE/qgsqc=',
+  '/iKPWNpVEttJmVsdHAyYqiEmO+CQQE2laqxNVvNJ2vk=',
+  'PcqP9IFrkC+X0cm+7C5RJ9+WN0v2SbFwuZcQakEKt98=',
+  'h6n5pb/uH+Ql9ViDllHJ3MtpCxCsjq+Prlhg9doyRBI=',
+  'apMmlT+dG3IryGpQEIYcBgQ8obcj95KjyTo5P0nV1r4=',
+  'y7YcAxsL5IVZLOePyofzeX7fpYEVRGPAQMT2UM70WSM=',
+  'OvE17hvl0WHh4ffjXL/CZYsgjk0CpP+0nHFbqwEjnaQ=',
+  'V+Uy5byd3w8TQFTPy27IyBLST/iGoPekv/81htuFL9U=',
+  'ABHnGK83vG6GKSNKsYiNnf6QzK7DdGq22p7FoeDZXVo=',
+  'Npl3zZBaIKlv9FcUkgokJjmh509Aen+dekM28PslP4U=',
+  'k0lPWLwUsgyumXv69XjbICr+hs96867hogU6uhme9x8=',
+  'yq2Q51OEEjsxB1i8MEZOI4QuwsNySn6KLXeImw3o3YM=',
+  'zyrdDRzYkTxupEV7VpBlHcLYq+LRcxhntQdgD4ZeWRk=',
 ])

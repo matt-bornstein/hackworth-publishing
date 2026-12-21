@@ -19,6 +19,11 @@ export const catalog = {
     cloth: '#4a1019', height: 1398, breadth: 184, accent: '#ffcf94',
     source: 'https://www.gutenberg.org/cache/epub/1063/pg1063-images.html',
   },
+  'peter-pan': {
+    title: 'Peter Pan', author: 'J. M. Barrie', imprint: 'London  ·  1911',
+    cloth: '#102c45', height: 1432, breadth: 244, accent: '#f5d99b',
+    source: 'https://www.gutenberg.org/cache/epub/16/pg16-images.html',
+  },
 } satisfies Record<VolumeId, {
   title: string; author: string; imprint: string
   cloth: string; height: number; breadth: number; accent: string
