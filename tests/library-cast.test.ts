@@ -9,12 +9,13 @@ import { actorAt } from '../src/world/acting'
 import { buildStage } from '../src/world/production'
 import { localStage } from './stage-environment'
 
-// All three performers start from the same GLB. Exercise the live casting
+// All four performers start from the same GLB. Exercise the live casting
 // path: a different color, scale, accessory or role key cannot pass.
 const appearances: Record<SpokenTitle, [visit: string, performer: string]> = {
   gatsby: ['west', 'Nick Carraway'],
   leagues: ['leagues-2-1', 'Professor Pierre Aronnax'],
   'time-machine': ['time-machine-1-1', 'The Time Traveller'],
+  amontillado: ['amontillado-1-1', 'Montresor'],
 }
 
 function surface(root: Object3D, name: string) {
@@ -35,14 +36,20 @@ test('the same base mesh yields distinct faces, builds and rooted hairstyles acr
     try {
       const subject = stage.live.getObjectByName(name)
       assert.ok(subject instanceof Group, `${visit}: missing ${name}`)
-      const role = actorAt(subject)!.root.name
+      const { root } = actorAt(subject)!
+      const role = root.name
       assert.ok(isPortrait(role) && role.startsWith(`${book.id}:`), `${visit}: ${role}`)
+      assert.equal(root.userData.appearance, role)
       assert.equal(portraitFor(role).donor, 'nick')
       assert.equal(portraitFor(role).name, name)
       const face = surface(subject, 'Face')
       const fabric = surface(subject, 'Fabric')
       const hair = surface(subject, 'Hair')
       assert.equal(face.skeleton.bones.length, 54, name)
+      assert.ok(surface(subject, 'Eyes').skeleton === face.skeleton, `${name}: detached eyes`)
+      for (const expression of ['blink', 'speak', 'round', 'smile', 'brow', 'grief']) {
+        assert.ok(Number.isInteger(face.morphTargetDictionary?.[expression]), `${name}: missing ${expression}`)
+      }
       assert.ok(face.skeleton === fabric.skeleton, `${name}: detached costume`)
       assert.ok(hair.skeleton === face.skeleton, `${name}: detached hair`)
       assert.ok(hair.geometry.userData.roots?.length > 0, `${name}: unrooted hair`)

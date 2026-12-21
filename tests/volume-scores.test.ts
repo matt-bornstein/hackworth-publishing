@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { planTakes } from '../src/elevenlabs'
 import { spokenScore } from '../src/story/score'
@@ -13,6 +14,7 @@ const expected: Record<VolumeId,[number,number,number]> = {
   // Reading divisions, paragraphs and visits.
   leagues: [46,2294,263],
   'time-machine': [17,306,105],
+  amontillado: [1,89,9],
 }
 
 function checkReading(settings: VolumeVisit[][], copy: string[][]) {
@@ -56,6 +58,7 @@ function checkReading(settings: VolumeVisit[][], copy: string[][]) {
 test('the printed volumes align every chapter, cut and change of focus to the full reading', t=>{
   t.mock.method(globalThis,'fetch',()=>assert.fail('No external narration during tests'))
   const ids=new Set<string>()
+  assert.deepEqual(Object.keys(catalog), Object.keys(expected))
   assert.deepEqual(Object.keys(scores),Object.keys(catalog))
   assert.deepEqual(Object.keys(printed), Object.keys(catalog))
   for (const id of Object.keys(catalog) as VolumeId[]) {
@@ -69,7 +72,8 @@ test('the printed volumes align every chapter, cut and change of focus to the fu
       assert.ok(chapters[c].title && !division(chapters[c]).includes('Chapter 0'))
       assert.equal(scenes[0].line,lineAt(c+1,1))
       for (const scene of scenes) {
-        assert.ok(scene.title.trim() && scene.volume===id && scene.id.startsWith(id+'-'))
+        assert.ok(scene.title.trim() && scene.volume===id)
+        assert.equal(scene.id,`${id}-${c+1}-${scene.line-scenes[0].line+1}`)
         assert.ok(!('opening' in scene) && !('response' in scene),scene.id)
         assert.ok(!ids.has(scene.id),scene.id)
         ids.add(scene.id)
@@ -79,8 +83,27 @@ test('the printed volumes align every chapter, cut and change of focus to the fu
     assert.ok(!copy.flat().some(p=>/Project Gutenberg|^\*\*\* (START|END) OF/.test(p)))
     assert.deepEqual(copy.map(lines=>lines.length),paragraphCounts)
     checkReading(settings,copy)
-    t.diagnostic(`${id}: ${count} divisions, ${paragraphTotal} paragraphs, ${visits} visits`)
+    t.diagnostic(`${id}: ${count} division${count===1?'':'s'}, ${paragraphTotal} paragraphs, ${visits} visits`)
   }
+})
+
+test('Poe’s complete unnumbered tale keeps its nine cuts and changes of focus', () => {
+  const { chapters, settings: [visits] } = scores.amontillado
+  assert.deepEqual(chapters, [{ number: '·', title: 'The Cask of Amontillado' }])
+  assert.equal(division(chapters[0]), catalog.amontillado.title)
+  assert.equal(catalog.amontillado.source, 'https://www.gutenberg.org/cache/epub/1063/pg1063-images.html')
+  // The normalized edition fingerprint from the local Gutenberg extraction.
+  const copy = paragraphs('amontillado')
+  assert.equal(createHash('sha256').update(JSON.stringify(copy)).digest('hex'),
+    '5943356e3c502847c26b2975562b866c5a8edf3b2f6116e5fa949d3ca9a58f1d')
+  assert.deepEqual(visits.map(v => v.beat),
+    ['vow', 'carnival', 'descent', 'nitre', 'arms', 'sign', 'trap', 'wall', 'midnight'])
+  assert.deepEqual(visits.map(v => v.line), [1,4,24,26,44,52,68,75,78].map(p => lineAt(1,p)))
+  assert.deepEqual(visits.map(v => v.turn), [2,23,25,37,47,65,71,77,85].map(p => lineAt(1,p)))
+  const [track] = spokenScore([visits], lineAt, copy)
+  assert.deepEqual(track.changes, [0,12,42,48,72,82,104,125,142])
+  assert.equal(track.end, 168)
+  assert.equal(track.passage(track.end - 1)[0], lineAt(1,89))
 })
 
 test('opening and cueing share one text load per book, and failed loads can be retried', async t => {

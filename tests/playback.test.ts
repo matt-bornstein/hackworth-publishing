@@ -6,6 +6,7 @@ import { parseHTML } from 'linkedom'
 import { collection } from '../src/collection'
 import { planTakes } from '../src/elevenlabs'
 import { playerFor, Sound } from '../src/sound'
+import { scriptPosition } from '../src/story/script-position'
 import { voices } from '../src/story/voices'
 import { printed } from '../src/volumes/scores'
 
@@ -21,7 +22,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
   const seek = get('seek') as HTMLInputElement
   const text = get('reading-text')
   const passage = (at: number) => text.querySelector<HTMLElement>(`p span[data-passage="${at}"]`)!
-  let dialogs = 0, controls = 0
+  let dialogs = 0, requestedDialogs = 0
   Object.assign(info, {
     open: false,
     showModal() { dialogs++; info.open = true },
@@ -62,6 +63,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
   }
   t.mock.getter(Sound.prototype, 'context', () => context)
   const unlock = t.mock.method(Sound.prototype, 'unlock')
+  const follow = t.mock.method(Sound.prototype, 'follow')
 
   const posts: string[] = []
   let checks = 0, available = true, noCredits = false
@@ -124,6 +126,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
     await click('open')
     assert.equal(get('library').dataset.view,'contents')
     assert.equal(checks,before,'opening a book must not contact the narration service')
+    assert.equal(posts.length,sent,'opening a book must not send passages')
     if (book.id === 'leagues') await click('sound')
     const chapter = book.id === 'time-machine' ? 2 : 0
     if (chapter) {
@@ -133,6 +136,9 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
     } else await click('next')
     assert.equal(get('theatre').dataset.book,book.id)
     assert.equal(document.title, `${title} · Hackworth Publishing`)
+    const advance = chapter === book.chapters.length - 1 ? 'Finish book' : 'Next chapter'
+    assert.equal(get('next-chapter').getAttribute('aria-label'), advance)
+    assert.equal(get('next-chapter').querySelector('span')!.textContent, advance)
     assert.equal(get('no-graphics').querySelector('img')!.src, `${artwork}/frontispiece.webp`)
     assert.ok(!get('repeat-scene').hidden)
     assert.equal(get('repeat-scene').getAttribute('aria-pressed'), 'false')
@@ -143,7 +149,10 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
     const captionMs = (at: number) => Math.max(2400, track.passage(at)[2].split(/\s+/).length * 360)
     const atPassage = (at: number) => {
       assert.ok(!get('reading-panel').hidden)
-      assert.equal(get('scene-name').textContent, book.settings[chapter][track.setting(at)].title)
+      const scene = track.setting(at)
+      assert.equal(get('scene-name').textContent, book.settings[chapter][scene].title)
+      assert.equal((get('previous-setting') as HTMLButtonElement).disabled, scene === 0)
+      assert.equal((get('next-setting') as HTMLButtonElement).disabled, scene === track.changes.length - 1)
       assert.equal(seek.valueAsNumber, at)
       assert.equal(get('spoken-line').textContent, track.passage(at)[2])
       assert.ok(text.querySelector('[aria-current]') === passage(at))
@@ -164,6 +173,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       if (mode === voice) {
         const take = takes.find(take => take.first <= at && at < take.end)!
         assert.equal(offset, at - take.first, 'start at the requested cue inside its MP3')
+        assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [scriptPosition(track, at).line, true])
       }
     }
     if (book.id === 'leagues') {
@@ -222,7 +232,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
     assert.equal(posts.at(-1),book.id)
     assert.ok(get('retry-voice').hidden)
     const afterStart = posts.length
-    if (book.id === 'leagues' || book.id === 'gatsby') {
+    await t.test(`${book.id}: resume and replay use the cached opening take`, async () => {
       await click('play')
       await label('Paused')
       await click('play')
@@ -245,7 +255,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
         assert.equal(get('scene-name').textContent,book.settings[0][1].title)
         assert.equal(posts.length,afterStart+1)
       }
-    }
+    })
     await t.test(`${book.id}: jump from pause, skip a setting, rewind, repeat and advance`, async () => {
       if (get('reading-panel').hidden) await click('read-along')
       const cached = posts.length, stale = playToEnd!
@@ -279,7 +289,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
           await click('play')
         } else if (book.id === 'gatsby') {
           await click('world-controls')
-          controls++
+          requestedDialogs++
           assert.equal(info.querySelector('.kicker')?.textContent, 'Hackworth Publishing')
           assert.match(info.textContent!, /Repeat scene/)
           assert.match(info.textContent!, /Pause to walk around/)
@@ -293,6 +303,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
         }
         await tick(1999)
         atPassage(cut - 1)
+        assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [scriptPosition(track, cut - 1, 1).line, false])
         assert.equal(started, plays)
         assert.equal(posts.length, beforeCut, 'no next-scene words until the set is ready')
         await tick(1)
@@ -429,11 +440,82 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       playToEnd!()
       await label('Scene complete')
     }
+    if (book.id === 'amontillado') await t.test('Poe: seek identical replies, return to the sole entry and finish', async t => {
+      assert.equal(voice, 'Callum · ElevenLabs')
+      assert.equal(get('reading-title').textContent, title)
+      assert.equal(get('loading-chapter').textContent, title)
+      const replies = track.cues.filter(([,,words]) => words === '"Amontillado!"')
+      assert.equal(replies.length, 3)
+      const before = posts.length
+      await click('play')
+      for (const index of [2,0,1]) await jump(replies[index][1])
+      assert.equal(posts.length, before + 1, 'one recording, three distinct playback offsets')
+      context.currentTime += .5
+      await tick()
+      assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [10010.5, true])
+      await click('play')
+      assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [10010.5, false])
+      await click('play')
+      await label(voice)
+
+      // Linkedom has no layout. Check which setting would be scrolled into view.
+      let scrolled: HTMLElement | undefined
+      Object.assign(HTMLButtonElement.prototype, { scrollIntoView(this: HTMLElement) { scrolled = this } })
+      t.after(() => { Reflect.deleteProperty(HTMLButtonElement.prototype, 'scrollIntoView') })
+      await click('setting-list')
+      requestedDialogs++
+      assert.equal(info.querySelector('.kicker')!.textContent, title)
+      const items = info.querySelectorAll<HTMLButtonElement>('.setting-menu button')
+      assert.equal(items.length, 9)
+      assert.ok(scrolled === items[1] && items[1].getAttribute('aria-current') === 'location')
+      items.forEach((item, j) => {
+        assert.ok(item.textContent!.includes(book.settings[0][j].title))
+        assert.equal(item.lastElementChild!.textContent, `¶ ${track.changes[j] + 1}`)
+      })
+      items[8].click()
+      await label(voice)
+      atPassage(track.changes[8])
+      assert.equal(get('chapter-index').textContent, `${title}  ·  9 of 9`)
+      await click('previous-setting')
+      await label(voice)
+      atPassage(track.changes[7])
+      await key('BracketRight')
+      await label(voice)
+      atPassage(track.changes[8])
+
+      const stale = playToEnd!, played = started
+      await click('contents')
+      stale()
+      await tick(5000)
+      assert.equal(started, played)
+      assert.ok(get('theatre').hidden && get('reading-panel').hidden && !text.childElementCount)
+      assert.equal(get('library').dataset.view, 'contents')
+      const leaf = document.querySelector<HTMLElement>(`.sheet.right[data-book="${i}"]`)!
+      assert.ok(!leaf.inert && !leaf.querySelector('.contents-pages'))
+      const entries = leaf.querySelectorAll<HTMLButtonElement>('li button')
+      assert.equal(entries.length, 1)
+      assert.equal(entries[0].getAttribute('aria-label'), title)
+      entries[0].click()
+      await label(voice)
+      await click('read-along')
+      atPassage(0)
+      await jump(track.end - 1)
+      playToEnd!()
+      await label('Chapter complete')
+      await tick(30_000)
+      assert.equal(seek.valueAsNumber, track.end)
+      assert.ok(passage(track.end - 1).hasAttribute('aria-current'))
+      assert.equal(get('play').title, 'Replay chapter')
+      assert.equal(get('next-chapter').title, 'Finish book')
+    })
     const plays = started
-    await click('exit')
+    await click(book.id === 'amontillado' ? 'next-chapter' : 'exit')
     await tick(5000)
     assert.equal(started, plays)
     assert.equal(timers.size, 0)
+    assert.ok(get('theatre').hidden && get('reading-panel').hidden)
+    assert.equal(get('library').dataset.view, 'shelf')
+    assert.equal(document.title, shelfTitle)
     await t.test(`${book.id}: muted chapter entry, pause and scene repeat stay local`, async () => {
       const network = [checks, posts.length, started]
       await click('sound')
@@ -474,7 +556,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.equal(timers.size, 0)
       await click('sound')
     })
-    assert.equal(dialogs,controls,'no prompts during selection, playback or jumps')
+    assert.equal(dialogs,requestedDialogs,'no prompts during selection, playback or jumps')
     assert.equal(get('library').dataset.view,'shelf')
     assert.equal(document.title, shelfTitle)
   }
@@ -491,6 +573,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       await click('about')
       assert.equal(get('info-title').textContent, title)
       assert.ok(info.textContent!.includes(author))
+      if (book.id === 'amontillado') assert.match(info.textContent!, /One complete story · 9 scenes/)
       assert.ok(info.querySelector('a[href^="https://www.gutenberg.org/"]'))
       assert.ok(info.querySelector('a[href="/NOTICES.txt"]'))
       const audio = info.querySelector('audio')!

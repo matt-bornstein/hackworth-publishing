@@ -7,6 +7,7 @@ import { random } from './woodcut.mjs'
 const plates = {
   leagues: ['sea','seaJacket'],
   'time-machine': ['clock','clockJacket'],
+  amontillado: ['amontillado','amontilladoJacket'],
 }
 
 const clamp = x=>Math.max(0,Math.min(255,Math.round(x)))

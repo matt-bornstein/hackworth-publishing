@@ -75,4 +75,6 @@ export const approvedChapters = new Set([
   'YSoIslHRlRcqfkCOqt66lTkXzCSyJudVs2+37rMO5NM=',
   'uXixKqqUIKkXI6RBYGktbzXjUD7N+R+MntJVJVRYUj8=',
   '8C3nFOKTPVeLtspqtGRCyXKtXsz5K7xTqDXt8cWd8Sk=',
+  // amontillado
+  '1sg5gEYjcFSYV4vvPFxS/0Qhv7oQM9EPMDKqi3qC0zA=',
 ])

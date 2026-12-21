@@ -91,7 +91,7 @@ test('two anonymous readers share a single generation; audio and exact cue times
   assert.equal(upstream.mock.callCount(),1)
 })
 
-test('all three caption-only recordings retain their keys and never retrigger synthesis', async t => {
+test('the three pre-Poe caption-only recordings retain their keys and never retrigger synthesis', async t => {
   const db = await localDatabase()
   t.after(() => db.close())
   // Computed by the previous server from the synthetic two-caption fixture.
@@ -99,10 +99,10 @@ test('all three caption-only recordings retain their keys and never retrigger sy
     gatsby: '8d5855db8052977b59a4db56d37121f71a29c7c51aab6c94745a121085e0d4da',
     leagues: '4b415cea8177fa3b977ecb497951011563447383c71c1780e6ed08f810a40ca6',
     'time-machine': 'feb6ca728225fdd747222f1797a0ca6f7f7062540ffc6a44a557f60e0cfbdec8',
-  } satisfies Record<SpokenTitle, string>
+  } satisfies Record<Exclude<SpokenTitle, 'amontillado'>, string>
   const cache = recordingCache(async () => db)
   const upstream = t.mock.method(globalThis,'fetch',()=>assert.fail('unexpected synthesis'))
-  for (const book of Object.keys(historical) as SpokenTitle[]) {
+  for (const book of Object.keys(historical) as (keyof typeof historical)[]) {
     const take = await fixtureTake(t, book, text, [0,5])
     await db.query('insert into narration_clips (fingerprint, mp3, starts) values ($1, $2, $3)',
       [historical[book], bytes, [0,.3125]])
@@ -135,16 +135,22 @@ test('only successful generations are stored, keyed by voice, settings, text and
   assert.equal((await read(take)).status,200)
   assert.equal((await read(take)).status,200)
   assert.equal(upstream.mock.callCount(),4)
-  await read(await fixtureTake(t,'gatsby',text))
+  // The same phrase and caption offsets have four distinct recordings.
+  for (const book of Object.keys(voices) as SpokenTitle[]) {
+    const phrase = await fixtureTake(t, book, text)
+    const before = upstream.mock.callCount()
+    assert.equal((await read(phrase)).status, 200, book)
+    assert.equal((await read(phrase)).status, 200, book)
+    assert.equal(upstream.mock.callCount(), before + 1, book)
+  }
   await read(await fixtureTake(t,'gatsby','Other text.'))
-  await read(await fixtureTake(t,'leagues',text))
   const voice = voices.gatsby
   const original = voice.settings.speed
   t.after(() => { Object.assign(voice.settings,{speed:original}) })
   Object.assign(voice.settings,{speed:.95})
   await read(take)
-  assert.equal(upstream.mock.callCount(),8)
-  assert.equal((await db.query('select fingerprint from narration_clips')).length,5)
+  assert.equal(upstream.mock.callCount(),10)
+  assert.equal((await db.query('select fingerprint from narration_clips')).length,7)
 })
 
 test('an unavailable database never turns a replay into another paid generation', async t => {

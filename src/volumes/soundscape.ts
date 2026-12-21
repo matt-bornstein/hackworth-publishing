@@ -15,14 +15,42 @@ const air = {
 // Small original figures for the rooms where music is actually heard.
 // Voices, audio clocks and the on/off switch belong to the shared player.
 type Phrase = [seconds: number, root: number, steps: number[], wave: OscillatorType]
-const themes: Record<VolumeId,Phrase> = {
+const themes: Record<Exclude<VolumeId,'amontillado'>,Phrase> = {
   leagues: [7.7, 48, [0,7,12,15,19,17,14,7], 'sine'],
   'time-machine': [6.4, 52, [0,12,7,16,14,11,7,4], 'triangle'],
 }
 
+type StopSources = (() => void) & { follow?(line: number, playing: boolean): void }
+
+// Keep the instrument shop out of the shelf and the stage out of audio-only
+// playback. While the chunk loads, retain one position, never a queue of hits.
+function theatre(c: AudioContext, bed: GainNode, opening: number): StopSources {
+  let track: ReturnType<typeof import('./amontillado/audio').soundtrack> | undefined
+  let closed = false, line = opening, playing = false
+  function stop() {
+    closed = true
+    track?.stop()
+    track = undefined
+  }
+  stop.follow = (at: number, active: boolean) => {
+    line = at
+    playing = active
+    // A device or buffer allocation failure must not break the paint loop.
+    try { track?.follow(line, playing) }
+    catch { stop() }
+  }
+  void import('./amontillado/audio').then(({ soundtrack }) => {
+    if (closed) return
+    track = soundtrack(c, bed, opening)
+    track.follow(line, playing)
+  }).catch(stop) // Optional sound must never interrupt the reading.
+  return stop
+}
+
 export function soundscape(c: AudioContext, noise: AudioBuffer, bed: GainNode,
-  visit: VolumeVisit, inside: boolean, music: boolean) {
+  visit: VolumeVisit, inside: boolean, music: boolean): StopSources {
   const { ambience,volume } = visit
+  if (volume === 'amontillado') return theatre(c, bed, visit.line)
   const submerged = visit.horizon==='underwater'
   const rain = visit.light==='rain' && !submerged
   const [pitch,sweep,period,level] = air[ambience]

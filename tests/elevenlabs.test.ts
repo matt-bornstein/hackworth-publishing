@@ -210,7 +210,9 @@ test('an expired session never starts the system voice and ElevenLabs can resume
 })
 
 test('full chapter takes stay inside a single visit and preserve every text offset', () => {
-  const tracks = [...gatsby.readings, ...includedReading('leagues'), ...includedReading('time-machine')]
+  const tracks = collection(() => {}, () => {}).flatMap(({ book }) =>
+    book.id === 'gatsby' ? book.readings : includedReading(book.id))
+  assert.equal(tracks.length, 73)
   for (const track of tracks) {
     const takes = planTakes(track)
     assert.ok(track.changes.every(cut => takes.some(take => take.first === cut)))
@@ -222,9 +224,16 @@ test('full chapter takes stay inside a single visit and preserve every text offs
       assert.ok(take.text.length <= maxTakeChars)
       assert.equal(take.offsets.length, take.end - take.first)
       assert.ok(take.offsets.length <= maxTakeCues)
+      // Repeated lines can have identical words, but never the same offset.
+      let cursor = 0
       for (const [j, at] of take.offsets.entries()) {
-        assert.ok(take.text.startsWith(track.cues[take.first+j][2], at))
+        const [line,,words] = track.cues[take.first+j]
+        if (j) assert.equal(take.text[cursor++], track.cues[take.first+j-1][0] === line ? ' ' : '\n')
+        assert.equal(at, cursor)
+        assert.ok(take.text.startsWith(words, at))
+        cursor += words.length
       }
+      assert.equal(cursor, take.text.length)
     }
     assert.equal(next,track.end)
   }

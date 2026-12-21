@@ -27,10 +27,10 @@ The shelf holds **playable public-domain editions only**, with the complete
 text included. No placeholder books. Each needs a
 real binding, all chapters and setting visits, a cast, replayable action, synchronized
 narration, captions, chapter text, navigation and optional guides. The
-[current shelf](README.md) has **3 books, 72 reading divisions and 459
-scripted visits**. *The Great Gatsby*, *Twenty Thousand Leagues Under the Sea*
-and *The Time Machine* are in shelf order. Preserve these titles and update
-counts in both guides.
+[current shelf](README.md) has **4 books, 73 reading divisions and 468
+scripted visits**. *The Great Gatsby*, *Twenty Thousand Leagues Under the Sea*,
+*The Time Machine* and *The Cask of Amontillado* are in shelf order. Preserve
+these titles and update counts in both guides.
 
 Choose a stable slug, independent of shelf position. Confirm that the exact
 edition, including any translation, is in the public domain. Read the entire
@@ -61,8 +61,8 @@ credit link for the included text.
 [collection()](src/collection.ts) pairs bindings with books in shelf order.
 
 - `height` and `breadth` are **case height and spine thickness** in binding
-  units, not pixels or world meters. The current set ranges from 1406 to 1450
-  high and 202 to 296 thick. Vary cloth, illustration and typography.
+  units, not pixels or world meters. The current set ranges from 1398 to 1450
+  high and 184 to 296 thick. Vary cloth, illustration and typography.
 - Make `spine.webp` a finished vertical print. Keep title and
   author readable on the central panel, clear of the curved shoulders. Provide
   `frontispiece.webp` for the title page. Design boards at the 1000:1450 aspect.
@@ -174,7 +174,9 @@ spoken text. A return is a **new visit** even if it shares a builder.
   in [scores.ts](src/volumes/scores.ts). The offline narration generator
   and rehearsals use those same files.
 - Give every division an ordered `{ number, title, part? }` entry and a
-  nonempty list of visits. Count prologues, interludes and appendices in
+  nonempty list of visits. For an unnumbered short story keep one entry
+  with `number: '·'` and the story title, as in [Poe](src/volumes/amontillado/story.ts).
+  Count prologues, interludes and appendices in
   score order even when the printed numbering differs. Use
   [lineAt(division, paragraph)](src/volumes/contract.ts) (both one-based,
   stride 10,000) for the opening `line` and optional change of focus `turn`.
@@ -446,8 +448,10 @@ place of a carved facade still fails, even in a ten-million-triangle scene.
   performer, 123,962–176,385 close up. The fitted casts in
   [Gatsby](tests/gatsby-cast.test.ts), [Verne](tests/leagues-cast.test.ts) and
   [Wells](tests/time-machine-cast.test.ts) span 68,336–171,134 base and
-  221,410–484,302 close up. The worker refines up to five nearby actors.
-  Keep animated rigs live when detail
+  221,410–484,302 close up. [Poe’s four principal looks](tests/amontillado-cast.test.ts)
+  span 348,384–398,068 base and 604,792–720,738 close up, including
+  individual hair, fitted accessories and animated cloth. The worker
+  refines up to five nearby actors. Keep animated rigs live when detail
   changes. Do not use a crowd proxy for a lead at arm's length.
 - **Props:** a chair is ~17k, telephone ~19k, desk ~52k, leaded lamp ~70k,
   sofa ~115k and bed ~136k. Vehicles run ~89k for the rowboat to ~141k for
@@ -477,6 +481,9 @@ Representative desktop entrances (`tests/scene-budget.ts`, rounded millions):
 | `west` · landscaped waterfront | 11.25M | 6.52M |
 | `leagues-1-1` · the Governor Higginson | 2.20M | 1.47M |
 | `time-machine-2-6` · A borrowed forefinger | 7.57M | 5.77M |
+| `amontillado-1-4` · The madness of carnival | 12.37M | 8.25M |
+| `amontillado-1-24` · The deserted palazzo | 3.77M | 3.16M |
+| `amontillado-1-75` · The seventh tier | 11.33M | 5.05M |
 
 `total` counts visible LODs in `fixed` + `live`, multiplying by instance count;
 `sets` counts just `fixed`. `inView` is a frustum estimate with base actors,
@@ -583,7 +590,7 @@ npx tsx --test tests/script-position.test.ts tests/rehearsal.test.ts
 npx tsx --test tests/playback.test.ts tests/elevenlabs.test.ts tests/narration-*.test.ts
 npx tsx --test tests/closeup.test.ts tests/high-detail.test.ts tests/patch-normals.test.ts
 npx tsx --test tests/attendance.test.ts tests/routes.test.ts tests/discovery.test.ts tests/patina.test.ts
-SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6 npm test
+SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6,amontillado-1-4,amontillado-1-75 npm test
 ./node_modules/.bin/tsc --ignoreConfig --noEmit --skipLibCheck --types node,vite/client \
   --target es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions \
   tests/*.test.ts scripts/narration-roots.ts
@@ -600,7 +607,7 @@ renderer’s pixels in memory. Neither runs a browser or GPU driver. Report
 what was actually tested and any missing content.
 
 - **Shelf:** `tests/bookshelf.test.ts` covers the real row, with Gatsby,
-  Verne and Wells at indices 0–2. Update the fixtures and overflow tests when
+  Verne, Wells and Poe at indices 0–3. Update the fixtures and overflow tests when
   adding a book. Test real artwork, touch, keyboard, a quick second click,
   drag vs tap, all four margins, rotation, reshelving, framing from above
   and below, the exposed last cover at startup and reset, and every chapter button.
@@ -630,6 +637,9 @@ what was actually tested and any missing content.
   gear, puppet joints, props, walls, collision footprints and lighting
   hold and rewind with the actors. See the
   [contact](tests/time-machine-script.test.ts) and [rewind](tests/leagues-script.test.ts) tests.
+  Check both sides of each cue for jumps, not just repeatability at the cue.
+  [Poe’s tests](tests/amontillado-script.test.ts) also measure contact with
+  the moving stone faces, fingertip clearance and handheld shadow paths.
 - **Cast:** check the full role and appearance inventory against the book’s
   notes. Resolve [reused marks](tests/leagues-cast-changes.test.ts)
   and script-only arrivals to the exact identity and look

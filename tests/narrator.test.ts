@@ -53,9 +53,10 @@ test('each title uses approved opening and closing takes, Flash and cached word 
         assert.equal(clip.words?.[1][0], clip.starts[1])
       }
       store = cache()
-      const replay = await new SpeechClips(id).get(readings[0], first.end - 1)
-      assert.deepEqual(replay, first)
-      assert.equal(generations, 2, 'a new listener should reuse the entire first take')
+      const replay = new SpeechClips(id)
+      assert.deepEqual(await replay.get(last, final.first), final)
+      assert.deepEqual(await replay.get(readings[0], first.end - 1), first)
+      assert.equal(generations, 2, 'a new listener should reuse both takes even in a single division')
     })
   }
 })
@@ -78,5 +79,5 @@ test('every setting can be cued directly or rewound without fetching speech', t 
       }
     }
   }
-  assert.equal(visits, 459)
+  assert.equal(visits, 468)
 })

@@ -8,13 +8,13 @@ import { chapterProofs, passageRoot } from '../src/story/narration-proof'
 import { volumes } from '../src/volumes/library'
 import { printed } from '../src/volumes/scores'
 
-test('the narration allowlist covers exactly the 72 bundled chapters and every take verifies offline', async t => {
+test('the narration allowlist covers exactly the 73 bundled divisions and every take verifies offline', async t => {
   t.mock.method(globalThis, 'fetch', async (url: URL) => {
     assert.ok(Object.values(printed).includes(url), 'Only bundled transcriptions may be loaded')
     return new Response(readFileSync(url))
   })
   const books = [gatsby, ...volumes.map(v => v.book)]
-  assert.equal(approvedChapters.size, 72)
+  assert.equal(approvedChapters.size, 73)
   assert.equal(books.reduce((total, book) => total + book.chapters.length, 0), approvedChapters.size)
   const checked = new Set<string>()
   let total = 0
@@ -23,6 +23,7 @@ test('the narration allowlist covers exactly the 72 bundled chapters and every t
     assert.equal(book.readings.length, book.chapters.length, book.id)
     for (const [chapter, track] of book.readings.entries()) {
       const takes = planTakes(track)
+      if (book.id === 'amontillado') assert.equal(takes.length, 31)
       const tree = await chapterProofs(book.id, takes)
       const label = `${book.id}, chapter ${chapter + 1}`
       assert.ok(approvedChapters.has(tree.root), `Refresh the narration roots for ${label}`)
@@ -36,5 +37,6 @@ test('the narration allowlist covers exactly the 72 bundled chapters and every t
     }
   }
   assert.deepEqual(checked, approvedChapters)
+  assert.equal(total, 2246)
   t.diagnostic(`${checked.size} chapter readings, ${total} verified takes`)
 })

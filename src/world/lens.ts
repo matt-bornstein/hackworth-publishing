@@ -68,14 +68,14 @@ void main() {
   gl_FragColor = b*.125;
 }`
 
-const print = common + /* glsl */`
+const print = (film?: string) => common + /* glsl */`
 uniform sampler2D contactMap;
 uniform sampler2D bloom;
 uniform sampler2D halation;
 uniform vec3 source;
 uniform vec3 grade;
 uniform float glow;
-
+${film ? `uniform sampler2D depths;\n${film}\n` : ''}
 // Filter high-contrast edges in the direction of their local tangent.
 vec3 resolveEdges(vec2 p) {
   vec3 c = texture2D(image,p).rgb;
@@ -103,7 +103,7 @@ void main() {
     texture2D(contactMap,p+vec2(-blur.x,blur.y)).a + texture2D(contactMap,p+vec2(blur.x,-blur.y)).a
   );
   hdr *= mix(ao,1.,smoothstep(.43,1.41,lightness(hdr)));
-  vec3 glowColor = texture2D(halation,p).rgb;
+  ${film ? 'vec3 color = expose(hdr,p);' : /* glsl */`vec3 glowColor = texture2D(halation,p).rgb;
   hdr += glow * (texture2D(bloom,p).rgb * .43 + glowColor * .93);
   // Sample bright gaps in the canopy, rather than painting rays over
   // foreground objects or illuminating the backs of buildings.
@@ -117,10 +117,10 @@ void main() {
     hdr += vec3(1.,.755,.477)*beams*source.z*.036*(1.-smoothstep(.16,1.16,length(ray)));
   }
   hdr *= grade;
-  vec3 color = mix(vec3(lightness(hdr)),hdr,1.047);
+  vec3 color = mix(vec3(lightness(hdr)),hdr,1.047);`}
   gl_FragColor = vec4(max(vec3(0.),color),1.);
   #include <tonemapping_fragment>
-  gl_FragColor.rgb = gl_FragColor.rgb * 1.033 + vec3(.003,.006,.009) - .019;
+  ${film ? '' : 'gl_FragColor.rgb = gl_FragColor.rgb * 1.033 + vec3(.003,.006,.009) - .019;'}
   #include <colorspace_fragment>
   float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711,.00583)))) - .5;
   gl_FragColor.rgb += grain * .009;
@@ -133,11 +133,10 @@ function buffer(depth: boolean) {
   })
 }
 
-function filter(name: string, body: string, input: T.WebGLRenderTarget, more: Record<string,T.IUniform> = {}) {
+function filter(name: string, body: string, input: T.WebGLRenderTarget, more: Record<string,T.IUniform> = {}, toneMapped = false) {
   return new T.ShaderMaterial({
     name, uniforms: { image: { value: input.texture }, pixel: { value: new T.Vector2() }, ...more },
-    vertexShader: vertex, fragmentShader: body, depthWrite: false, depthTest: false,
-    toneMapped: body === print,
+    vertexShader: vertex, fragmentShader: body, depthWrite: false, depthTest: false, toneMapped,
   })
 }
 
@@ -155,11 +154,12 @@ export class Lens {
   })
   private light = filter('Light spread', spread, this.half)
   private haze = filter('Halation', spread, this.quarter)
-  private grade = filter('Film response', print, this.frame, {
+  private grade = filter('Film response', print(), this.frame, {
     contactMap: { value: this.half.texture }, bloom: { value: this.quarter.texture },
     halation: { value: this.eighth.texture }, source: { value: new T.Vector3() },
     grade: { value: new T.Vector3() }, glow: { value: .25 },
-  })
+  }, true)
+  private stocks = new WeakMap<Stage,T.ShaderMaterial>()
 
   resize(w: number, h: number) {
     for (const [target, divisor] of [[this.frame,1],[this.half,2],[this.quarter,4],[this.eighth,8]] as const) {
@@ -190,7 +190,26 @@ export class Lens {
     this.apply(renderer,this.half,this.local)
     this.apply(renderer,this.quarter,this.light)
     this.apply(renderer,this.eighth,this.haze)
-    this.apply(renderer,null,this.grade)
+    this.apply(renderer,null,this.response(stage,camera))
+  }
+
+  // Bind the *current frame's* depth and shadows, including on the very
+  // first render. No additional target or full-screen pass is needed.
+  private response(stage: Stage, camera: T.PerspectiveCamera) {
+    if (!stage.film) return this.grade
+    stage.film.update(camera)
+    const cached = this.stocks.get(stage)
+    if (cached) return cached
+    const stock = filter('Film response', print(stage.film.fragment), this.frame, {
+      ...this.grade.uniforms, depths: this.local.uniforms.depths, ...stage.film.uniforms,
+    }, true)
+    this.stocks.set(stage, stock)
+    stage.cleanup.push(() => {
+      if (this.quad.material === stock) this.quad.material = this.grade
+      this.stocks.delete(stage)
+      stock.dispose()
+    })
+    return stock
   }
 
   private apply(renderer: T.WebGLRenderer, target: T.WebGLRenderTarget | null, material: T.ShaderMaterial) {

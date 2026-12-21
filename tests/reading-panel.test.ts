@@ -5,7 +5,7 @@ import { parseHTML } from 'linkedom'
 import { collection } from '../src/collection'
 import { gatsby, type Book } from '../src/story/books'
 import { spokenScore } from '../src/story/score'
-import { lineAt } from '../src/volumes/contract'
+import { division, lineAt } from '../src/volumes/contract'
 import { printed } from '../src/volumes/scores'
 import { SceneCursor } from '../src/world/scene-cursor'
 
@@ -44,9 +44,11 @@ function checkChapter(text: HTMLElement, book: Book, chapter: number) {
   const spans = text.querySelectorAll('p span')
   const paragraphs = [...text.querySelectorAll('p')]
   assert.equal(spans.length, track.cues.length)
+  if (book.id === 'amontillado') assert.equal(paragraphs.length, 89)
   assert.ok(paragraphs.map(p => p.textContent).join(' ') === track.cues.map(cue => cue[2]).join(' '))
   for (const [i, cue] of track.cues.entries()) {
     assert.ok(spans[i].textContent === cue[2])
+    assert.equal(spans[i].getAttribute('data-passage'), String(i))
     if (i) assert.equal(spans[i].parentNode === spans[i - 1].parentNode, cue[0] === track.cues[i - 1][0])
   }
   assert.equal(headings.length, book.settings[chapter].length)
@@ -61,7 +63,7 @@ function checkChapter(text: HTMLElement, book: Book, chapter: number) {
 test('all books print every paragraph and seek to every scene cut, including returns and the first visit', async t => {
   const jumps: number[] = []
   const { sync, text, panel, trigger, get } = setup(index => jumps.push(index))
-  // Use the real lazy loading path, serving only the two public transcriptions.
+  // Use the real lazy loading path, serving only the bundled transcriptions.
   t.mock.method(globalThis, 'fetch', async (url: URL) => {
     assert.ok(Object.values(printed).includes(url))
     return new Response(readFileSync(url))
@@ -73,6 +75,10 @@ test('all books print every paragraph and seek to every scene cut, including ret
       sync(book, i)
       if (panel.hidden) trigger.click()
       assert.equal(get('reading-kind').textContent, 'Chapter text')
+      const entry = book.chapters[i]
+      const title = entry.number === '·' ? entry.title : `${division(entry)} · ${entry.title}`
+      assert.equal(get('reading-title').textContent, title)
+      assert.equal(get('reading-title').title, title)
       checkChapter(text, book, i)
       for (const start of text.querySelectorAll<HTMLElement>('h3 + p > :first-child')) start.click()
       assert.deepEqual(jumps.splice(0), track.changes)
@@ -82,8 +88,8 @@ test('all books print every paragraph and seek to every scene cut, including ret
       scenes += track.changes.length
     }
   }
-  assert.equal(chapters, 72)
-  assert.equal(scenes, 459)
+  assert.equal(chapters, 73)
+  assert.equal(scenes, 468)
 })
 
 test('switching books at the same chapter redraws long paragraphs as text, not markup', () => {

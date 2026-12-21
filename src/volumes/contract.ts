@@ -1,6 +1,6 @@
 import type { Light } from '../story/settings'
 
-export type VolumeId = 'leagues' | 'time-machine'
+export type VolumeId = 'leagues' | 'time-machine' | 'amontillado'
 export type Chapter = { number: string; title: string; part?: string }
 
 // Keep the printed part for duplicated chapter numbers and the title for

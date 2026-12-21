@@ -7,6 +7,7 @@ import { planTakes, SpeechClips } from '../src/elevenlabs'
 import { score } from '../src/story/score'
 import { voices, type SpokenTitle } from '../src/story/voices'
 import { fixtureTake, uncached } from './narration-fixture'
+import { includedReading } from './reading-fixture'
 
 const url = 'https://reader.example/api/narration'
 function clock(t: TestContext) {
@@ -50,6 +51,31 @@ test('every voice preserves exact word starts across source whitespace and a col
   }
   assert.equal(calls, titles.length)
   assert.deepEqual(headers, Array(2 * titles.length).fill('[0.125,0.4375,1.1875,1.6875]'))
+})
+
+test('Fortunato’s three identical replies have distinct word starts in one approved recording', async t => {
+  clock(t)
+  const [track] = includedReading('amontillado')
+  const replies = track.cues.filter(([,,words]) => words === '"Amontillado!"')
+  assert.deepEqual(replies.map(([line]) => line), [10008,10010,10012])
+  const clips = new SpeechClips('amontillado')
+  const starts: number[] = []
+  const fetch = t.mock.method(globalThis, 'fetch', async (address: string, init: RequestInit) => {
+    if (address === '/api/narration') return uncached(new Request(url, init), 'test-only')
+    const { text }: { text: string } = JSON.parse(String(init.body))
+    starts.push(...[...text.matchAll(/"Amontillado!"/g)].map(match => match.index / 16))
+    return Response.json({ audio_base64: 'SUQz', alignment: {
+      characters: [...text], character_start_times_seconds: [...text].map((_, i) => i / 16),
+    } })
+  })
+  const clip = await clips.get(track, replies[2][1])
+  assert.equal(starts.length, 3)
+  for (const [i, [, at]] of replies.entries()) {
+    assert.equal(await clips.get(track, at), clip)
+    assert.equal(clip.starts[at - clip.first], starts[i])
+    assert.deepEqual(clip.words?.[at - clip.first], [starts[i]])
+  }
+  assert.equal(fetch.mock.callCount(), 2, 'one local request and one simulated provider call')
 })
 
 test('single captions use matching alternate alignment; word timing stays optional', async t => {
