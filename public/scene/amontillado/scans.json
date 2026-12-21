@@ -1,0 +1,176 @@
+{
+  "license": "CC0-1.0",
+  "terms": "https://polyhaven.com/license",
+  "sources": {
+    "rock_boulder_dry": {
+      "artists": "Dimitrios Savva, Rico Cilliers",
+      "page": "https://polyhaven.com/a/rock_boulder_dry",
+      "metres": 1.8,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg",
+        "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_boulder_dry/rock_boulder_dry_nor_gl_2k.png",
+        "sha256": "bee644c2d15f0b0f031d5699fc83e05a19c969541baa72533e136641ad9e7318"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_arm_2k.jpg",
+        "sha256": "9ef398eebef2a9477daa6a260ebe85003de0790bb7d8f7e5fd0d80b6943ea70e"
+      }
+    },
+    "medieval_red_brick": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/medieval_red_brick",
+      "metres": 2,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/medieval_red_brick/medieval_red_brick_diff_4k.jpg",
+        "sha256": "90636edd1744353088b35596a18d3f3395cbf822b9f1b1f20e20b30598c7b5e4"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/medieval_red_brick/medieval_red_brick_nor_gl_4k.png",
+        "sha256": "978ba12df9f829269ff35ebfb505063b02a6872d91bc7ae20488e741cbdac0ae"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/medieval_red_brick/medieval_red_brick_arm_4k.jpg",
+        "sha256": "a81e080f3ade404bfa6ec5810b34196136afda712b2eb7125f832973f01d176d"
+      }
+    },
+    "granite_tile_03": {
+      "artists": "Charlotte Baglioni",
+      "page": "https://polyhaven.com/a/granite_tile_03",
+      "metres": 1.802,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_diff_2k.jpg",
+        "sha256": "afb8a91d3f8d9a091698285025b50dfa46e4dd27c4f55645ed458dbf68ac302c"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/granite_tile_03/granite_tile_03_nor_gl_2k.png",
+        "sha256": "03626fabe4a753480ce00f6800b03496a18f2cdec175c5cd42c7dd662ba82eed"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_arm_2k.jpg",
+        "sha256": "ccea1c0304ec2fae9510c4d07f9a5b1d9521e31ec217a152533ef9de4e6c6e38"
+      }
+    },
+    "rock_08": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/rock_08",
+      "metres": 1.5,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_08/rock_08_diff_2k.jpg",
+        "sha256": "1d55cc7c6357ad30b9486c38f280c6da095a0a07246b2659403a3a36006db521"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_08/rock_08_nor_gl_2k.png",
+        "sha256": "d7f01008d159f013311dfa2b062a6c51bafd181355214c4af6cfeedd50704ed4"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_08/rock_08_arm_2k.jpg",
+        "sha256": "303b3a9a760e15c45e1edb80c662f2b26def2423d84fafa725e425ba7aeabd96"
+      }
+    },
+    "rough_wood": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/rough_wood",
+      "metres": 0.5,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+        "sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rough_wood/rough_wood_nor_gl_2k.png",
+        "sha256": "5507853e98e893d739e77c7a1662bb28fb976fc450fb66715733e66f9b1d15f0"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_arm_2k.jpg",
+        "sha256": "bd7597ff0d2d6682e6990a0204b67260c001cdffe01acf95e8f8b43881edb4af"
+      }
+    },
+    "white_oak_veneer": {
+      "artists": "Jenelle van Heerden",
+      "page": "https://polyhaven.com/a/white_oak_veneer",
+      "metres": 0.5,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_oak_veneer/white_oak_veneer_diff_2k.jpg",
+        "sha256": "00e09e2f901fb76c6d206e7a0197f257f8a9d5f662d3cd863c2258c9b287131e"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_oak_veneer/white_oak_veneer_nor_gl_2k.png",
+        "sha256": "95b1e3df1db240ac44a8e33574a178539293e0a972f78ead17fcab8fd8a8c745"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_oak_veneer/white_oak_veneer_arm_2k.jpg",
+        "sha256": "0e7aea721c42577178bc8dee11270886175430f37dbff01218562cb5d10d70ae"
+      }
+    },
+    "plastered_wall_03": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/plastered_wall_03",
+      "metres": 4,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plastered_wall_03/plastered_wall_03_diff_2k.jpg",
+        "sha256": "a5eb39f681f98bcf691d8611ea5388307cef67de074877dd04c738c90fb9e5a9"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/plastered_wall_03/plastered_wall_03_nor_gl_2k.png",
+        "sha256": "f1c65a0105be503b28bff2fca4f346b590f90512bf01fdac22e1e901f286ec71"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plastered_wall_03/plastered_wall_03_arm_2k.jpg",
+        "sha256": "54c492417feacd71c1a2819bb7b581341eabf78c589e8cbb56cfc4e868c8b37b"
+      }
+    },
+    "rock_01": {
+      "artists": "Rob Tuytel",
+      "page": "https://polyhaven.com/a/rock_01",
+      "metres": 1.5,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_01/rock_01_diff_2k.jpg",
+        "sha256": "fe9013368539b5604602e64bfa48bef1a2a4c452fcb6894868fb556d0b14501c"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_01/rock_01_nor_gl_2k.png",
+        "sha256": "62334aa81d4779fe5a28ebffc36143063d708aa99cc3530896a6e5414c443686"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_01/rock_01_arm_2k.jpg",
+        "sha256": "a954de58336738e6f963466f1453202ef7e186bd6492106c3b989c39f0d2e23c"
+      }
+    },
+    "rust_coarse_01": {
+      "artists": "Dimitrios Savva, Rico Cilliers",
+      "page": "https://polyhaven.com/a/rust_coarse_01",
+      "metres": 2.2,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+        "sha256": "5b8801674fa53ff1b6f7853300f50aa7a1b31e69278554803bd957fe9fa7e392"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.png",
+        "sha256": "2841698a81f87044e198cad374b26d0f95cc92663569441822df6058260f74b4"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+        "sha256": "22f10597662e8d5268f79960d23c4a03790a2083f9f05d0680c3535152b26843"
+      }
+    },
+    "marble_rock_02": {
+      "artists": "Amal Kumar",
+      "page": "https://polyhaven.com/a/marble_rock_02",
+      "metres": 2.002,
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_rock_02/marble_rock_02_diff_2k.jpg",
+        "sha256": "8c3d7103368ac77ec1b94bc2079c9d6ca3480759ed5cf46993d0b657b0b4c98e"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/marble_rock_02/marble_rock_02_nor_gl_2k.png",
+        "sha256": "e8987950f0d9e3d4a3a7ea0415c16e20477518bf703cdbe21b764cae070c3caf"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_rock_02/marble_rock_02_arm_2k.jpg",
+        "sha256": "2d3e3df4adf471169e450ef74d5bdf3f57f5471ccff4ccf017310b084bb7c9be"
+      }
+    }
+  }
+}
