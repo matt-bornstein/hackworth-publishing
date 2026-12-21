@@ -59,6 +59,13 @@ export class Stage {
   heightAt: (x: number, z: number) => number = () => 0
   music = false
   exposure = 1
+  // Optional HDR response: vec3 expose(vec3 radiance, vec2 uv) after
+  // contact shading, before the lens applies tone mapping and sRGB.
+  film?: {
+    fragment: string
+    uniforms: Record<string, T.IUniform>
+    update(camera: T.PerspectiveCamera): void
+  }
   elapsed = 0
   private readingLine: number
 
