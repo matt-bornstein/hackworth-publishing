@@ -37,12 +37,14 @@ stage business, discoveries and the music are never added to the reading.
    share two different toasts and leave the broken neck behind. Cross the
    side aisles to **A Mere Nothing**. Return by the salt-encrusted pier.
 5. [The arms of the Montresors](vintages.ts) [44–51]. In the long gallery
-   the light catches first the guest, then the gold foot. The serpent bites
-   where the heel bears down. On the last word of the motto, seek the guest’s
+   the light catches first the guest, then the gold foot. Follow the pointing
+   finger from the foot to the blue field, the crushed coil and the puncture
+   in the heel. On the last word of the motto, seek the guest’s
    eyes. Pass casks, puncheons and family remains; catch him above the elbow.
    The side chapels and **The Rebuttal** look back on the heraldic walk.
-6. [A sign of the brotherhood](vintages.ts) [52–67]. Under the river. The
-   second bottle is a different shape and weight. Tip, empty, throw, catch
+6. [A sign of the brotherhood](vintages.ts) [52–67]. Under the river. Catch
+   a drop from the salt and wipe it on the cloak. The second bottle is a
+   different shape and weight. Tip, empty, throw, catch
    and repeat the gesture. Move the guide to Montresor as the trowel appears.
    Fortunato recoils, then leans on his arm under two descending flights.
    The flames fall to coals. Return from **Proper Credentials** by the rails.

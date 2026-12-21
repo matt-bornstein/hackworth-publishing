@@ -1,11 +1,57 @@
 import {
-  BufferAttribute, DynamicDrawUsage, Float32BufferAttribute, LatheGeometry, MeshPhysicalMaterial, RingGeometry, Vector2,
+  BufferAttribute, DynamicDrawUsage, Float32BufferAttribute, LatheGeometry, MeshPhysicalMaterial, RingGeometry,
+  SphereGeometry, Vector2, Vector3, type Object3D,
 } from 'three'
 import type { P } from '../../../furniture/workshop'
 import type { Stage } from '../../../world/stage'
 import { group, half, material, mesh } from '../../../world/workshop'
+import { refract } from '../objects/glass'
+import { ease, mix, phase } from '../phrasing'
 
 const { atan2, cos, exp, hypot, max, min, sin, sqrt } = Math
+
+export const saltTip: P = [-.289,3.14,.622]
+
+// Unlike the ambient drips, this one has to arrive on a particular
+// syllable and stay on the moving palm until the wipe. The contact and
+// normal are measured on Montresor's hand in the local handR frame.
+export function caughtDrop(s:Stage, touch:number, wipe:number) {
+  const water=refract(new MeshPhysicalMaterial({
+    color:0xe0f4ff,roughness:.05,ior:1.333,envMapIntensity:2.94,
+    transparent:true,opacity:.114,depthWrite:false,
+  }))
+  const drop=mesh(s.live,new SphereGeometry(1,32,20),water,0,0,0)
+  drop.name='Groundwater · in Montresor’s palm'
+  const up=new Vector3(0,1,0), axis=new Vector3()
+  const [x,y,z]=saltTip, impact=phase(touch), end=phase(wipe)
+  const halfG=4.905, hang=.009, radius=.0058, flight=sqrt((y-hang-radius-1.5892)/halfG)
+  return (t:number,hand:Object3D)=>{
+    const dt=t-impact, growth=ease(dt,-flight-1.12,-flight)
+    const wet=1-ease(t,end-.47,end)
+    drop.visible=growth>0 && wet>0
+    drop.quaternion.identity()
+    drop.position.set(x,y,z)
+    drop.scale.setScalar(1)
+    if (!drop.visible) return
+    if (dt<0) {
+      // Surface tension pulls the elongated bead round after it breaks
+      // free. Conserve volume and let the centre follow the ballistic arc.
+      const fall=max(0,dt+flight)
+      const height=mix(hang,radius,ease(fall,0,.073))
+      const width=radius*sqrt(radius/height)*growth
+      drop.scale.set(width,height*growth,width)
+      drop.position.y-=hang*growth+halfG*fall**2
+      return
+    }
+    const settle=ease(dt,0,.055), depth=mix(radius,.00078,settle)
+    const height=depth*wet, spread=radius*sqrt(radius/depth)*wet
+    hand.localToWorld(drop.position.set(-.0208,-.0575,.0734))
+    axis.set(.7719,-.5457,-.3261).transformDirection(hand.matrixWorld).lerp(up,1-settle).normalize()
+    drop.position.addScaledVector(axis,height)
+    drop.quaternion.setFromUnitVectors(up,axis)
+    drop.scale.set(spread,height,spread)
+  }
+}
 
 // A shallow lens on the flags, not a second floor. Capillary undulations
 // displace its vertices and normals at the actual moment of impact. No

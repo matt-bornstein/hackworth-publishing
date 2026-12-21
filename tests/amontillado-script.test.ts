@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { Group, InstancedMesh, Matrix4, Mesh, PointLight, Quaternion, Raycaster, SkinnedMesh, Vector3, type Object3D } from 'three'
 import { articulation } from '../src/volumes/amontillado/articulation'
 import { Duet } from '../src/volumes/amontillado/direction'
-import { at } from '../src/volumes/amontillado/phrasing'
+import { at, phase } from '../src/volumes/amontillado/phrasing'
 import { point, vec } from '../src/volumes/amontillado/players'
 import { settings, type Beat } from '../src/volumes/amontillado/story'
 import text from '../src/volumes/amontillado/text.json' with { type: 'json' }
@@ -24,6 +24,11 @@ const direct: Record<Beat,number> = {
 
 function measure(r:Duet) {
   const {s,m,f} = r
+  // Camera-facing glows have no physical surface to catch a ray.
+  const solids:Mesh[] = []
+  s.fixed.traverseVisible(o=>{
+    if(o instanceof Mesh && (o.castShadow || o.receiveShadow)) solids.push(o)
+  })
   function get(name:string) {
     const o = s.live.getObjectByName(name)
     assert.ok(o,`${s.id}: missing ${name}`)
@@ -56,7 +61,7 @@ function measure(r:Duet) {
       values.push(...head.morphTargetInfluences!,...head.material.userData.poePulse.value,eyes.material.userData.poePupil.value)
     }
     for(const name of ['Vintage · Medoc','Vintage · De Grave','Silk mask','Cloak clasp',
-      'Bell 1','Clapper 5','The mason’s sign','Eleven courses · building stone',
+      'Bell 1','Clapper 5','The mason’s sign','Groundwater · in Montresor’s palm','Eleven courses · building stone',
       'Warded key · open bow','Flambeau · Montresor','Flambeau · Fortunato','Montresor’s rapier']) {
       const o=s.live.getObjectByName(name)
       if (!o) continue
@@ -74,7 +79,7 @@ function measure(r:Duet) {
     assert.ok(values.every(Number.isFinite),s.id)
     return {values,label:s.focus.label}
   }
-  return {r,s,m,f,get,skin,emotion,seek,compare}
+  return {r,s,m,f,get,skin,solids,emotion,seek,compare}
 }
 type Marks = ReturnType<typeof measure>
 
@@ -122,14 +127,11 @@ function checkFingers(a:Duet['m'], bottle:Object3D) {
 // Six underground entrances have a handheld point source, not the
 // spotlight tested in the common tour. Follow an actual shadow ray
 // through the face to a receiving wall within the flame's finite range.
-function torchPath({r,m,f,s,get}:Marks) {
+function torchPath({r,m,f,s,get,solids}:Marks) {
   if (r.v.horizon!=='cave') return
   const lamp=get('Flambeau · I')
   assert.ok(lamp instanceof PointLight && lamp.castShadow && lamp.intensity>0)
-  const wick=point(lamp), solids:Mesh[] = []
-  s.fixed.traverseVisible(o=>{
-    if(o instanceof Mesh && (o.castShadow || o.receiveShadow)) solids.push(o)
-  })
+  const wick=point(lamp)
   const clear = [m,f].some(a=>[0,.065,-.041].some(dy=>{
     const face=a.part('Face') as SkinnedMesh
     const dir=a.at('eyeL').add(vec(0,dy,0)).sub(wick).normalize()
@@ -294,8 +296,21 @@ function cellar({m,f,seek,get,emotion}:Marks) {
   assert.equal(neck.parent,glass)
 }
 
-function gallery({m,f,s,seek}:Marks) {
-  seek(at(47,'fangs'))
+function gallery({m,f,s,seek,solids}:Marks) {
+  // A correct palm position is not enough: raycast the last finger
+  // segment against the finished, batched relief at each spoken word.
+  for (const [p,mark] of [
+    [at(47,"d'or"),vec(1.631,1.789,-.448)],
+    [at(47,'azure'),vec(1.496,1.865,-.544)],
+    [at(47,'crushes'),vec(2.04,1.58,-.526)],
+    [at(47,'fangs'),vec(1.565,1.674,-.476)],
+  ] as const) {
+    seek(p)
+    const tip=m.at('f23R'), direction=tip.clone().sub(m.at('f22R')).normalize()
+    const hit=new Raycaster(tip,direction,0,.5).intersectObjects(solids,false)[0]
+    assert.ok(hit && hit.distance>.05,`lost the relief at ${p}`)
+    near(hit.point,mark,2)
+  }
   assert.equal(s.focus.label,'The Montresor arms')
   assert.ok(m.grip('right').x>1.47)
   seek(51.974)
@@ -306,7 +321,33 @@ function gallery({m,f,s,seek}:Marks) {
   assert.equal(s.focus.label,'The Montresor arms')
 }
 
-function sign({m,f,s,get,seek}:Marks) {
+function sign({m,f,s,get,seek,skin,solids}:Marks) {
+  const drop=get('Groundwater · in Montresor’s palm')
+  const impact=at(52,'trickle'), rate=phase(53)-phase(52)
+  seek(impact-.69/rate)
+  assert.ok(drop.visible)
+  const tip=point(drop,0,1,0)
+  const seam=new Raycaster(tip.clone().add(vec(0,-.05,0)),vec(0,1,0),0,.08).intersectObjects(solids,false)[0]
+  assert.ok(seam)
+  near(tip,seam.point,1)
+  seek(impact-.2/rate)
+  const falling=drop.position.clone()
+  const volume=drop.scale.x*drop.scale.y*drop.scale.z
+  assert.ok(falling.y<tip.y-.5 && falling.y>2)
+  seek(impact)
+  const ray=new Raycaster(tip,vec(0,-1,0),0,1.65)
+  const palm=ray.intersectObject(skin(m),false)[0]
+  assert.ok(palm)
+  near(point(drop,0,-1,0),palm.point,1)
+  const contact=m.part('handR').worldToLocal(palm.point.clone())
+  seek(impact+.55/rate)
+  assert.ok(drop.visible && drop.scale.y<.002 && drop.scale.x>.015)
+  assert.ok(Math.abs(drop.scale.x*drop.scale.y*drop.scale.z/volume-1)<1e-6)
+  near(m.part('handR').worldToLocal(point(drop,0,-1,0)),contact,1)
+  seek(53)
+  assert.ok(!drop.visible)
+  seek(impact-.2/rate)
+  assert.ok(drop.visible && falling.equals(drop.position))
   const glass=get('Vintage · De Grave'), tool=get('The mason’s sign')
   seek(54.154)
   near(point(glass),f.grip('right'),.1)

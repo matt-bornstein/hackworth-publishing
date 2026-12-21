@@ -14,7 +14,7 @@ import { kneeler, ledger, tomb, urns } from './vaults/memorial'
 import { recess } from './vaults/recess'
 import { beard, web } from './vaults/salt'
 import { landing, stair } from './vaults/stair'
-import { drip } from './vaults/water'
+import { drip, saltTip } from './vaults/water'
 import { footprint, lime, Yard, zero } from './vaults/yard'
 
 const { sin,cos } = Math
@@ -173,7 +173,8 @@ function sign(yard: Yard) {
   beard(yard,[.096,3.798,-1.71],0,1.481,.818)
   beard(yard,[.364,3.762,-1.784],.074,1.094,.587,1)
   // Longest tip over Montresor's upturned hand at “trickle”.
-  beard(yard,[-.289,3.79,.622],.291,.791,.65)
+  const [x,y,z]=saltTip
+  beard(yard,[x,y+.65,z],.291,.791,.65)
   web(yard,[-1.943,1.657,.034],half,2.331,.957)
   web(yard,[-1.943,1.19,-1.751],half,1.236,1.527,2)
   web(yard,[-1.943,1.021,1.483],half,.568,1.593,1)

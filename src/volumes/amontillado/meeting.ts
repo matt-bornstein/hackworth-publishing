@@ -59,7 +59,7 @@ export function meeting(r:Duet) {
   const draw = r.word(23,'drawing','Settle the cutwork over both eyes. Draw the cloak shut.')
   const cloak = r.word(23,'closely','Tighten the fold under the chin.')
   const leave = r.word(23,'hurry','Fortunato hurries him across the flagstones, arm in arm.')
-  const arcade = r.word(23,'palazzo','Pass under the first arcade.')
+  const arcade = r.word(23,'palazzo','Make for the first arcade.')
 
   r.block((p,t)=>{
     m.route(p,[dusk,-.55,.085,.84],[meet,-.55,.085,1.39],[hail,-.498,.08,1.29],

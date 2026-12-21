@@ -1,8 +1,10 @@
+import { Quaternion, type Vector3 } from 'three'
 import { aim, elbow, path, type Duet } from './direction'
 import type { Pair } from './light'
 import { at, ease, hold, mix, peak, phase, ramp } from './phrasing'
-import { vec } from './players'
+import { type Player, vec } from './players'
 import { trowel } from './props'
+import { caughtDrop, saltTip } from './vaults/water'
 import { exchange } from './wine'
 
 const { sin, cos, PI, max } = Math
@@ -151,6 +153,25 @@ export function nitre(r:Duet, fire:Pair) {
   exchange(r,'Medoc')
 }
 
+// The palm socket is offset from the pointing finger. Turn the wrist
+// until the line through the last two index joints meets the relief.
+// In wrist space the fingertip ray intersects a sphere at the range
+// of the desired mark; rotate that intersection onto the mark.
+function indicate(m:Player, mark:Vector3, effort:number) {
+  if (!effort) return
+  const offset=vec(-.054,-.099+.117*(1-ease(mark.y,1.16,1.55)),.186)
+  m.hand('right',offset.add(mark),effort,.84,.036)
+  const wrist=m.part('handR')
+  const from=wrist.worldToLocal(m.at('f22R'))
+  const axis=wrist.worldToLocal(m.at('f23R')).sub(from).normalize()
+  const target=wrist.worldToLocal(mark.clone())
+  const along=from.dot(axis)
+  const distance=Math.sqrt(max(0,target.lengthSq()-from.lengthSq()+along*along))-along
+  const direction=from.addScaledVector(axis,distance).normalize()
+  const turn=new Quaternion().setFromUnitVectors(direction,target.normalize())
+  wrist.quaternion.multiply(new Quaternion().slerp(turn,effort))
+}
+
 export function heraldry(r:Duet, fire:Pair) {
   const {s,m,f} = r
   s.view(-.093,2.319,.41,-.346,1.427)
@@ -163,7 +184,7 @@ export function heraldry(r:Duet, fire:Pair) {
   const forgotten = r.cue(46,'Fortunato peers over his shoulder, groping for the blazon.')
   const gold = r.cue(47,'Montresor lifts his hand to the gilt foot.')
   const azure = r.word(47,'azure','Show the ground with a sweep of the wrist.')
-  const crush = r.word(47,'crushes','Follow the heel downward to the snake.')
+  const crush = r.word(47,'crushes','Trace the foot down to the coil under its ball.')
   const bite = r.word(47,'fangs','His finger arrests the stroke at the puncture.')
   const ask = r.cue(48,'The other man leans in towards the ribbon.')
   const latin = r.cue(49,'Read the family device almost without moving the lips.')
@@ -180,6 +201,13 @@ export function heraldry(r:Duet, fire:Pair) {
   const take = r.word(51,'seize','Catch him by the upper arm.')
   const holdArm = r.word(51,'above the elbow','The fingers tighten. Both turn.')
   const shield = vec(1.65,1.657,-.443)
+  const ankle = vec(1.631,1.789,-.4482), field = vec(1.496,1.865,-.5441)
+  const puncture = vec(1.565,1.674,-.4757)
+  const tracing: [number,Vector3][] = [
+    [gold,ankle],[at(47,"d'or"),ankle],[azure,field],[at(47,'the foot'),field],
+    [crush,vec(2.04,1.58,-.5256)],[at(47,'serpent'),vec(2.041,1.543,-.5008)],
+    [bite,puncture],[at(47,'the heel'),puncture],[ask,vec(1.503,1.159,-.4871)],
+  ]
   r.block((p,t)=>{
     m.route(p,[start,-.369,-1.58,.19],[extent,-.364,.149,.394],[family,-.38,.216,1.297],
       [many,-.262,.334,1.241],[forgotten,.227,.487,1.826],[gold,.998,.017,2.148],
@@ -197,6 +225,9 @@ export function heraldry(r:Duet, fire:Pair) {
     f.watch(start,family,vec(2.41,3.414,-2.912))
     m.watch(family,word,shield)
     f.watch(forgotten,word,shield)
+    const mark = path(p,...tracing)
+    m.concentrate(mark,trace)
+    f.concentrate(mark,trace)
     m.watch(go,barrels,vec(-1.54,1.711,m.z-1.539))
     m.watch(barrels,pause,vec(-.2,1.711,m.z-1.539))
     f.watch(go,deep,vec(1.73,1.354,f.z-1.2))
@@ -218,9 +249,7 @@ export function heraldry(r:Duet, fire:Pair) {
     fire.m.hold(m,t,.739,.621*peak(p,go,remains,deep))
     fire.f.hold(f,t,.757,.257*peak(p,start,extent,many),'right')
     f.hand('left',elbow(m,'R'),1-ease(p,extent,many),.77)
-    const finger = path(p,[gold,vec(1.496,1.865,-.307)],[azure,vec(1.631,1.789,-.327)],
-      [crush,vec(1.448,1.627,-.297)],[bite,vec(1.557,1.663,-.322)],[ask,vec(1.503,1.159,-.321)])
-    m.hand('right',finger,hold(p,forgotten,gold,ask,latin),.84,.036)
+    indicate(m,path(p,...tracing),hold(p,forgotten,gold,ask,latin))
     m.hand('right',m.at('lips',-.063,.028,.073),peak(p,bells,warmth,go),.31)
     m.hand('right',elbow(f,'L'),ease(p,pause,holdArm),.834)
     if (p>=go) {
@@ -242,8 +271,10 @@ export function brotherhood(r: Duet, fire:Pair) {
   const start = r.cue(52,'Keep a grip above the elbow; bring the other man round.')
   const moss = r.word(52,'like moss','The torch rises as Fortunato follows the encrustation.')
   const under = r.word(52,'below the river','Look up as if to measure the weight of the river.')
+  const notice = at(52,'drops of moisture')
   const drops = r.word(52,'trickle','Catch a single drop from the hanging mass.')
   const again = r.word(52,'go back','Wipe the fingers down the cloak. Offer retreat.')
+  const catchWater = caughtDrop(s,drops,again)
   const nothing = r.cue(53,'A sharp shrug throws off the warning.')
   const more = r.word(53,'another draught','Fortunato demands the bottle; Montresor reaches into the rank.')
   const edge = r.cue(54,'Bring a much stouter flagon down on the stone edge.')
@@ -332,7 +363,9 @@ export function brotherhood(r: Duet, fire:Pair) {
       +.105*burden+.173*peak(p,walk,low,first)
     m.mood.lean = .087*burden
     for(const a of [m,f]) {
-      a.watch(moss,drops,vec(.096,2.977,-1.71))
+      a.watch(moss,notice,vec(.096,2.977,-1.71))
+      a.watch(notice,drops,vec(...saltTip))
+      a.watch(drops,again,vec(saltTip[0],1.589,saltTip[2]))
       a.watch(more,grave,vec(-1.33,.985,.24))
       a.watch(cast,catchIt,vec(.235,2.14,-.18))
       a.watch(walk,deep,m.local(0,.76,1.61))
@@ -369,6 +402,7 @@ export function brotherhood(r: Duet, fire:Pair) {
     const arm = hold(p,away,offer,second,deep)
     m.hand('right',m.local(-.299,1.073,.273),arm,.483)
     f.hand('left',elbow(m,'R'),arm,.952)
+    catchWater(t,m.part('handR'))
   })
   exchange(r,'De Grave')
 }

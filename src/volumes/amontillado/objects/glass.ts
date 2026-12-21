@@ -39,6 +39,16 @@ const interfaceLight = /* glsl */`
   #include <opaque_fragment>
 `
 
+// Water shares the optical interface, but not a bottle's pigment,
+// striations or roughness maps.
+export function refract(m: MeshPhysicalMaterial) {
+  m.onBeforeCompile = shader=>{
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',interfaceLight)
+  }
+  m.customProgramCacheKey = ()=>'Amontillado · blown glass'
+  return m
+}
+
 export function glass(kind: keyof typeof recipes) {
   return material(`Amontillado · glass · ${kind}`,()=>{
     const m = coat('glass').clone()
@@ -46,12 +56,8 @@ export function glass(kind: keyof typeof recipes) {
     const [opacity,roughness,ior] = recipes[kind]
     Object.assign(m,{opacity,roughness,ior,transparent:true,depthWrite:false,envMapIntensity:1.37})
     m.flatShading = kind==='fracture'
-    m.onBeforeCompile = shader=>{
-      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',interfaceLight)
-    }
-    m.customProgramCacheKey = ()=>'Amontillado · blown glass'
     if (kind==='engraving') wheel(m)
-    return m
+    return refract(m)
   }) as MeshPhysicalMaterial
 }
 
