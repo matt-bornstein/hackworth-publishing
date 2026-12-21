@@ -178,9 +178,8 @@ class Rig {
     // forearm back across the chest rather than pointing down the humerus.
     arm.forward.addScaledVector(arm.pole,-.19*(1-ease(arm.forward.length(),.25,.72))).normalize()
     if (handle) {
-      // Keep the line across the knuckles parallel to the neck of the
-      // vessel. Pointing straight down the forearm cuts through the glass
-      // as soon as the drinker rolls his wrist to tip the bottle.
+      // Keep the line across the knuckles parallel to the shaft. Simply
+      // pointing down the forearm cuts through it when the wrist turns.
       const q = root.getWorldQuaternion(new Quaternion()).invert().multiply(handle)
       arm.forward.set(0,0,1).applyQuaternion(q)
       arm.palm.set(-s,0,0).applyQuaternion(q)
@@ -252,8 +251,11 @@ export class Player {
     return this.rig!.reach(side,target,effort,curl,index,palm)
   }
   bottle(target: Vector3, angle: Quaternion, effort=1, curl=1, yaw=this.yaw) {
+    return this.grasp(target,vec(0,1,0).applyQuaternion(angle),effort,curl,yaw)
+  }
+  grasp(target: Vector3, axis: Vector3, effort: number, curl: number, yaw: number) {
     const up = vec(0,1,0)
-    const tilt = new Quaternion().setFromUnitVectors(up,up.clone().applyQuaternion(angle))
+    const tilt = new Quaternion().setFromUnitVectors(up,axis)
     const handle = tilt.multiply(new Quaternion().setFromAxisAngle(up,yaw))
     return this.rig!.reach('right',target,effort,curl,curl,undefined,handle)
   }

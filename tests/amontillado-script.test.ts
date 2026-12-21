@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Group, InstancedMesh, Matrix4, Mesh, PointLight, Quaternion, Raycaster, SkinnedMesh, Vector3, type Object3D } from 'three'
+import { Box3, Group, InstancedMesh, Matrix4, Mesh, PointLight, Quaternion, Raycaster, SkinnedMesh, Vector3, type Object3D } from 'three'
 import { articulation } from '../src/volumes/amontillado/articulation'
 import { Duet } from '../src/volumes/amontillado/direction'
 import { at, phase } from '../src/volumes/amontillado/phrasing'
@@ -159,7 +159,8 @@ function continuous({m,f,r,s}:Marks) {
   const points = r.cues.slice(1).map(([p])=>p)
   for (const p of [37.912,38.14,39.29,39.83,42.04,42.282,43.114,
     53.898,54.038,54.154,54.206,54.655,54.825,60.71,75.949,76.038,76.372,
-    76.397,76.424,76.773,76.79,76.809,78.158,78.186,78.224,78.319,78.344,89.499]) {
+    76.397,76.424,76.773,76.79,76.809,78.158,78.186,78.224,78.319,78.344,
+    85.79,85.903,88.164,88.246,88.378,88.57,88.71,89.045,89.132,89.142,89.154,89.169,89.221,89.262,89.499]) {
     if (p>r.start && p<r.end) points.push(p)
   }
   const angle = new Quaternion()
@@ -461,7 +462,53 @@ function courses({m,f,get,seek,emotion}:Marks) {
   assert.ok(emotion(m,'speak')>.71)
 }
 
-function midnight({m,f,s,get,seek}:Marks) {
+// A check at the push and another at the floor would miss the sleeve
+// swinging into the wall as the wrist drops. Follow the actual skin,
+// shirt and coat between cues, not just the two grip centres.
+function clearRelease({m,seek}:Marks, stones:Object3D, brand:Object3D) {
+  const courses=stones.children.map(o=>new Box3().setFromObject(o,true))
+  const wall=new Box3()
+  for(const b of courses.slice(0,22)) wall.union(b)
+  const last=courses[22]
+  const surfaces:{part:SkinnedMesh; vertices:number[]}[]=[]
+  m.root.traverseVisible(part=>{
+    if (!(part instanceof SkinnedMesh)) return
+    const {skinIndex}=part.geometry.attributes
+    const vertices=[...new Set<number>(part.geometry.index!.array)].filter(i=>
+      /^(?:arm|elbow|twist|hand|f\d\d)[LR]$/.test(part.skeleton.bones[skinIndex.getX(i)].name))
+    if(vertices.length) surfaces.push({part,vertices})
+  })
+  assert.ok(surfaces.some(o=>o.part.name==='Face') && surfaces.some(o=>o.part.name==='Fabric'))
+  const p=new Vector3(), q=new Vector3(), inverse=new Matrix4()
+  for(const line of [85.77,85.87,85.94,86,87,88,88.145,88.38,88.47,88.57,88.68,88.71,
+    88.78,88.85,88.877,88.91,88.95,88.995,89.032,89.065,89.092,89.119,89.128,89.132,
+    89.135,89.139,89.142,89.15,89.16,89.17,89.18,89.19,89.21,89.235,89.26]) {
+    seek(line)
+    inverse.copy(brand.matrixWorld).invert()
+    let closest=Infinity
+    for(const {part,vertices} of surfaces) for(const i of vertices) {
+      part.getVertexPosition(i,p).applyMatrix4(part.matrixWorld)
+      if(p.z<0 || p.z<wall.max.z && Math.abs(p.x)<.458 || last.containsPoint(p))
+        assert.fail(`${part.name} crosses the pier or stone at ${line}`)
+      q.copy(p).applyMatrix4(inverse)
+      if(q.y>-.21 && q.y<.26) closest=Math.min(closest,Math.hypot(q.x,q.z))
+    }
+    assert.ok(closest>.013,`hand or sleeve through the shaft at ${line}`)
+    if (line>=88.57 && line<=89.119) assert.ok(closest<.021,`lost the shaft at ${line}`)
+    if (line>=89.15) assert.ok(closest>.075,`hand followed the falling torch at ${line}`)
+    // The lip of the basket clears the pier before the torch tilts.
+    // Only the central opening may admit it, never a neighbouring joint.
+    for(let j=-21;j<=47;j++) {
+      p.set(0,j*.01,0).applyMatrix4(brand.matrixWorld)
+      const radius=j<29 ? .019 : .035
+      if (p.z>wall.max.z+radius || p.z<wall.min.z-radius) continue
+      assert.ok(courses.every(b=>b.distanceToPoint(p)>radius),`torch hits masonry at ${line}`)
+    }
+  }
+}
+
+function midnight(marks:Marks) {
+  const {m,f,s,get,seek}=marks
   const stones=get('Eleven courses · building stone')
   const brand=get('Flambeau · Fortunato')
   const before = new Raycaster(vec(.196,1.991,.9),vec(0,0,-1),.001,1.05)
@@ -479,10 +526,15 @@ function midnight({m,f,s,get,seek}:Marks) {
   assert.equal(slideAt(88.583),.5)
   assert.equal(before.intersectObject(stones).length,0)
   assert.equal(s.focus.label,'The aperture')
+  clearRelease(marks,stones,brand)
   seek(89.132)
   const wick=get('Wick · Fortunato')
   assert.ok(point(wick).z<-.25 && point(wick).y>1.92)
-  near(m.grip('right'),point(brand,0,-.19,0),52)
+  near(m.grip('right'),point(brand,0,-.19,0),2)
+  seek(89.154)
+  assert.ok(m.grip('right').z>.34 && m.grip('right').y>1.91)
+  seek(89.18)
+  assert.ok(m.grip('right').z>.4 && m.grip('right').y<1.8)
   seek(89.25)
   assert.ok(point(brand).z<-.22 && point(brand).y<.07)
   const clapper = get('Clapper 5').quaternion.clone()

@@ -1,3 +1,4 @@
+import { Quaternion } from 'three'
 import { brass, bronze, paint, tone } from '../../furniture/finishes'
 import { front, model, signs } from '../../furniture/workshop'
 import { path, type Duet } from './direction'
@@ -222,24 +223,50 @@ export function trap(r:Duet, fire:Pair) {
  * from gripping the leather to pushing the butt before the free fall. */
 export function dropBrand(r:Duet, torch:Torch, p:number, t:number) {
   const { m } = r
-  const approach = ease(p,88.59,89.046), insert = ramp(p,89.045,89.154)
-  // Keep the grip behind the wall face. Over the last 20 cm the shaft
-  // is already free, carrying its momentum past the outstretched fingers.
-  const letGo = ease(p,89.12,89.139), fall = ramp(p,89.154,89.223)
+  // Lift the ferrule through both iron rings first. Draw the whole shaft
+  // clear of the pier before swinging the wick level with the opening.
+  const lift = ease(p,88.59,88.71), approach = ease(p,88.71,89.045)
+  const insert = ramp(p,89.045,89.154), fall = ramp(p,89.154,89.223)
   const slide = mix(.687,-.315,insert*insert)
-  const h = vec(.196,1.991,slide)
-  const target = sockets[1].clone().lerp(h,approach)
-  target.z = Math.max(.151,target.z+.197*ease(p,89.088,89.138))
-  m.hand('right',target,hold(p,88.246,88.57,89.14,89.216),.96-.811*letGo)
+  const target = sockets[1].clone().addScaledVector(seatedBrand,.274*lift)
+    .lerp(vec(.196,1.991,slide),approach)
+  // Swing the butt outside the raised elbow on the way up.
+  const arc=sin(PI*approach)
+  target.x += .27*arc
+  target.z += .152*arc
+  const axis=seatedBrand.clone().lerp(vec(0,0,-1),approach)
+  axis.x = -.17*arc
+  axis.normalize()
+
+  // The last push is on the butt. Let the brand carry on under its own
+  // momentum while the wrist comes back towards the shoulder, then down.
+  // Blending directly into a resting pose swings both cuff and fingers
+  // through the courses under the aperture.
+  const slideHand = .121*(1-approach)-.197*ease(p,89.088,89.138)
+  const grip = target.clone().addScaledVector(axis,slideHand)
+  const retract = path(p,[89.132,vec(.196,1.991,.238)],[89.155,vec(.244,1.964,.436)],
+    [89.18,vec(.321,1.714,.471)],[89.221,vec(.424,1.124,.403)],[89.253,vec(.386,.889,.571)])
+  grip.lerp(retract,ease(p,89.127,89.132))
+  m.hand('right',grip,hold(p,89.136,89.142,89.221,89.262),.149)
+  // Approach the upright shaft between the open thumb and fingers.
+  // Roll the grasp with the moving shaft until the fingertips release.
+  const held = hold(p,88.246,88.457,89.142,89.169)
+  if (held) {
+    const up=vec(0,1,0), yaw=mix(2.734,-.28,ease(p,88.822,88.972))
+    const entry=ramp(p,88.57,88.437), open=ramp(entry,0,.64)
+    const gap=.012*ease(open,0,1)+.103*ease(entry,.31,1)
+    grip.add(vec(-gap,0,-gap*.51).applyAxisAngle(up,yaw)
+      .applyQuaternion(new Quaternion().setFromUnitVectors(up,axis)))
+    m.grasp(grip,axis,held,1-.88*open-.88*ease(p,89.116,89.135),yaw)
+  }
   const sink = Math.min(1,fall*fall*1.26)
   const bounce = peak(fall,.893,.935,1)
-  const axis=seatedBrand.clone().lerp(vec(0,0,-1),approach)
   if (fall>0) {
     target.x = .196+.102*ease(fall,0,.457)
     target.y = 1.991-1.953*sink+.04*bounce
     target.z = -.315-.076*fall
     axis.y = -.379*sin(PI*fall)
     axis.x = .127*fall
-  } else target.z = mix(sockets[1].z,slide,approach)
+  }
   torch.set(target,axis,.24*(1-ease(p,89.231,89.433)),.332*sin(t*8)*fall)
 }

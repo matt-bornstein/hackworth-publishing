@@ -60,8 +60,10 @@ stage business, discoveries and the music are never added to the reading.
    Outshout the prisoner. **An Ambitious Echo** is in the opposite aisle.
 9. [The last stone](the-wall.ts) [78–89]. Midnight. Complete the side
    stones, leaving a gap at the last lift. Laughter gives way to pleading.
-   The guide turns to the aperture. The light passes through; only the bells
-   answer. Seal, plaster, restore the rampart, withdraw. Leave the composition
+   The guide turns to the aperture. Lift the torch through both rings, swing
+   it level, push the butt and draw the wrist back before lowering the arm.
+   The light passes through; only the bells answer. Seal, plaster,
+   restore the rampart, withdraw. Leave the composition
    to the stone as fifty years pass. **A Silent Movement** waits by the
    far end of the nave. The return route follows the long aisle to the portal.
 

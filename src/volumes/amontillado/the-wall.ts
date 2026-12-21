@@ -269,7 +269,7 @@ export function midnight(r:Duet,fire:Pair) {
       [silence,.284,.572,-2.421],[impatient,.331,.733,-2.818],
       [call,.133,.526,3.045],[pause,.265,.492,2.82],[again,.41,.564,2.966],
       [88.513,.874,.612,3.114],[shaft,.18,.711,PI],[thrust,.018,.658,PI],
-      [gapAt,.021,.394,PI],[drop,.021,.343,PI],[reply,.117,.736,PI],
+      [gapAt,.021,.466,PI],[drop,.021,.514,PI],[reply,.117,.736,PI],
       [sick,.083,1.194,2.92],[hurry,-.112,.912,-2.854],[home,.041,.502,-3.11],
       [pointUp,-.091,.503,-3.094],[against,-.137,.949,-2.857],[raise,-.261,1.016,-2.831],
       [89.808,-.17,1.041,-2.867],[after,.436,.94,2.883],[years,.813,1.925,.309],
@@ -324,7 +324,14 @@ export function midnight(r:Duet,fire:Pair) {
     f.hand('right',vec(-.16,1.513,-mix(.492,.139,peak(p,cry,invoke,answer))),
       hold(p,late,go,invoke,answer),.312)
     m.hand('left',m.local(-.042,1.313,.176),peak(p,reply,sick,hurry),.279)
-    m.hand('left',vec(.068,1.587,.192),hold(p,impatient,call,again,88.32),.254)
+    // Fold the elbow beside the ribs first. A straight swing from the
+    // resting pose to the wall would sweep the fingers through its face.
+    const brace = vec(.068,1.587,.273)
+    const reach = path(p,[85.79,m.local(.254,.962,.147)],[85.903,vec(-.017,1.349,.396)],
+      [call,brace],[again,brace],[88.164,m.local(.323,1.302,.184)],[88.264,m.local(.306,.94,.122)])
+    m.hand('left',reach,hold(p,impatient,85.79,88.264,88.378),.254)
+    const steady=hold(p,88.92,thrust,drop,89.245)
+    m.hand('left',vec(-.224,1.291,.268+.179*ease(p,drop,89.217)),steady,.263,.182)
     top.position.copy(iron.slab.position).add(vec(0,.219,.047))
     if (p<last) top.position.set(0,1.688,.182)
     const sealed = p>=89.635
