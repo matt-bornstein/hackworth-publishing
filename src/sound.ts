@@ -15,7 +15,7 @@ export function playerFor(book: Book) {
   return player
 }
 
-// Soft, locally synthesized foley. Narration can pause independently of this sound bed.
+// Soft, locally synthesized foley. Only a scripted bed follows the reading.
 export class Sound {
   enabled = true
   private ctx?: AudioContext
@@ -47,8 +47,13 @@ export class Sound {
 
   toggle() {
     this.enabled = !this.enabled
+    if (!this.enabled && this.stopSources?.follow) this.silence()
     this.unlock()
     if (this.ctx) this.master!.gain.setTargetAtTime(Number(this.enabled), this.ctx.currentTime, .032)
+  }
+
+  follow(line: number, playing: boolean): void {
+    this.stopSources?.follow?.(line, playing && this.enabled)
   }
 
   flip() {
@@ -146,5 +151,5 @@ export class Sound {
     this.music = window.setInterval(playBar, 1860)
   }
 
-  private stopSources?: () => void
+  private stopSources?: ReturnType<typeof soundscape>
 }

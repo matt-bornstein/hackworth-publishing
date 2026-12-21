@@ -173,6 +173,7 @@ function paint(now: number) {
     fraction = 0
   }
   const { line, characters } = scriptPosition(reading, time, fraction)
+  sound.follow(line, narrator.enabled && !narrator.preparing && !seeking && !finished && !cut)
   engine?.draw(Math.min((now - last) / 1000, .08), line, characters)
   last = now
   frame = requestAnimationFrame(paint)
@@ -432,7 +433,7 @@ function about(title: Book) {
     modal(`${publisher} · ${info.imprint}`,info.title,`
       <p>Includes the complete reading from the <a href="${info.source}" target="_blank" rel="noopener noreferrer">Project Gutenberg edition</a>.</p>
       ${voiceSample(title.id)}
-      <p class="small">${info.author}. ${title.chapters.length} sections · ${title.settings.flat().length} scenes.
+      <p class="small">${info.author}. ${title.chapters.length === 1 ? 'One complete story' : `${title.chapters.length} sections`} · ${title.settings.flat().length} scenes.
         ${voice.description} by ${voice.name} using ElevenLabs Flash v2.5.
         <a href="/NOTICES.txt" target="_blank" rel="noopener">Credits</a></p>`)
     return
@@ -498,6 +499,7 @@ function seekPassage(at: number, play = false) {
     void go(chapter, target, at)
   } else {
     if (narrator.enabled) sound.unlock()
+    sound.follow(scriptPosition(reading, at).line, false)
     narrator.cue(chapter, at)
     playNarration()
   }
@@ -535,7 +537,7 @@ get('about').onclick = () => {
   if (edition) return edition.about()
   modal('About the shelf', publisher, `
     <p>Drag to turn the shelf. Select a spine or an exposed cover to pull the book forward. Select the cover again to open it, or the shelf to put it back.</p>
-    <p><em>The Great Gatsby</em>, <em>Twenty Thousand Leagues Under the Sea</em> and <em>The Time Machine</em> include the full text. Pick a chapter to start reading or listening.</p>`)
+    <p><em>The Great Gatsby</em>, <em>Twenty Thousand Leagues Under the Sea</em>, <em>The Time Machine</em> and <em>The Cask of Amontillado</em> include the full text. Pick a chapter to start reading or listening.</p>`)
 }
 get('controls').onclick = get('world-controls').onclick = controls
 get('sound').onclick = get('world-sound').onclick = toggleSound
