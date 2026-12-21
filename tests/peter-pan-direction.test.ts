@@ -52,16 +52,20 @@ test('a direct age change keeps Wendy’s mark but resolves a newly fitted face,
   assert.equal(daughter.root.name,looks.janeGrown.role)
   const then = capture(wendy), hand = wendy.actor.rightHand
   assert.ok(wendy.grip('right').distanceTo(spot)<.005)
+  const silver = d.s.focus.y
+  assert.ok(silver > wendy.at('eyeL').y)
   const eyeY = daughter.eye.y
   d.s.tick(0,d.v.line)
   assert.equal(wendy.root.name,looks.wendyGrown.role)
   assert.ok(eyeY > daughter.eye.y + .35)
   assert.notEqual(hand,actorAt(wendy.pivot)!.rightHand)
   assert.equal(d.s.focus.anchor,wendy.pivot)
+  assert.ok(d.s.focus.y>silver+.05)
   assert.equal(wendy.pivot.children.length,1)
   d.s.tick(3,170000+mother)
   d.s.scene.updateMatrixWorld()
   assert.equal(actorAt(wendy.pivot)!.rightHand,hand)
+  assert.equal(d.s.focus.y,silver)
   assert.deepEqual(capture(wendy),then)
 })
 

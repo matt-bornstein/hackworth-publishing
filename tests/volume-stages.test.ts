@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { statSync } from 'node:fs'
 import { test } from 'node:test'
 import { volumes } from '../src/volumes/library'
+import { rewindPerformance } from './peter-pan-continuity'
 import { rehearsalFor } from './rehearsal'
 import { localStage } from './stage-environment'
 import { tour } from './tour'
@@ -24,7 +25,10 @@ for (const {id,book,visits} of selected) {
     for (const visit of visits) {
       try {
         assert.ok('volume' in visit && visit.volume===id)
-        const report=await tour(visit,issues,scripts.run)
+        const report=await tour(visit,issues,s=>{
+          scripts.run(s)
+          if (id==='peter-pan') rewindPerformance(s)
+        })
         areas.push(report.area)
         triangles.push(report.triangles)
         actors+=report.actors

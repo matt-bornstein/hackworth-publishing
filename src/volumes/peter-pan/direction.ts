@@ -1,7 +1,7 @@
 import type { Object3D } from 'three'
 import type { Pose } from '../../cast'
 import type { Role } from '../../cast/peter-pan'
-import type { Stage } from '../../world/stage'
+import type { Direction as Guide, Stage } from '../../world/stage'
 import { Performer, type Facing } from './performer'
 import type { Visit } from './story'
 import { at, clamp, ease, phase } from './time'
@@ -26,6 +26,7 @@ export class Direction {
   readonly actors: Action[] = []
   readonly details: Action[] = []
   private readonly company: Performer[] = []
+  private readonly marks = new Map<Guide,Performer>()
   private readonly movement: Action[] = []
   private readonly touch: Action[] = []
   private readonly effects: Action[] = []
@@ -65,8 +66,8 @@ export class Direction {
     if (!line) return
     const performer = subject instanceof Performer
     const anchor = performer ? subject.pivot : subject
-    const lift = height ?? (performer ? 1.86*subject.scale : 0)
-    this.s.follow(line,label ?? (anchor.name || this.v.title),anchor,lift)
+    this.s.follow(line,label ?? (anchor.name || this.v.title),anchor,height ?? 0)
+    if (performer && height===undefined) this.marks.set(this.s.directions.at(-1)!,subject)
   }
   follow(first:Subject, next:Subject=first) {
     this.guide(first)
@@ -94,5 +95,8 @@ export class Direction {
     for (const solve of this.touch) solve(p,t)
     for (const effect of this.effects) effect(p,t)
     for (const a of this.company) a.detail(t)
+    // The guide still routes to the feet. Its marker follows the head
+    // as the performer sits, takes flight or returns at a different age.
+    for (const [mark,a] of this.marks) mark.y = a.at('eyeL').y-a.y+.25*a.scale
   }
 }
