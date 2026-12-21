@@ -60,3 +60,18 @@ knitted and embroidered fabrics, masks, jewelry and musical instruments.
 The skin relief, vascular and iris plates, wet eyelid margins, cloth
 motion, cap, five suspended bells and clappers are built for this reading.
 See `src/volumes/amontillado/CHARACTERS.md` for evidence and design choices.
+
+# Peter Pan — the Darlings, the island company and the crew
+
+Original interpretations of J. M. Barrie’s 1911 novel, with no actor
+likenesses or designs from screen adaptations. The underlying CC0 source
+anatomy, joint data, expression targets and atlases are credited above.
+For this production the portraits in `src/cast/peter-pan/` have their own
+sculpted proportions, fitted skeletons, hairstyles, garments and accessories.
+These include Wendy at successive ages, Peter’s skeleton-leaf clothing,
+Hook’s working iron hand, the fairies’ veined wings and the mermaids’ tails.
+Eye, skin, scale and textile detail is generated in code.
+
+Nana, the Never bird, the crocodile and the other animals are original
+jointed models made for this reading. See `src/volumes/peter-pan/CHARACTERS.md`
+for the evidence, artistic choices and links to the individual studies.

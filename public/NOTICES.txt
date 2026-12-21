@@ -45,13 +45,35 @@ labels. Material studies use ten CC0 Poly Haven texture sets. Credits,
 source URLs and modifications: /scene/amontillado/CREDITS.md and
 /scene/amontillado/scans.json. See /cast/CREDITS.md for the performers.
 
+Peter Pan — theatrical reading
+------------------------------
+J. M. Barrie, Peter Pan (Peter and Wendy, 1911), chapters I–XVII.
+English transcription by Duncan Research, A Millennium Fulcrum Edition
+(1991), Project Gutenberg 16. The source identifies the text as matching
+the 1911 publication, in the public domain in the United States. Check
+the laws where you live. The text retains the language of its period,
+including racial stereotypes.
+  https://www.gutenberg.org/cache/epub/16/pg16-images.html
+  Narrator: Lily.
+  https://elevenlabs.io/app/voice-library?voiceId=pFZP5JQG7iQjIQuC4Bku
+
+The reading includes the text of all 1,653 narrative and verse paragraphs,
+normalizing white space. Edition notes, typography, the duplicate table
+of contents, headings, THE END and site boilerplate are not spoken.
+The binding, set designs, cast, automata, effects and staging are original
+interpretations of Barrie's book. The nursery piano plays a new arrangement
+of Henry Bishop's public-domain melody "Home, Sweet Home!" (1823).
+For the additional CC0 surface scans, processing and author credits see
+/scene/peter-pan/CREDITS.md, /scene/peter-pan/scans.json and the above
+Amontillado ledger. For portraits and creatures see /cast/CREDITS.md.
+
 Narration and playback
 ----------------------
 The narrator names above identify ElevenLabs catalog voices, not
 author recordings. Samples are from the public voice catalog. Synthesis
 uses Eleven Flash v2.5.
 
-For all four readings, starting a chapter with sound on or
+For all five readings, starting a chapter with sound on or
 enabling sound during playback automatically requests narration. Short
 passages go to Hackworth Publishing and, only for new audio, to ElevenLabs.
 Hackworth Publishing retains the generated audio, caption times and
@@ -74,7 +96,7 @@ staging are original to this project. The adult cast is based on CC0 meshes
 and textures; see /cast/CREDITS.md for the complete material provenance.
 
 The adjoining rooms, exploratory routes, supporting performances and
-animated miniatures in all four books were designed for Hackworth Publishing.
+animated miniatures in all five books were designed for Hackworth Publishing.
 The miniature captions are original jokes, not quotations from the texts.
 The close-up grain, weave, glaze, metal, mineral and leaf detail maps
 are generated in code.

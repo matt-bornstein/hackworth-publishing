@@ -1,12 +1,12 @@
 # Hackworth Publishing
 
-Walk through four public-domain works in your browser. Every book includes its full text. Listen to the reading, follow the text or wander off on your own. You’re an unseen observer: the actors address each other, never the camera.
+Walk through five public-domain works in your browser. Every book includes its full text. Listen to the reading, follow the text or wander off on your own. You’re an unseen observer: the actors address each other, never the camera.
 
-**Try it:** [Run the app locally](#run-locally). Select the oxblood cover of *The Cask of Amontillado* at the right end of the shelf, open it and choose **Next**. Open **Text** (T) and select a passage under **The madness of carnival**. Walk up to the mask maker, cross the bridge, or watch the two friends shake hands. **Repeat scene** (L) replays the encounter from your current viewpoint.
+**Try it:** [Run the app locally](#run-locally). Select the moonlit cover of *Peter Pan* at the right end of the shelf, open it and choose **Chapter III**. Open **Text** (T) and pick a passage under **A needle for a shadow**. Walk up to the stitching, then jump ahead to **Michael lets go** to watch the first flying lesson. **Repeat scene** (L) replays the action from your current viewpoint.
 
 ## Bookshelf
 
-The shelf has 73 contents entries, including the epilogue to *The Time Machine* and Poe’s single unnumbered tale. Each of the 468 scene visits has its own action script, even when the story returns to the same room. Across the four books, 5,931 action cues tie movement to specific passages. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
+The shelf has 90 contents entries, including the epilogue to *The Time Machine* and Poe’s single unnumbered tale. Each of the 661 scene visits has its own action script, even when the story returns to the same room. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
 
 | Edition · casting notes | Author | Contents entries | Scene visits | Narrator |
 | --- | --- | ---: | ---: | --- |
@@ -14,6 +14,7 @@ The shelf has 73 contents entries, including the epilogue to *The Time Machine* 
 | [Twenty Thousand Leagues Under the Sea](src/volumes/leagues/CHARACTERS.md) | Jules Verne | 46 | 263 | Bill |
 | [The Time Machine](src/volumes/time-machine/CHARACTERS.md) | H. G. Wells | 17 | 105 | George |
 | [The Cask of Amontillado](src/volumes/amontillado/CHARACTERS.md) | Edgar Allan Poe | 1 | 9 | Callum |
+| [Peter Pan](src/volumes/peter-pan/CHARACTERS.md) | J. M. Barrie | 17 | 193 | Lily |
 
 The cast and sets interpret the books, not film adaptations. Walk beyond the orchestra into Gatsby’s gardens or explore the passages between the Nautilus’s cabins. Each visit hides a different working miniature off the main path. Look at it up close to see its title and a short joke. These additions to the staging are never read aloud.
 
@@ -41,7 +42,7 @@ Tab to the current passage, browse with left/right arrows, and press Enter or Sp
 
 ### Narration
 
-All four books use **Eleven Flash v2.5** (`eleven_flash_v2_5`). Starting a chapter with sound on automatically plays that book’s assigned ElevenLabs voice. No voice prompt or public-site sign-in is needed. These voices are not clones of the authors.
+All five books use **Eleven Flash v2.5** (`eleven_flash_v2_5`). Starting a chapter with sound on automatically plays that book’s assigned ElevenLabs voice. No voice prompt or public-site sign-in is needed. These voices are not clones of the authors.
 
 - **Silent reading:** switch sound off before choosing a chapter or **Next**. Opening a book and reading while muted never send passages. Turn sound on to hear narration at your current place.
 - **During playback with sound**, short passages go to the Hackworth Publishing server. Only missing clips go to ElevenLabs and use the app owner’s [credits](https://elevenlabs.io/pricing). The player requests the current clip and at most one following clip in the same scene.
@@ -82,7 +83,7 @@ Each reader may generate up to 18 clips and 5,000 characters per minute. Guests 
 
 ## Tests and scene rehearsals
 
-`npm test` prepares the artwork and runs the full Node suite. It builds all 468 visits, loads the actual models and checks movement, sightlines, lighting, walkable routes and discoveries. The checks run without a browser, GPU or paid narration. To run a smaller set after `npm ci`:
+`npm test` prepares the artwork and runs the full Node suite. It builds all 661 visits, loads the actual models and checks movement, sightlines, lighting, walkable routes and discoveries. The checks run without a browser, GPU or paid narration. To run a smaller set after `npm ci`:
 
 ```sh
 npm run press
@@ -94,11 +95,13 @@ npx tsx --test tests/portraits.test.ts tests/library-cast.test.ts
 VOLUME_SCENES=time-machine-2-6 npx tsx --test tests/volume-stages.test.ts
 # Poe: all nine visits, including the complete cast and mechanical effects
 VOLUME_SCENES=amontillado npx tsx --test tests/volume-stages.test.ts tests/amontillado-*.test.ts
+# Barrie: all 17 chapters, from the garden to the last spring cleaning
+VOLUME_SCENES=peter-pan npx tsx --test tests/volume-stages.test.ts tests/peter-pan-*.test.ts
 ```
 
 The [shared rehearsal](tests/rehearsal.ts) samples every direction and midpoint, holds the end pose and rewinds. Book-specific tests also check physical interactions on the fitted cast, such as [a glass changing hands on a moving yacht](tests/gatsby-script-actions.test.ts) and [the Psychologist’s finger pressing the lever](tests/time-machine-script.test.ts).
 
-- **Verne, Wells and Poe:** `VOLUME_SCENES=leagues` selects a whole book for `tests/volume-stages.test.ts`. Use comma-separated visit IDs for individual scenes or omit the filter for all 377 visits in `src/volumes/`. This filter does not narrow the book-specific script tests.
+- **Verne, Wells, Poe and Barrie:** `VOLUME_SCENES=leagues` selects a whole book for `tests/volume-stages.test.ts`. Use comma-separated visit IDs for individual scenes or omit the filter for all 570 visits in `src/volumes/`. This filter does not narrow the book-specific script tests.
 - **Gatsby:** `npx tsx --test tests/stages.test.ts` covers all 91 visits and compares connected walkable floor against [the original floor plans](tests/original-stages.json).
 - **Art and geometry:** `npx tsx --test tests/bookshelf.test.ts tests/binding-art.test.ts tests/closeup.test.ts` checks the printed bindings, rotation, picking and close-up detail. `SCENE_BUDGET=west,party,leagues-1-1,time-machine-2-6 npm test` adds triangle counts for selected entrances. These are geometry counts, not frame rates.
 - **Sources and audio:** `npx tsx --test tests/volume-sources.test.ts tests/volume-scores.test.ts tests/elevenlabs.test.ts tests/narration-*.test.ts` checks the bundled readings, cuts, timing, passage proofs, guest access, limits and caching with simulated provider responses.
@@ -115,7 +118,7 @@ The walnut shelf, two short matte graphite blocks and bindings share a Three.js 
 
 The supports touch the outer books, leaving a matching band of walnut beyond each block, in front of the rounded spines and behind the deepest binding. The camera allows for the corners of the rotating shelf, then eases back as a book turns toward the reader. The book travels with the camera, keeping its cover close while the shelf recedes. The second click opens its hinged boards. CSS3D projects the woodwork, shadows and open spread, keeping the contents accessible as HTML. The performance engine and each family of settings load separately.
 
-[The collection](src/collection.ts) lists playable editions in shelf order. Each supplies a `Book`, `read` and `about` handlers and an artwork directory containing `cover.webp`, `spine.webp`, `back.webp` and `frontispiece.webp`. Gatsby’s binding is in `public/binding/`. The Verne, Wells and Poe designs are original plates in `art/press/`, with type shaped from local fonts. `npm run press` renders them into `public/binding/press/` automatically before development, tests and production builds. New bindings extend the shelf at both ends. If the row overflows, swipe on the empty background or use the arrows for a closer view of the spines.
+[The collection](src/collection.ts) lists playable editions in shelf order. Each supplies a `Book`, `read` and `about` handlers and an artwork directory containing `cover.webp`, `spine.webp`, `back.webp` and `frontispiece.webp`. Gatsby’s binding is in `public/binding/`. The other designs are original plates in `art/press/`, with type shaped from local fonts or, for [Barrie’s title](art/press/peter-pan.mjs), hand-drawn letterforms. `npm run press` renders them into `public/binding/press/` automatically before development, tests and production builds. New bindings extend the shelf at both ends. If the row overflows, swipe on the empty background or use the arrows for a closer view of the spines.
 
 Render quality is independent of frame rate. The image buffer is sized for the viewport and device limits, with supersampling where possible. Hardware with floating-point color targets gets a local reflection probe and an HDR pass for contact shadows, highlights and color grading. Direct rendering is the compatibility path. Botanicals use distance-based geometry, and a background worker refines up to five nearby performers while keeping the same animated rig, hand attachments and expressions.
 
@@ -123,7 +126,7 @@ Every setting has a shadow-casting sun or moon. Its shadow map follows the reade
 
 ### From a passage to a performance
 
-[The book contract](src/story/books.ts) pairs each score with its chapter text. Gatsby’s `src/story/text.json` contains `[source line, text]` captions grouped by chapter. Verne, Wells and Poe load their [local JSON](src/volumes/scores.ts) when the binding opens.
+[The book contract](src/story/books.ts) pairs each score with its chapter text. Gatsby’s `src/story/text.json` contains `[source line, text]` captions grouped by chapter. The other books load their [local JSON](src/volumes/scores.ts) when the binding opens.
 
 [The score](src/story/score.ts) maps source lines to scene breaks and zero-based passage indices. [The clip planner](src/elevenlabs.ts) groups captions at natural pauses without crossing a scene break. [The player](src/speech.ts) follows the recording’s caption and word times or a local clock for silent playback. [The script cursor](src/story/script-position.ts) maps both to a position within the paragraph and a character offset within the chapter. This works even when a paragraph spans several clips or source lines have gaps.
 
@@ -144,6 +147,14 @@ Poe’s 89 paragraphs play as one continuous story. The [cue sheet](src/volumes/
 Try **The white web-work**. Walk close to Fortunato as he turns towards the light. His pupils and wet lower lids respond to the scene; the [mouth score](src/volumes/amontillado/articulation.ts) gives each man only his quoted words. Watch how the men exchange the wine. Jump back a few passages to see the broken bottle neck return to its place. In **The seventh tier**, the same controls undo the masonry, lift by lift.
 
 Below ground, fitted stone, bone deposits and salt growths catch the moving light. The HDR renderer samples shadows through a volume of dust, while the direct path retains the same fixtures, surface materials and exposure cues. See the [scan ledger and rebuilding instructions](public/scene/amontillado/CREDITS.md) for the 24 bundled material maps. Their originals are not needed for a build. Like the other performances, this one favors close-up detail over frame rate.
+
+### Peter Pan
+
+The [production book](src/volumes/peter-pan/PRODUCTION.md) follows the Darlings out of the nursery, over London and into Neverland. The same room changes across generations. Visit it at the end of Chapter I and again in Chapter XVII: look for the third bed, the kennel and the face at the window.
+
+In Chapter VI, the boys build a house around Wendy. Its walls, leaf blinds, shoe-sole knocker and hat chimney go up at different words. In Chapters VIII–IX the rising tide covers Marooners’ Rock, and Peter and the Never bird have to find a new home for two eggs. In Chapter XIII, follow the cup from the ledge to Peter’s lips, and the light from Tinker Bell to her tiny room.
+
+The [dialogue score](src/volumes/peter-pan/voice/README.md) separates the speaking characters from the narrator, including when one character imitates another. Voices follow the shared chapter clock. [Twenty-four new maps](public/scene/peter-pan/CREDITS.md) carry the texture of the reef, moss, tree bark, slate, sand, earth, linen and worn planks.
 
 ## Environment art
 
@@ -173,5 +184,7 @@ The Gatsby chapter text comes from the [public-domain transcription](https://www
 The supplied Project Gutenberg editions of [Twenty Thousand Leagues Under the Sea](https://www.gutenberg.org/cache/epub/164/pg164-images.html) and [The Time Machine](https://www.gutenberg.org/cache/epub/35/pg35-images.html) supply their narrative text. Each book’s `extract.mjs` reproduces its `text.json` from a local copy of the HTML, excluding front matter, navigation and illustration captions.
 
 Poe’s [The Cask of Amontillado](https://www.gutenberg.org/cache/epub/1063/pg1063-images.html) uses the English transcription produced by Levent Kurnaz, HTML by Al Haines. [The extractor](src/volumes/amontillado/extract.mjs) verifies the edition and preserves every paragraph, including the one-word replies. [Callum](https://elevenlabs.io/app/voice-library?voiceId=N2lVS1w4EtoT3dr4eOWO) narrates the tale.
+
+Barrie’s [Peter Pan](https://www.gutenberg.org/cache/epub/16/pg16-images.html), first published as *Peter and Wendy* (1911), uses the Duncan Research transcription. The [extractor](src/volumes/peter-pan/extract.mjs) checks all 17 chapters and retains all nine song stanzas. The original text includes racial stereotypes. [Lily](https://elevenlabs.io/app/voice-library?voiceId=pFZP5JQG7iQjIQuC4Bku) narrates.
 
 See [notices and material credits](public/NOTICES.txt) and [cast credits](public/cast/CREDITS.md) for sources and licenses.

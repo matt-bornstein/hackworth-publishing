@@ -27,9 +27,9 @@ The shelf holds **playable public-domain editions only**, with the complete
 text included. No placeholder books. Each needs a
 real binding, all chapters and setting visits, a cast, replayable action, synchronized
 narration, captions, chapter text, navigation and optional guides. The
-[current shelf](README.md) has **4 books, 73 reading divisions and 468
+[current shelf](README.md) has **5 books, 90 reading divisions and 661
 scripted visits**. *The Great Gatsby*, *Twenty Thousand Leagues Under the Sea*,
-*The Time Machine* and *The Cask of Amontillado* are in shelf order. Preserve
+*The Time Machine*, *The Cask of Amontillado* and *Peter Pan* are in shelf order. Preserve
 these titles and update counts in both guides.
 
 Choose a stable slug, independent of shelf position. Confirm that the exact
@@ -146,6 +146,9 @@ paths. Do not project closed-book artwork as separate CSS planes.
 4. Provide `build(s: Stage, v: Visit)` and `curio(s: Stage, root: Group, v: Visit)`
    from the book's `stage.ts`. Both are synchronous after the module loads.
    See [the Wells stage](src/volumes/time-machine/stage.ts) for an example.
+   For a large cast and multiple worlds, [Barrie’s `forVisit`](src/volumes/peter-pan/stage.ts)
+   loads a compatible pair of set and script modules in parallel. Pass
+   the actual working parts from the set builder to the script.
    `build` owns this book's entire cast; reserve `s.company` for walk-ons.
    The shared [production loader](src/world/production.ts) runs the queue,
    mounts the returned miniature and finishes lighting and materials. Don't
@@ -305,6 +308,10 @@ lighting, props and action as the passage requires.
    Read the current sockets from `actorAt(pivot)` after preparation; never
    retain a hand from a discarded rig. When someone exits, switch the guide
    to a visible subject. Never pass the camera to actors.
+   The [shared pose solver](src/cast/pose.ts) blends joint solutions,
+   plants feet in the world and aligns fingers to a desired grip. See
+   [the Barrie company](src/volumes/peter-pan/performer.ts) for a cast
+   with different stride lengths, flying poses and changes of age.
 6. Derive the full state from the current text position, even on a direct
    seek into an impact. Don't depend on earlier events firing or accumulate
    frame deltas. Run walk-ons and fine motion on the same script cursor.
@@ -590,7 +597,7 @@ npx tsx --test tests/script-position.test.ts tests/rehearsal.test.ts
 npx tsx --test tests/playback.test.ts tests/elevenlabs.test.ts tests/narration-*.test.ts
 npx tsx --test tests/closeup.test.ts tests/high-detail.test.ts tests/patch-normals.test.ts
 npx tsx --test tests/attendance.test.ts tests/routes.test.ts tests/discovery.test.ts tests/patina.test.ts
-SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6,amontillado-1-4,amontillado-1-75 npm test
+SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6,amontillado-1-4,amontillado-1-75,peter-pan-1-1,peter-pan-3-30,peter-pan-4-6,peter-pan-6-94,peter-pan-8-137,peter-pan-13-34,peter-pan-15-71 npm test
 ./node_modules/.bin/tsc --ignoreConfig --noEmit --skipLibCheck --types node,vite/client \
   --target es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions \
   tests/*.test.ts scripts/narration-roots.ts
@@ -607,7 +614,7 @@ renderer’s pixels in memory. Neither runs a browser or GPU driver. Report
 what was actually tested and any missing content.
 
 - **Shelf:** `tests/bookshelf.test.ts` covers the real row, with Gatsby,
-  Verne, Wells and Poe at indices 0–3. Update the fixtures and overflow tests when
+  Verne, Wells, Poe and Barrie at indices 0–4. Update the fixtures and overflow tests when
   adding a book. Test real artwork, touch, keyboard, a quick second click,
   drag vs tap, all four margins, rotation, reshelving, framing from above
   and below, the exposed last cover at startup and reset, and every chapter button.
