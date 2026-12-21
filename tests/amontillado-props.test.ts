@@ -155,6 +155,10 @@ for (const kind of ['Medoc','De Grave'] as const) {
     const outer = hit(shell,[.035,.119,0],[-1,0,0])!
     const inner = hit(shell,[0,.119,0],[1,0,0])!
     assert.ok(outer.x-inner.x>.003 && inner.x>.01)
+    for (const y of [-.05,0,.07,.096]) {
+      const grip = hit(shell,[.09,y,0],[-1,0,0])!
+      assert.ok(grip.x>.015 && grip.x<.02,`${kind} flares into the fingers at ${y}`)
+    }
     const punt = hit(shell,[.002,-.20,0],[0,1,0])!
     close(punt.y,kind==='Medoc'?-.128:-.142,.0006)
     assert.ok(hit(root,[.002,.219,0],[0,-1,0])!.y>.198)
