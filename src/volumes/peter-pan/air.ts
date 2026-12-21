@@ -6,11 +6,11 @@ import type { Venue, Visit } from './story'
 
 // Extinction per metre and extra density in a rising plume over the wick.
 // The sky crossing has its own clouds. Leave a wide, clear view through
-// them. The lamps in the forest and burrow have their own lighting cues.
+// them. The forest, burrow and lagoon score their own changes of air.
 const media: Partial<Record<Venue,[number,number]>> = {
   garden: [.0016,0], london: [.0021,.001], nursery: [.0027,.006],
   roofs: [.0012,.002], wind: [.0014,0], island: [.0018,.002],
-  ship: [.0031,.004], lagoon: [.0028,0],
+  ship: [.0031,.004],
 }
 
 // A roomful of almost invisible fibres. Illumination, not the camera,
