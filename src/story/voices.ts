@@ -22,6 +22,8 @@ export const voices = {
     'd782b3ff-84ba-4029-848c-acf01285524d',.64,.98),
   'time-machine': narrator('George','A fireside storyteller','JBFqnCBsd6RMkjVDRZzb',
     'e6206d1a-0721-4787-aafb-06a6e705cac5',.57,.965),
+  amontillado: narrator('Callum','A hushed, confiding reading','N2lVS1w4EtoT3dr4eOWO',
+    'ac833bd8-ffda-4938-9ebc-b0f99ca25481',.71,.95),
 } as const satisfies Record<'gatsby' | VolumeId, ReturnType<typeof narrator>>
 
 export type SpokenTitle = keyof typeof voices

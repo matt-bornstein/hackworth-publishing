@@ -330,7 +330,13 @@ export class Bookshelf {
         else if (start.mode === 'cover') void this.putBack()
       } else if (start.mode === 'pan') {
         const xs = this.shelf.row.centers
-        this.browse(xs.reduce((near, x, i) => abs(x - this.pan) < abs(xs[near] - this.pan) ? i : near, 0))
+        // A short overflow may not reach either middle spine's centre.
+        // Compare reachable stops or a release can snap to the opposite end.
+        const distance = (x: number) => abs(clamp(x, -this.limit, this.limit) - this.pan)
+        this.browse(xs.reduce((near, x, i) => {
+          const delta = distance(x) - distance(xs[near])
+          return delta < 0 || (delta === 0 && abs(x - this.pan) < abs(xs[near] - this.pan)) ? i : near
+        }, 0))
       } else if (start.mode === 'cover' && this.pull && !reduceMotion.matches) {
         this.resetTime = window.setTimeout(() => this.settle(), 2600)
       }

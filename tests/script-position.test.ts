@@ -38,7 +38,10 @@ test('every visit and caption maps to its full source line and chapter character
           paragraphChars = 0
         }
       }
-      assert.equal(scriptPosition(track, track.end).characters, chapterChars)
+      const end = scriptPosition(track, track.end)
+      assert.equal(end.characters, chapterChars)
+      assert.deepEqual(end, scriptPosition(track, track.end - 1, 1))
+      assert.equal(Math.floor(end.line), track.cues.at(-1)![0])
       for (const [i, cut] of [...track.changes.entries()].reverse()) {
         const entry = scriptPosition(track, cut)
         assert.equal(entry.line, book.settings[c][i].line)
@@ -53,8 +56,9 @@ test('every visit and caption maps to its full source line and chapter character
       captions += track.cues.length
     }
   }
-  assert.equal(chapters, 72)
-  assert.equal(visits, 459)
+  assert.equal(chapters, 73)
+  assert.equal(visits, 468)
+  assert.equal(captions, 11241)
   t.diagnostic(`${chapters} chapters, ${visits} visits, ${captions} captions`)
 })
 

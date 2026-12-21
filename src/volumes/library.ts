@@ -7,6 +7,7 @@ import { printed, scores } from './scores'
 const books = {
   leagues: edition(scores.leagues,()=>import('./leagues/stage'),printed.leagues),
   'time-machine': edition(scores['time-machine'],()=>import('./time-machine/stage'),printed['time-machine']),
+  amontillado: edition(scores.amontillado,()=>import('./amontillado/stage'),printed.amontillado),
 }
 
 export const volumes = (Object.keys(catalog) as VolumeId[]).map(id=>({

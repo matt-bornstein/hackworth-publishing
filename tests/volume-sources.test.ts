@@ -6,19 +6,24 @@ import { fixtureTake, uncached } from './narration-fixture'
 
 test('each binding and its catalog sample use the assigned server voice and Flash settings', async t => {
   const expected = {
-    gatsby: { name: 'Eric', voice: 'cjVigY5qzO86Huf0OWal', stability: .65, speed: .96 },
-    leagues: { name: 'Bill', voice: 'pqHfZKP75CvOlQylNhV4', stability: .64, speed: .98 },
-    'time-machine': { name: 'George', voice: 'JBFqnCBsd6RMkjVDRZzb', stability: .57, speed: .965 },
+    gatsby: { name: 'Eric', voice: 'cjVigY5qzO86Huf0OWal', stability: .65, speed: .96,
+      sample: 'd098fda0-6456-4030-b3d8-63aa048c9070' },
+    leagues: { name: 'Bill', voice: 'pqHfZKP75CvOlQylNhV4', stability: .64, speed: .98,
+      sample: 'd782b3ff-84ba-4029-848c-acf01285524d' },
+    'time-machine': { name: 'George', voice: 'JBFqnCBsd6RMkjVDRZzb', stability: .57, speed: .965,
+      sample: 'e6206d1a-0721-4787-aafb-06a6e705cac5' },
+    amontillado: { name: 'Callum', voice: 'N2lVS1w4EtoT3dr4eOWO', stability: .71, speed: .95,
+      sample: 'ac833bd8-ffda-4938-9ebc-b0f99ca25481' },
   }
   const ids = collection(() => {}, () => {}).map(({ book }) => book.id)
   assert.deepEqual(ids, Object.keys(expected))
   assert.deepEqual(Object.keys(voices), ids)
   const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ audio_base64: 'SUQz' }))
   for (const id of ids) {
-    const { name, voice, stability, speed } = expected[id]
+    const { name, voice, stability, speed, sample } = expected[id]
     assert.equal(voices[id].name, name)
     assert.equal(voices[id].id, voice)
-    assert.ok(voices[id].sample.includes(`/voices/${voice}/`) && voices[id].sample.endsWith('.mp3'))
+    assert.equal(voices[id].sample, `https://storage.googleapis.com/eleven-public-prod/premade/voices/${voice}/${sample}.mp3`)
     const take = await fixtureTake(t, id, 'One sentence.')
     const request = new Request('http://localhost/api/narration', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' },

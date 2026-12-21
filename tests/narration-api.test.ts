@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
+import { collection } from '../src/collection'
 import { fixtureTake, uncached as narration } from './narration-fixture'
 import { checkElevenLabs, planTakes, SpeechClips } from '../src/elevenlabs'
 import { chapterProofs } from '../src/story/narration-proof'
@@ -48,7 +49,7 @@ async function shortTake() {
   return { book: 'time-machine', text, offsets, proof: tree.proof(index) }
 }
 
-test('a public reader checks availability, plays and seeks without a login or access to the key', async t => {
+test('a public reader can play and seek in every book without a login or access to the key', async t => {
   const serve = publicSite(t)
   Object.assign(globalThis, { window: { setTimeout, clearTimeout } })
   t.after(() => { Reflect.deleteProperty(globalThis, 'window') })
@@ -87,14 +88,18 @@ test('a public reader checks availability, plays and seeks without a login or ac
   assert.equal(await checkElevenLabs(), 'ready')
   assert.ok(cookie)
   assert.equal(calls, 0)
-  const clips = new SpeechClips('time-machine'), track = chapter
-  const first = await clips.get(track, 0)
-  assert.deepEqual([...new Uint8Array(first.mp3)], [73,68,51])
-  assert.ok(first.words?.every((row, i) => row[0] === first.starts[i]))
-  assert.equal(await clips.get(track, first.end - 1), first)
-  await clips.get(track, track.end - 1)
-  assert.equal(posts, 2)
-  assert.equal(calls, 2)
+  for (const [i, { book }] of collection(() => {}, () => {}).entries()) {
+    const [track] = book.id === 'gatsby' ? book.readings : includedReading(book.id)
+    const clips = new SpeechClips(book.id)
+    const first = await clips.get(track, 0)
+    assert.deepEqual([...new Uint8Array(first.mp3)], [73,68,51])
+    assert.ok(first.words?.every((row, i) => row[0] === first.starts[i]))
+    assert.equal(await clips.get(track, first.end - 1), first)
+    const last = await clips.get(track, track.end - 1)
+    assert.equal(last.end, track.end)
+    assert.equal(posts, 2 * (i + 1))
+    assert.equal(calls, posts)
+  }
 })
 
 test('guest playback requires a valid session, no broken identity and an exact approved passage', async t => {

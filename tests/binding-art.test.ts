@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { test } from 'node:test'
@@ -10,6 +11,8 @@ import type { Surface } from '../src/book-mesh'
 
 test('the published binding directory and preloads match the playable shelf exactly', () => {
   const books = collection(() => {}, () => {})
+  assert.equal(books.length, 4)
+  assert.equal(books.at(-1)!.artwork, '/binding/press/amontillado')
   const prints = books.flatMap(({ artwork }) =>
     ['cover', 'spine', 'back', 'frontispiece'].map(plate => `${artwork}/${plate}.webp`))
   const materials = ['/binding/pages.webp', '/binding/paper.webp', '/binding/walnut.webp']
@@ -17,6 +20,8 @@ test('the published binding directory and preloads match the playable shelf exac
     .filter(file => file.isFile())
     .map(file => '/' + relative('public', join(file.parentPath, file.name)).split(sep).join('/'))
   assert.deepEqual(files.sort(), [...prints, ...materials].sort())
+  const unique = new Set(prints.map(path => createHash('sha256').update(readFileSync(`public${path}`)).digest('hex')))
+  assert.equal(unique.size, 16, 'each book has its own front, back, spine and frontispiece')
 
   const { document } = parseHTML(readFileSync('index.html', 'utf8'))
   const preloads = [...document.querySelectorAll('link[rel="preload"][as="image"]')].map(link => link.getAttribute('href'))
@@ -76,6 +81,9 @@ test('real printed bindings survive a full rotation without WebGL', async t => {
   for (const image of plates) {
     const { data, info } = await sharp(`public${image.src}`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
     const { width, height } = info
+    if (image.src.endsWith('/cover.webp')) {
+      assert.ok(width >= 1000 && Math.abs(height - width * 1.45) < 1, `cover dimensions: ${image.src}`)
+    }
     pixels.set(image.src, { width, height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength) })
     Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } })
     image.dispatchEvent(new Event('load'))
@@ -175,7 +183,7 @@ test('real printed bindings survive a full rotation without WebGL', async t => {
     }
   })
 
-  await t.test('a low viewing angle puts the deck in front of the row but behind a pulled cover', async () => {
+  await t.test('a low viewing angle puts the deck in front of the row but behind each pulled print', async () => {
     await shelf.resetShelf()
     shelf.rotateShelf(2,-4)
     const isolated = memory(frame.width,frame.height)
@@ -183,38 +191,55 @@ test('real printed bindings survive a full rotation without WebGL', async t => {
     let masked = 0
     for (let i=3;i<frame.data.length;i+=4) if (isolated.data[i] && !frame.data[i]) masked++
     assert.ok(masked > 1000, 'the wood occludes the lower portion of the bindings')
-    const { book, surfaces } = art.cases[0]
-    book.trigger.click()
-    await new Promise(resolve=>setImmediate(resolve))
-    assert.equal(shelf.selected,book.edition)
-    raster.paint(surfaces,camera,isolated)
-    for (let i=0; i<isolated.data.length; i+=4) {
-      if (isolated.data[i+3]) assert.equal(frame.data[i+3],255,'the deck cut into the foreground cover')
+    for (const { book, surfaces, cover } of art.cases) {
+      book.trigger.click()
+      await new Promise(resolve=>setImmediate(resolve))
+      assert.equal(shelf.selected,book.edition)
+      raster.paint(surfaces,camera,isolated)
+      for (let i=3; i<isolated.data.length; i+=4) {
+        if (isolated.data[i]) assert.equal(frame.data[i],255,'the deck cut into the foreground cover')
+      }
+      // Compare the actual visible image with just the front print. Opaque
+      // but blank cloth, pages or a different title must not pass.
+      raster.paint([cover],camera,isolated)
+      let covered = 0, different = 0, light = 0, dark = 255
+      for (let i=0; i<isolated.data.length; i+=4) {
+        if (!isolated.data[i+3]) continue
+        covered++
+        const value = frame.data[i]*.25 + frame.data[i+1]*.6 + frame.data[i+2]*.15
+        dark = Math.min(dark,value)
+        light = Math.max(light,value)
+        for (let j=i; j<i+4; j++) if (frame.data[j] !== isolated.data[j]) different++
+      }
+      assert.ok(covered > 10000 && light - dark > 35, book.edition.title)
+      assert.equal(different, 0, `${book.edition.title}: obscured print`)
+      await shelf.putBack()
     }
-    await shelf.putBack()
   })
 
-  await t.test('a shut case has no holes through its seams, caps or rear throughout a full turn', async () => {
+  await t.test('no shut case has holes through its seams, caps or rear throughout a full turn', async () => {
     const isolated = memory(340,210)
     for (const tilt of [0, 3, -3, 8, -8]) {
       await shelf.resetShelf()
       shelf.rotateShelf(0, tilt)
       for (let step=0; step<12; step++) {
         shelf.rotateShelf(2,0)
-        raster.paint(art.cases.at(-1)!.surfaces, camera, isolated)
-        let covered = 0
-        for (let y=0; y<isolated.height; y++) {
-          let left = -1, right = -1, count = 0
-          for (let x=0; x<isolated.width; x++) {
-            if (!isolated.data[(y*isolated.width+x)*4+3]) continue
-            if (left < 0) left = x
-            right = x
-            count++
+        for (const { book, surfaces } of art.cases) {
+          raster.paint(surfaces, camera, isolated)
+          let covered = 0
+          for (let y=0; y<isolated.height; y++) {
+            let left = -1, right = -1, count = 0
+            for (let x=0; x<isolated.width; x++) {
+              if (!isolated.data[(y*isolated.width+x)*4+3]) continue
+              if (left < 0) left = x
+              right = x
+              count++
+            }
+            if (count) assert.equal(count, right-left+1, `${book.edition.title}: hole at row ${y}, tilt ${tilt}, turn ${step}`)
+            covered += count
           }
-          if (count) assert.equal(count, right-left+1, `hole at row ${y}, tilt ${tilt}, turn ${step}`)
-          covered += count
+          assert.ok(covered > 50, book.edition.title)
         }
-        assert.ok(covered > 50)
       }
     }
     art.parts.forEach(({ material },i) => assert.equal(material.map, maps[i]))

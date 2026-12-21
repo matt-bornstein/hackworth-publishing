@@ -14,6 +14,11 @@ export const catalog = {
     cloth: '#533321', height: 1406, breadth: 202, accent: '#ffdf91',
     source: 'https://www.gutenberg.org/cache/epub/35/pg35-images.html',
   },
+  amontillado: {
+    title: 'The Cask of Amontillado', author: 'Edgar Allan Poe', imprint: 'Philadelphia  ·  1846',
+    cloth: '#4a1019', height: 1398, breadth: 184, accent: '#ffcf94',
+    source: 'https://www.gutenberg.org/cache/epub/1063/pg1063-images.html',
+  },
 } satisfies Record<VolumeId, {
   title: string; author: string; imprint: string
   cloth: string; height: number; breadth: number; accent: string
