@@ -117,12 +117,14 @@ test('Poe: both light paths retain the stock complexion shader and distinct opti
     const a = await makeActor(role)
     t.after(a.dispose)
     complexion(a, calm)
-    const skin = part(a, 'Face').material, { fragmentShader, uniforms } = shader(skin)
+    const skin = part(a, 'Face').material, { vertexShader, fragmentShader, uniforms } = shader(skin)
     assert.equal(skin.color.getHex(), sittings[faces[i]].study.pigment[0])
     assert.equal(uniforms.castBeard, skin.userData.stubble)
     assert.equal(uniforms.castBeard.value, sittings[faces[i]].stubble)
     assert.match(fragmentShader, /sampledDiffuseColor\.rgb \/ castGround/)
     assert.match(fragmentShader, /#define RE_Direct poeDirect/)
+    assert.match(vertexShader, /vPoeAction = vec4\(morphTargetInfluences/)
+    assert.match(fragmentShader, /dFdx\(poeCrease\)/)
     assert.match(shader(part(a, 'Eyes').material).fragmentShader, /refract\(/)
     for (const name of parts) {
       const mesh = part(a, name)
@@ -142,11 +144,13 @@ test('Poe: private pulse, stubble and disposal on overlapping performances and r
   t.after(stock.dispose)
   complexion(stock, cough)
   assert.equal(part(stock, 'Face').material.userData.poePulse, undefined)
-  complexion(a, cough)
+  complexion(a, { ...cough, pupil: 2.75 })
   complexion(b, calm)
   const live = parts.map(name => part(a, name).material)
   const code = live.map(m => shader(m))
   const eyes = part(b, 'Eyes').material
+  assert.equal(code[1].uniforms.poePupil.value, 2.75)
+  assert.equal(shader(eyes).uniforms.poePupil.value, 2.1)
   const maps = [code[0].uniforms.poeFacePlate.value, code[0].uniforms.poeFollicles.value, eyes.map]
   let releases = 0, textures = 0
   for (const m of maps) m.addEventListener('dispose', () => textures++)
@@ -171,6 +175,7 @@ test('Poe: private pulse, stubble and disposal on overlapping performances and r
   complexion(a, { flush: -1, pallor: 2, tears: NaN, sweat: 0 })
   assert.deepEqual(code[2].uniforms.poePulse.value, [0, 1, 0, 0])
   complexion(a, calm)
+  assert.equal(code[1].uniforms.poePupil.value, 2.1)
   complexion(a, cough)
   assert.deepEqual(code[1].uniforms.poePulse.value, [.8, .12, .53, .98])
   live.forEach((m, i) => assert.equal(m, part(a, parts[i]).material))

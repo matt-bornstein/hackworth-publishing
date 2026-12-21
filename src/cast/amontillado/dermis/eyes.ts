@@ -101,6 +101,13 @@ const lens = /* glsl */`
   float poeLens = 1. - smoothstep(5.05, 6.64, poeR);
   float poeDepth = max(0., poeZ - 4.8) * poeLens;
   vec2 poeOffset = poeRay.xy * (poeDepth / max(.51, -poeRay.z));
+  // The dark opening changes size behind the front of the cornea.
+  // Remap only the radial fibres: neither sclera nor limbus is stretched.
+  vec2 poeAt = poeQ + poeOffset;
+  float poeRadius = length(poeAt);
+  float poeInner = min(1., poeRadius / poePupil);
+  float poeOuter = saturate((6.08 - poeRadius) / (6.08 - poePupil));
+  poeOffset += poeAt / max(.001,poeRadius) * (2.11 - poePupil) * poeInner * poeOuter;
   vec3 poePigment = texture2D(map, vMapUv + poeOffset / poeScale).rgb;
   float poeHood = smoothstep(-3.3, 3.45, vPoeSocket.y + .012 * pow2(vPoeSocket.x - 1.8));
   float poeCorner = smoothstep(5.4, 11.1, -vPoeSocket.x);
@@ -142,7 +149,7 @@ export function glaze(f: PortraitFit, who: Principal, iris: number) {
     shader.uniforms.poeRheum = { value: Number(who === 'Fortunato') }
     shader.vertexShader = frame + 'uniform vec3 poeLeftEye, poeRightEye;\nuniform float poeHeadJoint;\n' +
       shader.vertexShader.replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>\n${orientation}`)
-    shader.fragmentShader = frame + 'uniform float poeRheum;\n' + shader.fragmentShader
+    shader.fragmentShader = frame + 'uniform float poeRheum, poePupil;\n' + shader.fragmentShader
       .replace('#include <map_fragment>', lens)
       .replace('#include <lights_physical_fragment>', cornea)
   }

@@ -13,13 +13,18 @@ actor even for a neutral cue, after setting the facial expression. `flush`,
 the flush; tears veil the iris and raise the concave meniscus by up to
 0.32 mm. The menisci follow the fitted lower lid triangles and their six
 shape deltas. The irises turn with the eye joints; the lid shadow stays
-with the head.
+with the head. `pupil` is the radius in millimetres. As the men carry
+their lights downstairs the pupils dilate, then constrict at the paired
+flambeaux. Only the iris fibres stretch, not the edge of the cornea.
 
 The skin shader approximates subsurface diffusion with a wavelength-dependent
 wrap of each shadowed light and a thin-tissue backlight. It keeps the
 portrait's original atlas, scalp, beard, normal and roughness layers.
 Neutral positions locate the skin charts; derivatives on the posed triangles
-orient the relief. No extra attributes or changes to the refinement worker.
+orient the relief. Blinks, smiles, grief and brow motion compress different
+folds about the eyes, mouth and forehead. The small surface film by the
+tear duct perturbs the water reflection separately from the dry skin.
+No extra attributes or changes to the refinement worker.
 
 Per appearance, the 1536² face chart, 768² pore tile and paired 1024×512
 eye atlas use 13.25 MiB of generated RGBA8 pixels (about 17.7 MiB on the
