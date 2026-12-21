@@ -177,8 +177,10 @@ export function search(d: Direction, set: Lagoon, c: Company, clear: number, swe
     const roll = ease(p,run,swimming)
     const at = vec(-1.86,d.s.heightAt(-1.86,.28)+.365,.28).lerp(vec(-3.32,-.79,.72),roll)
     at.y += .29*sin(PI*roll)
-    lanternAt(lantern,at,vec(-.47,.61,.53),t,1-ease(roll,.68,.88))
+    // The flame rises vertically inside the tumbling cage. Set its bank
+    // before lanternAt measures up and aims the beam through the shield.
     lantern.rotation.z = roll*PI*1.31
+    lanternAt(lantern,at,vec(-.47,.61,.53),t,1-ease(roll,.68,.88))
     lantern.visible = roll<1
   })
   return { swimming,clock,find,hail }

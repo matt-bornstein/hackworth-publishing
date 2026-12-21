@@ -188,6 +188,21 @@ function study({get,player,seek}: Marks, beat: string, d: Direction) {
   if (beat==='fairness') {
     const hook = player('hook')
     const knife = get('Hook · knife at the belt')
+    const lantern = get('Starkey · storm lantern')
+    const beam = get('beam',lantern)
+    assert.ok(beam instanceof SpotLight)
+    // Jump out of a toppled, extinguished state into the middle of the
+    // fall. The rising flame and the light axis must return immediately,
+    // not one sample after the cage.
+    const roll = (136+d.at(136,'in the water'))/2
+    seek(roll)
+    const source = point(beam), aim = point(beam.target)
+    assert.ok(lantern.visible && beam.intensity>0 && Math.abs(lantern.rotation.z)>1)
+    seek(136.9)
+    assert.ok(!lantern.visible && beam.intensity===0)
+    seek(roll)
+    near(point(beam),source,.001)
+    near(point(beam.target),aim,.001)
     seek(131.38)
     assert.ok(peter.g.position.x>3 && hook.g.position.x< -3)
     seek(131.777)
