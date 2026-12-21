@@ -84,3 +84,30 @@ are real fixtures even in the direct renderer. The [optical pass](air.ts)
 uses the same shadow maps to scatter light, and drifting fibres pick up
 the hand-sized moving light. In the lagoon the instantaneous wave field
 also determines the wet edge on exposed rock.
+
+## Rehearsal
+
+The [volume tour](../../../tests/volume-stages.test.ts) rehearses **6,151
+action cues** and the intervals between them. In addition to testing the
+opening, hold and repeat, it [reverses](../../../tests/peter-pan-continuity.ts)
+from the last cue to an interior mark and compares the whole visible cast,
+props, moving obstacles, guide and exposure. To repeat it from the project
+root after `npm ci`:
+
+```sh
+VOLUME_SCENES=peter-pan npx tsx --test tests/volume-stages.test.ts
+```
+
+The 193 desktop entrances have 149.88–1,571.12 m² of connected floor and
+3,600,454–23,588,460 triangles per visit. Summed across the visits:
+88,823.24 m², 1,908,389,951 triangles and 1,380 visible rigged appearances.
+The [measurement](../../../tests/scene-budget.ts) counts returns again,
+includes instances and uses the selected detail tiers. It does not measure
+unique resources, frame rate or the number of characters in the story.
+
+For close inspection see [the first flower](../../../tests/peter-pan-streets.test.ts),
+[the moving house](../../../tests/peter-pan-raid.test.ts),
+[the two hands and the rolling light](../../../tests/peter-pan-tides.test.ts),
+[the five drops](../../../tests/peter-pan-rescue.test.ts),
+[the duel](../../../tests/peter-pan-duel.test.ts) and
+[the final change of age](../../../tests/peter-pan-springs.test.ts).

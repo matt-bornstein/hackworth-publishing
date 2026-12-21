@@ -6,7 +6,7 @@ Walk through five public-domain works in your browser. Every book includes its f
 
 ## Bookshelf
 
-The shelf has 90 contents entries, including the epilogue to *The Time Machine* and Poe’s single unnumbered tale. Each of the 661 scene visits has its own action script, even when the story returns to the same room. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
+The shelf has 90 contents entries, including the epilogue to *The Time Machine* and Poe’s single unnumbered tale. Each of the 661 scene visits has its own action script, even when the story returns to the same room. Across the five books, 12,082 cues tie movement to specific passages. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
 
 | Edition · casting notes | Author | Contents entries | Scene visits | Narrator |
 | --- | --- | ---: | ---: | --- |
@@ -154,7 +154,9 @@ The [production book](src/volumes/peter-pan/PRODUCTION.md) follows the Darlings 
 
 In Chapter VI, the boys build a house around Wendy. Its walls, leaf blinds, shoe-sole knocker and hat chimney go up at different words. In Chapters VIII–IX the rising tide covers Marooners’ Rock, and Peter and the Never bird have to find a new home for two eggs. In Chapter XIII, follow the cup from the ledge to Peter’s lips, and the light from Tinker Bell to her tiny room.
 
-The [dialogue score](src/volumes/peter-pan/voice/README.md) separates the speaking characters from the narrator, including when one character imitates another. Voices follow the shared chapter clock. [Twenty-four new maps](public/scene/peter-pan/CREDITS.md) carry the texture of the reef, moss, tree bark, slate, sand, earth, linen and worn planks.
+There are 114 fitted appearances for 63 characters, plus [15 jointed animal models](src/volumes/peter-pan/FAUNA.md). The [dialogue score](src/volumes/peter-pan/voice/README.md) separates the speaking characters from the narrator, including when one character imitates another. Watch the mouths during the guessing game on the lagoon. At the piano in Chapter XVI, Mary’s hands and the notes of “Home, Sweet Home!” follow the [same score](src/volumes/peter-pan/audio/home.ts).
+
+[Twenty-four new maps](public/scene/peter-pan/CREDITS.md) carry the texture of the reef, moss, tree bark, slate, sand, earth, linen and worn planks. Each of the 193 visits has its own [working clockwork toy](src/volumes/peter-pan/curios/PLAN.md); pause the reading and walk around to watch the gears turn.
 
 ## Environment art
 

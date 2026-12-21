@@ -457,15 +457,19 @@ place of a carved facade still fails, even in a ten-million-triangle scene.
   [Wells](tests/time-machine-cast.test.ts) span 68,336–171,134 base and
   221,410–484,302 close up. [Poe’s four principal looks](tests/amontillado-cast.test.ts)
   span 348,384–398,068 base and 604,792–720,738 close up, including
-  individual hair, fitted accessories and animated cloth. The worker
-  refines up to five nearby actors. Keep animated rigs live when detail
+  individual hair, fitted accessories and animated cloth. [Barrie’s 35
+  principal looks](tests/peter-pan-leads.test.ts) measure 344,078–629,222
+  base and 649,078–1,118,448 close up, including detachable fittings.
+  The worker refines up to five nearby actors. Keep animated rigs live when detail
   changes. Do not use a crowd proxy for a lead at arm's length.
 - **Props:** a chair is ~17k, telephone ~19k, desk ~52k, leaded lamp ~70k,
   sofa ~115k and bed ~136k. Vehicles run ~89k for the rowboat to ~141k for
   Gatsby's car. Spend geometry on seams, tufting, glass, fittings, spokes,
   tread and working parts, not subdivisions of flat, hidden faces.
-- **Miniatures:** the moving models use roughly 15k–63k triangles each,
-  excluding the stand. Batch stationary parts by finish within each moving
+- **Miniatures:** the earlier moving models use roughly 15k–63k triangles
+  each; [Barrie’s clockworks](src/volumes/peter-pan/curios/PLAN.md) span
+  42k–135k including the gear train. Both exclude the stand.
+  Batch stationary parts by finish within each moving
   joint. The visual joke should work before the reader sees its caption.
 - **Buildings and grounds:** Nick's cottage is ~451k, Gatsby's mansion ~2.24M
   and the paired gate assembly ~420k including instances. Model projecting
@@ -491,6 +495,14 @@ Representative desktop entrances (`tests/scene-budget.ts`, rounded millions):
 | `amontillado-1-4` · The madness of carnival | 12.37M | 8.25M |
 | `amontillado-1-24` · The deserted palazzo | 3.77M | 3.16M |
 | `amontillado-1-75` · The seventh tier | 11.33M | 5.05M |
+| `peter-pan-1-1` · the garden and London square | 17.25M | 11.79M |
+| `peter-pan-3-30` · A needle for a shadow | 6.31M | 4.75M |
+| `peter-pan-4-6` · The second sea | 4.68M | 4.23M |
+| `peter-pan-6-94` · the house builders | 13.25M | 9.89M |
+| `peter-pan-8-137` · the rising tide | 9.13M | 5.26M |
+| `peter-pan-13-4` · Nine equal lengths | 23.59M | 18.65M |
+| `peter-pan-13-34` · Between lip and cup | 7.74M | 3.75M |
+| `peter-pan-15-71` · the duel on the brig | 12.08M | 9.00M |
 
 `total` counts visible LODs in `fixed` + `live`, multiplying by instance count;
 `sets` counts just `fixed`. `inView` is a frustum estimate with base actors,
@@ -647,6 +659,9 @@ what was actually tested and any missing content.
   Check both sides of each cue for jumps, not just repeatability at the cue.
   [Poe’s tests](tests/amontillado-script.test.ts) also measure contact with
   the moving stone faces, fingertip clearance and handheld shadow paths.
+  [Barrie’s duel](tests/peter-pan-duel.test.ts) tests the hands, swept
+  blades and points of contact. [The house bearers](tests/peter-pan-raid.test.ts)
+  check the actual skinned cloth against the underside of each moving stave.
 - **Cast:** check the full role and appearance inventory against the book’s
   notes. Resolve [reused marks](tests/leagues-cast-changes.test.ts)
   and script-only arrivals to the exact identity and look
