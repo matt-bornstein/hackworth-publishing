@@ -40,8 +40,10 @@ for (const {id,book,visits} of selected) {
     }
     for (const file of files) assert.ok(statSync(file).size>0,file)
     const range=(values: number[])=>`${Math.min(...values)}–${Math.max(...values)}`
+    const total=(values: number[])=>values.reduce((sum,n)=>sum+n,0)
     t.diagnostic(`${visits.length} visits, ${spots} spotlight paths, ${actors} rigged actor appearances`)
     t.diagnostic(`${range(areas)} m² connected, ${range(triangles)} triangles at desktop entrances`)
+    t.diagnostic(`Across all selected entrances: ${total(areas).toFixed(2)} m², ${total(triangles)} triangles`)
     t.diagnostic(`${scripts.count} scripts, ${scripts.cues} action cues`)
     assert.deepEqual(issues,[])
     assert.equal(titles.size,visits.length)

@@ -156,7 +156,8 @@ export class Rig {
     for (const [i,leg] of this.legs.entries()) { leg.solve(); leg.end.orient(soles[i]) }
   }
 
-  reach(side: Hand, to: Vector3, weight: number, curl: number, index: number, palm?: Vector3, handle?: Quaternion) {
+  reach(side: Hand, to: Vector3, weight: number, curl: number, index: number, palm?: Vector3,
+    handle?: Quaternion, forward?: Vector3) {
     const arm = this.arms[side], hand = this.a[`${side}Hand`]
     if (weight<=0) return point(hand)
     const root = this.a.root, nodes = this.hands[side]
@@ -178,6 +179,9 @@ export class Rig {
       arm.forward.set(0,0,1).applyQuaternion(q)
       arm.palm.set(-s,0,0).applyQuaternion(q)
     } else {
+      // A flat grip (paper, sheet, spoon or edge of a door) can dictate
+      // the fingertip direction independently of the line of the forearm.
+      if (forward) arm.forward.copy(forward).transformDirection(root.matrixWorld.clone().invert())
       if (palm) arm.palm.copy(palm).transformDirection(root.matrixWorld.clone().invert())
       else arm.palm.set(-s,-.22,-.21)
       if (abs(arm.palm.clone().normalize().dot(arm.forward))>.955) arm.palm.set(-s,-.78,.21)

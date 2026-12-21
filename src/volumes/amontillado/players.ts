@@ -1,4 +1,4 @@
-import { Quaternion, Vector3, type Bone, type Group, type Object3D } from 'three'
+import { Quaternion, Vector3, type Bone, type Group } from 'three'
 import type { Pose } from '../../cast'
 import { dress, lead, type Principal } from '../../cast/amontillado'
 import { complexion } from '../../cast/amontillado/skin'
