@@ -15,17 +15,19 @@ const air = {
 // Small original figures for the rooms where music is actually heard.
 // Voices, audio clocks and the on/off switch belong to the shared player.
 type Phrase = [seconds: number, root: number, steps: number[], wave: OscillatorType]
-const themes: Record<Exclude<VolumeId,'amontillado'>,Phrase> = {
+const themes: Record<Exclude<VolumeId,'amontillado' | 'peter-pan'>,Phrase> = {
   leagues: [7.7, 48, [0,7,12,15,19,17,14,7], 'sine'],
   'time-machine': [6.4, 52, [0,12,7,16,14,11,7,4], 'triangle'],
 }
 
 type StopSources = (() => void) & { follow?(line: number, playing: boolean): void }
+type Track = { follow(line: number, playing: boolean): void; stop(): void }
+type Production = { soundtrack(c: AudioContext, bed: GainNode, opening: number): Track }
 
 // Keep the instrument shop out of the shelf and the stage out of audio-only
 // playback. While the chunk loads, retain one position, never a queue of hits.
-function theatre(c: AudioContext, bed: GainNode, opening: number): StopSources {
-  let track: ReturnType<typeof import('./amontillado/audio').soundtrack> | undefined
+function theatre(c: AudioContext, bed: GainNode, opening: number, production: Promise<Production>): StopSources {
+  let track: Track | undefined
   let closed = false, line = opening, playing = false
   function stop() {
     closed = true
@@ -39,7 +41,7 @@ function theatre(c: AudioContext, bed: GainNode, opening: number): StopSources {
     try { track?.follow(line, playing) }
     catch { stop() }
   }
-  void import('./amontillado/audio').then(({ soundtrack }) => {
+  void production.then(({ soundtrack }) => {
     if (closed) return
     track = soundtrack(c, bed, opening)
     track.follow(line, playing)
@@ -50,7 +52,8 @@ function theatre(c: AudioContext, bed: GainNode, opening: number): StopSources {
 export function soundscape(c: AudioContext, noise: AudioBuffer, bed: GainNode,
   visit: VolumeVisit, inside: boolean, music: boolean): StopSources {
   const { ambience,volume } = visit
-  if (volume === 'amontillado') return theatre(c, bed, visit.line)
+  if (volume === 'amontillado') return theatre(c, bed, visit.line, import('./amontillado/audio'))
+  if (volume === 'peter-pan') return theatre(c, bed, visit.line, import('./peter-pan/audio'))
   const submerged = visit.horizon==='underwater'
   const rain = visit.light==='rain' && !submerged
   const [pitch,sweep,period,level] = air[ambience]
