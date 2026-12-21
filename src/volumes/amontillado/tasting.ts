@@ -2,7 +2,7 @@ import { Quaternion } from 'three'
 import { brass, bronze, gilt, ivory, paint, tone } from '../../furniture/finishes'
 import { model, radial, sequence, type P } from '../../furniture/workshop'
 import { type Duet, path } from './direction'
-import { ease, hold, mix, peak } from './phrasing'
+import { ease, hold, peak } from './phrasing'
 import { point, vec } from './players'
 import { goblet } from './props'
 
@@ -24,8 +24,10 @@ function sampleBox() {
       radial(16,(a,i)=>{
         const gem = (angle:number,r:number,h:number):P=>[x+r*sin(angle),h,r*cos(angle)]
         const b = a+PI/8, mid = (a+b)/2
-        const cut = (p:P,q:P,v:P)=>{
-          m.patch(tone(jewel,.55+.43*cos(7*a)),1,1,(u,w)=>p.map((j,k)=>mix(mix(j,q[k],u),v[k],w)) as P)
+        const cut = (p:P,q:P,apex:P)=>{
+          // The two vertices on the upper row must coincide exactly.
+          // Even a rounding-sized edge can normalize to a false tangent.
+          m.patch(tone(jewel,.55+.43*cos(7*a)),1,1,(u,w)=>w ? apex : u ? q : p)
         }
         cut(gem(a,.023,.042),gem(b,.023,.042),gem(mid,.014,.055))
         cut(gem(mid-PI/8,.014,.055),gem(a,.023,.042),gem(mid,.014,.055))

@@ -83,6 +83,22 @@ function near(a:Vector3, b:Vector3, mm:number) {
   assert.ok(gap<mm,`gap ${gap.toFixed(2)} mm (limit: ${mm} mm)`)
 }
 
+// Include the actor's props merged into the set (for instance the two
+// cushion-cut gems) as well as the unoccupied architectural studies.
+function probeSurfaces({s}:Marks) {
+  const checked = new Set<Mesh['geometry']>(), v = new Vector3()
+  s.fixed.traverse(o=>{
+    if (!(o instanceof Mesh) || checked.has(o.geometry)) return
+    checked.add(o.geometry)
+    const { position, normal } = o.geometry.attributes
+    for(let i=0;i<position.count;i++) {
+      const p = v.fromBufferAttribute(position,i).lengthSq()
+      const n = normal ? v.fromBufferAttribute(normal,i).lengthSq() : 1
+      if (!Number.isFinite(p+n) || n<1e-12) assert.fail(`${s.id}: ${o.name} at vertex ${i}`)
+    }
+  })
+}
+
 // A reliable socket match alone still permits a fingertip through the
 // glass, especially with both men holding the bottle during a handoff.
 function checkFingers(a:Duet['m'], bottle:Object3D) {
@@ -226,6 +242,19 @@ function descent({m,f,s,seek,get,skin}:Marks) {
   }
   assert.ok(y< -4.8)
   assert.ok(eyes.value>doorway+.3,'pupils dilate on descent')
+  // Both feet are on a different tread at each of these marks. While
+  // the free foot swings, its partner stays put in world coordinates,
+  // even on the winders and through Montresor's backward glance.
+  for (const [walker,side,p] of [[m,'R',25.475],[m,'L',25.564],[f,'R',25.554],[f,'L',25.611]] as const) {
+    seek(p)
+    const foot = 'foot'+side, planted=walker.at(foot)
+    const other = side==='R' ? 'footL' : 'footR', free=walker.at(other)
+    const sole = planted.y-s.heightAt(planted.x,planted.z)
+    assert.ok(sole>.073 && sole<.081)
+    seek(p+.004)
+    near(walker.at(foot),planted,.1)
+    assert.ok(walker.at(other).distanceTo(free)>.085)
+  }
   assert.equal(a.parent,b.parent)
 }
 
@@ -506,6 +535,7 @@ test('Poe · acting, contact and consequence at every direct entry, hold and rev
         stage.scene.updateMatrixWorld()
         assert.deepEqual(marks.compare(),directPose)
         marks.seek(r.start)
+        probeSurfaces(marks)
         torchPath(marks)
         cases[beat](marks)
         marks.seek(r.end-.001)
