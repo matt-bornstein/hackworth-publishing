@@ -1,3 +1,4 @@
+import { mix } from '../../cast/interpolation'
 import text from './text.json' with { type: 'json' }
 
 // The stage directions, lips, sounds and reader all address the same
@@ -15,16 +16,7 @@ export function at(chapter: number, n: number, phrase: string, occurrence = 1) {
   return n + offset / line.length
 }
 
-export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v))
-export const ramp = (v: number, a: number, b: number) => a === b ? Number(v >= a) : clamp((v - a) / (b - a))
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t
-export const turn = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b-a), Math.cos(b-a)) * t
-export function ease(v: number, a: number, b: number) {
-  const t = ramp(v, a, b)
-  return t * t * (3 - 2 * t)
-}
-export const hold = (v: number, a: number, b: number, c: number, d: number) => ease(v,a,b) * (1-ease(v,c,d))
-export const peak = (v: number, a: number, b: number, c: number) => hold(v,a,b,b,c)
+export { clamp, ease, hold, mix, peak, ramp, turn } from '../../cast/interpolation'
 
 // Nominal breaths, local to one chapter. A short reply needs a little air
 // of its own; conversely, a long paragraph can contain an entire crossing.

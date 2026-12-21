@@ -35,6 +35,9 @@ type Wardrobe = {
   delay?: number
   blocking?: Blocking
   fit?: (performer: Actor) => void
+  // An age change may require an entirely different skeleton. The director
+  // owns its preloaded alternatives; undefined restores the opening look.
+  appearance?: () => Actor | undefined
 }
 
 export const ivory = '#fff6e3'
@@ -183,11 +186,19 @@ export function actor(stage: Stage, original: Role, x: number, z: number, facing
     const walkOn = typeof cue === 'object' ? bindWalkOn(stage, cue, pivot) : undefined
     const snap = stage.script ? { snap: true } as const : undefined
     const blocking = options.blocking ?? walkOn?.motion ?? snap
+    let current = person
     performance.push((t: number, line: number) => {
+      const look = options.appearance?.() ?? person
+      if (look !== current) {
+        current.root.removeFromParent()
+        pivot.add(look.root)
+        performers.set(pivot, look)
+        current = look
+      }
       const pose = typeof cue === 'function' ? cue(t, line, pivot)
         : typeof cue === 'string' ? cue : walkOn!.pose(line)
       // A cue can update stride, stroke and grip targets for this same solve.
-      person.act(pose, t + (options.delay ?? 0), 1, blocking)
+      current.act(pose, t + (options.delay ?? 0), 1, blocking)
     })
     fit?.(person,pivot)
     options.fit?.(person)
