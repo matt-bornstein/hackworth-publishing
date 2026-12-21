@@ -58,8 +58,8 @@ a heavy two-colour mane, branching stripes with white ear spots, and a
 high-shouldered bear with a broad heel and long claws respectively. Swallows
 listen at the eaves (3:110); birds consult charts and exchange food, including
 John’s eagle (4:2, 7, 23). The coin-hunting gulls are specified at **9:21**;
-7:19 mentions Peter’s bird friends more generally. John’s bird is a flamingo,
-including one with a broken leg (1:19; 4:39). There is no ostrich.
+7:19 mentions Peter’s bird friends more generally. The flamingoes of
+John’s imagined lagoon (1:19) include the injured bird at 4:39.
 
 The London cab is mentioned in 1:3 and 16:17. The bay horse with a blaze,
 one white sock, a pulled mane, a harness and a shod trot is a period inference.

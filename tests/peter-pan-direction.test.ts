@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { PointLight, SkinnedMesh, Vector3 } from 'three'
-import { looks } from '../src/cast/peter-pan'
+import { looks, speaker, type Role } from '../src/cast/peter-pan'
+import { portraitFor } from '../src/cast/portrait'
 import { Direction, vec, type Performer } from '../src/volumes/peter-pan/direction'
 import { settings, type Beat } from '../src/volumes/peter-pan/story'
 import { articulation } from '../src/volumes/peter-pan/voice'
+import { dialogue } from '../src/volumes/peter-pan/voice/dialogue'
 import { actorAt } from '../src/world/acting'
 import { Stage } from '../src/world/stage'
 import { localStage } from './stage-environment'
@@ -28,6 +30,28 @@ function capture(a:Performer) {
     left: a.grip('left').toArray(), right: a.grip('right').toArray(),
   }
 }
+
+test('every appearance belongs to a single character and every speaking part has a performer',()=>{
+  const identities = new Map<string,string>()
+  const registrations = new Set<string>()
+  for (const key of Object.keys(looks) as Role[]) {
+    const {role,scale} = looks[key]
+    const person = speaker(key)
+    const name = portraitFor(role).name
+    assert.match(role,/^peter-pan:/)
+    assert.ok(!registrations.has(role) && scale>0 && Number.isFinite(scale),key)
+    registrations.add(role)
+    assert.equal(identities.get(person) ?? name,name,`${key} wrongly takes the lines of ${person}`)
+    identities.set(person,name)
+  }
+  assert.equal(registrations.size,114)
+  assert.equal(identities.size,63)
+  assert.equal(new Set(identities.values()).size,63)
+  const spoken = new Set(dialogue.flatMap(chapter=>chapter.flatMap(p=>p.lines.flatMap(line=>line.who))))
+  // The flashing star and the Never bird are the only parts without a
+  // skinned face. Even a voice imitated from hiding needs an actual mouth.
+  assert.deepEqual([...spoken].filter(id=>!identities.has(id)).sort(),['never','star'])
+})
 
 test('a direct age change keeps Wendy’s mark but resolves a newly fitted face, eyes, hands and pose',async t=>{
   const d = rehearsal(t,'again')
