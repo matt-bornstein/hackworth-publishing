@@ -51,6 +51,42 @@ function cockade(silk: Piece, metal: Piece, pin: Pin, colour: number, size: numb
   metal.stud({ p: pin.p.clone().add(v(0, 0, .0073)), bind: 'head' }, v(0, .01, 1), size * 198, gold, 3.43)
 }
 
+// Cinch the long queues just above the collar. Short cuts and pinned
+// chignons have no loose locks at this level and get no trailing bow.
+function queueBow(f: PortraitFit, silk: Piece, colour: number) {
+  const p = f.hair.geometry.attributes.position
+  const y = f.p.eyeL.y - .068
+  let left = Infinity, right = -Infinity, back = Infinity, front = -Infinity
+  for (let i = 0; i < p.count; i++) {
+    if (Math.abs(p.getY(i) - y) > .008 || p.getZ(i) > f.p.head.z - .094) continue
+    left = min(left, p.getX(i))
+    right = max(right, p.getX(i))
+    back = min(back, p.getZ(i))
+    front = max(front, p.getZ(i))
+  }
+  if (left >= right) return
+  const x = (left + right) / 2, z = (back + front) / 2
+  silk.patch(36, 7, (u, t) => {
+    const r = 1 + .077 * sin(3 * PI * t)
+    const point = v(x + .522 * (right - left) * sin(u * tau) * r, y + .015 * (t - .5),
+      z + .53 * (front - back) * cos(u * tau) * r)
+    return [{ p: point, bind: 'head' }, fade(colour, .81 + .141 * r)]
+  })
+  for (const k of sides) {
+    silk.patch(18, 7, (u, t) => {
+      const d = sin(PI * u), w = t - .5
+      const pin = v(x + .041 * k * d, y + (.012 + .014 * d) * w + .012 * d,
+        back - .006 + .009 * sin(tau * u) + .0026 * cos(11 * t))
+      return [{ p: pin, bind: 'head' }, fade(colour, .863 + .128 * sin(13 * t + u))]
+    })
+    silk.patch(7, 16, (u, t) => {
+      const pin = v(x + .014 * (u - .5) + k * .024 * t, y - .061 * t - .007 * k * u * t,
+        back - .005 - .05 * t + .008 * sin(t * tau))
+      return [{ p: pin, bind: 'head' }, fade(colour, .86 + .12 * cos(u * 9 + t))]
+    })
+  }
+}
+
 function crown(form: Form, style: Hat, silk: Piece, metal: Piece) {
   const { at, pin, top } = form, { dye, cant, ribbon } = style
   const cap = style.style === 'berretto', mob = style.style === 'coif', straw = style.style === 'bergere'
@@ -166,6 +202,7 @@ export function millinery(f: PortraitFit, hat: Hat) {
   }
   if (hat.plume) feather(silk, ornaments, hat.plume, hat.cant * .446, .195 + .067 * cos(hat.cant))
   cockade(silk, metal, ornaments, hat.ribbon, high ? .041 : .032)
+  queueBow(f, silk, hat.dye)
   stitch(f, `Millinery · ${hat.style}`, silk, hat.style === 'bergere' ? 'rib' : 'linen', high ? .35 : .18)
   if (hat.veil) {
     const gossamer = new Piece()

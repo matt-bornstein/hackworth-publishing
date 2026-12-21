@@ -40,8 +40,9 @@ function gather(g: Comb, length: number, bias: number, up: boolean) {
       const width = up ? length * .45 + 7 * cos(phase) : 8.7
       const x = end * (9 * w + 12 * k + width * cos(turn)) + bias * t
       const y = up ? width * sin(turn) + 5 * k : -length * curl + 9 * sin(phase) * curl
+      // Let a loose queue ride over the high stock and shoulder cape.
       const z = up ? -17 - 6.7 * rib - 6 * cos(3 * turn) :
-        -27 * curl - (5.2 * rib + 8.2 * sin(turn)) * end
+        -86 * curl - (5.2 * rib + 8.2 * sin(turn)) * end
       const to = v(x, y, z).multiplyScalar(g.mm).add(origin)
       const d = direction(180 + 63 * k * (1 - .73 * t) + 4 * w, 43 + 42 * t + 4 * k)
       const base = g.at(d, mix(-.44, 9 + 6 * rib, ease(0, .147, t)))
