@@ -89,7 +89,7 @@ The camera stays with the observer once the performance begins.
 
 | Start | Camera → subject | Focus |
 | --- | --- | --- |
-| 1:1 | -14.54,15.82 → -13.57,12.07,.9 | flower → mother; 14 across square |
+| 1:1 | -14.74,15.98 → -13.692,12.07,.9 | flower → mother; 14 across square |
 | 1:3 | -4,2.62 → -6.07,-4.58,1.374 | approaching suitors/cab → 14 |
 | 1:12 | 7.9,-.3 → 6.5,-5,1.05 | procession → school |
 | 2:103 | -3.9,-.25 → 0,-4,1.45 | parents → door of 27 |
