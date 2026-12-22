@@ -1,4 +1,4 @@
-# Hackworth Publishing: how to add a public-domain book
+# Hackworth Publishing: how to add or upgrade a public-domain book
 
 Use this guide when adding a title or revising an existing performance.
 Apply the staging and acceptance checks to **every visit**, including short
@@ -12,14 +12,31 @@ including returns, journeys and flashbacks. Characters look and act as described
 in the book. They play to one another, never to the reader. The reader
 is an unseen observer, not a character, a quest participant or the narrator.
 
-**Every new book** needs a distinct, text-driven action script for every visit,
-an original cast based on the full text, and the shared reading and playback
-controls. Keep reusable guidance here, in the step where it applies. Keep each
-book’s character research and scene directions with that book.
+## Production standard for every visit
 
-**Quality comes first.** The owner explicitly accepts slower frame rates for
-movie/AAA-level detail. Build for someone who will walk right up to a face, a
-gate, a tree or a table, then turn around and look into the distance.
+**Every new book and every upgrade must match both of these productions.**
+Aim for photorealistic film and AAA game detail. When speed or cost competes
+with fidelity, favor fidelity. The reader can pause inches from a face,
+walk behind a working prop or leave the main action and explore.
+
+- **[The Cask of Amontillado](src/volumes/amontillado/PRODUCTION.md) sets the
+  close-up standard.** Across nine visits and 371 directions, follow the
+  changing eyes under torchlight, fingers releasing and catching a spinning
+  flagon, and the opening shrinking with each course of stone.
+- **[Peter Pan][barrie] sets the same standard across a novel.** Its 193
+  visits and 6,151 directions cover 17 chapters, 63 characters in 114 fitted
+  looks and 15 kinds of jointed wildlife. Follow the stitching at Peter's heel,
+  the tide across a chapter break and the same family through generations.
+  Apply that care to supporting players, short crossings and the last return.
+
+Match the **craft**, not the subject matter or a quota. A quiet room can
+pass with one person; a crowded set fails if the speaking face is inert or
+a hand passes through the glass. Use sections 1–9 for new titles. For the
+earlier editions, start with [the upgrade procedure](#10-upgrade-the-three-earlier-books).
+Keep shared guidance here and each book's research and directions with it.
+The Barrie links point to the exact edition used for comparison.
+
+[barrie]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/src/volumes/peter-pan/PRODUCTION.md
 
 ## 1. Decide what to ship
 
@@ -63,6 +80,9 @@ credit link for the included text.
 - `height` and `breadth` are **case height and spine thickness** in binding
   units, not pixels or world meters. The current set ranges from 1398 to 1450
   high and 184 to 296 thick. Vary cloth, illustration and typography.
+- Give the four plates a visual language drawn from this text. Study the
+  [Poe engraving](art/press/amontillado.mjs) and Barrie’s hand-lettered
+  night sky. A recolored jacket with a new title does not qualify.
 - Make `spine.webp` a finished vertical print. Keep title and
   author readable on the central panel, clear of the curved shoulders. Provide
   `frontispiece.webp` for the title page. Design boards at the 1000:1450 aspect.
@@ -140,9 +160,9 @@ paths. Do not project closed-book artwork as separate CSS planes.
 3. `playerFor(book)` in `src/sound.ts` maintains one `PassageReader` per
    book. Use the same playback path for every title.
    Switching between two first chapters must change audio, text, guides, cast
-   and scenery. Cancel stale playback/load work. Supply appropriate ambience:
-   add a musical figure in [soundscape.ts](src/volumes/soundscape.ts) and
-   choose `ambience`, `horizon` and `stand` per visit.
+   and scenery. Cancel stale playback/load work. Choose `ambience`, `horizon`
+   and `stand` per visit. Register a lazy, text-synchronized soundtrack in
+   [soundscape.ts](src/volumes/soundscape.ts) as described in §5.
 4. Provide `build(s: Stage, v: Visit)` and `curio(s: Stage, root: Group, v: Visit)`
    from the book's `stage.ts`. Both are synchronous after the module loads.
    See [the Wells stage](src/volumes/time-machine/stage.ts) for an example.
@@ -159,17 +179,26 @@ paths. Do not project closed-book artwork as separate CSS planes.
 
 ## 5. Score the text, audio and scene visits together
 
-Make a cue sheet first: chapter, source paragraph, phrase anchor, visit ID,
-place, light/weather, cast entrances and exits, action and guide target.
-For each visit also plan the outlying destinations, a route back to the
-action and a passage-specific Easter egg. Keep these design notes out of the
-spoken text. A return is a **new visit** even if it shares a builder.
+Keep a `PRODUCTION.md` beside the score. Start with a cue sheet keyed by
+visit ID; link the executable directions, `CHARACTERS.md` and any set or
+chapter `PLAN.md` files. For each visit record the source range and phrases,
+place, light/weather, cast and looks, entrances and exits, action, sound,
+guide changes, outlying destinations, route back and discovery. Keep these
+notes out of the reading. A return is a **new visit** even on the same set.
+
+Write down the state on both sides of each cut: who holds what, which doors
+are open, what is wet, broken, lit or missing. Reconstruct it on direct
+entry. For example, the hat left on the stave in *Peter Pan* VIII:121
+becomes the Never bird's nest. A jump straight to the brig must not put
+it back on Starkey's head.
 
 ### One source for the chapter, captions and action
 
 - Cover the entire matching edition in reading order. **Never substitute a
   summary.** Verify the chapter and paragraph divisions in a reproducible
-  `extract.mjs`, as in [Verne](src/volumes/leagues/extract.mjs). Register
+  `extract.mjs`, as in [Verne](src/volumes/leagues/extract.mjs). Pin the
+  normalized text fingerprint and test easily lost material such as songs,
+  letters, one-word replies and the final line. Register
   the resulting `text.json` (an array of paragraph arrays) in `printed`
   in [scores.ts](src/volumes/scores.ts). The offline narration generator
   and rehearsals use those same files.
@@ -188,6 +217,36 @@ spoken text. A return is a **new visit** even if it shares a builder.
   visit’s line sets its cut. Start every division at passage zero and keep
   cuts strictly increasing. `end` is the number of passages. Seek by the
   zero-based **passage index**, not by matching words or estimating seconds.
+
+### Visible speech, music and sound effects
+
+- Resolve **authored cues** against the normalized text by division,
+  paragraph, exact phrase and occurrence. Fail on missing or out-of-order
+  marks. Share the resulting positions across action, light and sound.
+  [Poe’s `at` and `phase`](src/volumes/amontillado/phrasing.ts) turn words
+  into motion without a second clock. Use chapter character offsets for Gatsby.
+- Assign every performed word to the right speaker or chorus, independently
+  of costume, pose and guide. Account for interruptions, songs, imitation
+  and unquoted speech; mark silent quotations, thoughts and attributions.
+  Montresor does not mouth the narration. Compare [Poe’s 681 spoken
+  words](src/volumes/amontillado/articulation.ts) with [Barrie’s 1,427
+  speech spans][voices]. Drive jaw, rounding and lip
+  spread through consonant closures, vowel glides, breaths and rests. A
+  smile must not break a lip seal. Never cycle a talk pose or use audio
+  amplitude as lip sync. Muted playback uses the same mouth score.
+- Compose local sound for the actual action and space, including deliberate
+  silence. Use the same score for played notes and visible fingering, as
+  for the carnival [musicians](src/volumes/amontillado/audio/score.ts)
+  and Mary’s piano.
+  Cue impacts at contact, not at a later description. Give sounds distance,
+  direction and room response; leave the narrator clear.
+- Follow [Poe’s `soundtrack`](src/volumes/amontillado/audio.ts) contract:
+  `follow(line, playing)` and `stop()` work without scenery in audio-only
+  mode. Play one-shots only on forward crossings, never on a seek or as a
+  backlog after loading. Resume music in phase without bending pitch.
+  Cancel queued notes and release sources on pause, mute, seek, cut or exit.
+
+[voices]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/src/volumes/peter-pan/voice/README.md
 
 ### Narration and timing
 
@@ -284,13 +343,13 @@ lighting, props and action as the passage requires.
    Gatsby's sparse IDs have no prefix:
    interpolate `script.progress(line, from, to)` in chapter characters so
    a gap between IDs doesn't skip an action.
-3. Implement `Stage.script` (`cues`, `details`, `sample(line, characters)`)
-   for the book. Adapt the [ship's log](src/volumes/leagues/log.ts) or
-   [blocking tracks](src/volumes/time-machine/blocking.ts) to the score and cast.
+3. Implement `Stage.script` (`cues`, `details`, `sample(line, characters)`).
+   Use [Poe’s `Duet`](src/volumes/amontillado/direction.ts) for the order
+   of operations and [Barrie’s `Direction`][direction] for a larger company.
    Dispatch by visit, not just venue. Start with the opening paragraph,
    keep anchors strictly increasing and below the next cut, and use them
-   to drive motion. The rehearsal checks at least three ordered cues even
-   on short visits. Use as many as the action requires.
+   to drive motion. Three ordered cues is a structural test, not a finished
+   script. Score each change of intent, posture, contact and consequence.
 4. Show **cause, contact, reaction and consequence**. In the
    [demonstration](src/volumes/time-machine/salon.ts), the Traveller guides
    the Psychologist's finger to the lever. The witnesses draw back, the
@@ -314,6 +373,26 @@ lighting, props and action as the passage requires.
    same cursor when lighting changes during a visit.
    Pause freezes the performance, not the reader’s movement. Ambient
    effects such as weather and the hidden miniature can run independently.
+
+[direction]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/src/volumes/peter-pan/direction.ts
+
+### Rehearse the movement between marks
+
+- Give each performer distinct timing. Let the eyes find a partner before
+  the head turns; use both current eye centers. Show anticipation, weight
+  transfer, effort, recoil and recovery. Plant the supporting foot on the
+  actual stair or moving deck. Check the shoe, hem and seat as well as the
+  hip. Give listeners individual reactions to what they see and hear.
+- Build working parts at real scale. Expose the actual moving handle,
+  bearing, grip or contact surface from the set. Keep one object through
+  pickup, shared grip, release, free motion and landing. Close the receiving
+  fingers before the donor lets go. Test the whole swept path, including
+  wrists, rings, sleeves and bystanders. A socket at the right coordinate
+  does not prove the skin clears the handle.
+- Couple effects to the same physical event: a rising wave moves the hull,
+  wet edge and wake; a falling lantern moves its flame, beam and shadow
+  until it goes out. Derive cloth, hair, cable tension and secondary motion
+  from the reading so a backward seek restores the same folds and slack.
 
 ### Floor plans: expand the world, keep the action at human scale
 
@@ -388,16 +467,31 @@ map to the score. See the [casting notes example](src/volumes/leagues/CHARACTERS
   [fitTemplate](src/cast/fitting/cut.ts). Apply complexion and iris
   detail, then sculpt the skull, facial features and body. Move eyes, lips,
   pivots, expression shapes and normals together. Never mutate a shared rig.
+- **Close-ups:** follow [Poe’s skin and eye studies](src/cast/amontillado/dermis/README.md).
+  Give skin pore relief, local roughness, fine color variation, soft light
+  through thin tissue and folds that move with the expression. Fit teeth,
+  lids, lashes and wet tear margins to the moving face. Rotate irises with
+  the eyes; let real lights produce reflections. Score pupil changes,
+  flushing, pallor, sweat or tears when motivated. Reset even neutral values
+  on each sample. Keep live uniforms private to each performer.
 - **Hair:** When reusing a rig, replace its `Hair` mesh and remove baked
   scalp shading.
   Fit the hairline and roots to the **finished skull** before shaping locks
-  outward. See the [scalp sampler](src/cast/fitting/scalp.ts).
+  outward. See the [scalp sampler](src/cast/fitting/scalp.ts). Break the
+  silhouette with fine strands; bind brows and whiskers to deforming skin.
   Fit hats and scarves around the hair. No floating caps, second haircuts or
   hidden hair underneath bare heads.
 - **Wardrobe:** Cut [clothing](src/cast/fitting/wardrobe.ts) to the
   character’s silhouette. Skin sleeves, hems and shoes to the moving joints
   and provide `sit` and `kneel` folds. Attach movable accessories and props
   to their actual pivots or grips without a duplicate fixed underneath.
+  Model thickness, seams, fasteners, linings and tension at contact. Refit
+  anatomy, stride, reach and clothing for each age; don't scale an adult.
+- **Nonhuman performers:** build for the species. Articulate weight-bearing
+  limbs, jaws, eyes, fins or individual flight feathers as needed. Fit fur,
+  scales and harness to the moving surface. Give paws, beaks and saddles
+  real contact points. Test the action that matters, such as Nana's tongue
+  reaching the dish or the Never bird peeping through her folded wing.
 - **Continuity:** A reused stage mark is not a shared identity. Keep the same
   person recognizable across visits and scales. Preload age, clothing and
   disguise changes; swap at the exact text anchor in either direction.
@@ -432,17 +526,28 @@ normals and morphs. Swap geometry, not actors, at changes of detail.
    appears only within 2.72 m when the reader looks at the miniature with
    a clear sightline. Check that it stays hidden at entry and behind walls,
    then actually appears from the approach. A reachable desk alone isn't enough.
+4. Match [Poe's mechanisms](tests/amontillado-curios.test.ts) and
+   [Barrie’s clockworks][cabinet]. Key an exhaustive inventory to the cuts,
+   with a source phrase, distinct geometry and motion per entry. Drive the
+   linkage from one absolute cycle phase; the gears must mesh and the last
+   pose must meet the first. Test a full cycle on the raised, rotated stand
+   in at least 120 steps, including clearances, contacts and rewind.
+
+[cabinet]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/src/volumes/peter-pan/curios/PLAN.md
 
 ## 7. Polygon counts and scene detail
 
-Add modeled detail and close-up textures to **every** new or expanded set. Carry the
-same quality through adjoining rooms and outlying paths. A higher triangle
-count from extra people or the Easter egg alone isn't enough.
+**Compare like subjects.** Use Poe and Barrie as finish targets; the earlier
+books' figures are baselines. Barrie's lead looks measure 344k–629k triangles
+at base detail and 649k–1.12M close up. His clockworks span 42k–135k without
+stands. Compare a furnished room to the nursery (`peter-pan-3-30`, 6.31M),
+a coast to the lagoon (`peter-pan-8-137`, 9.13M) and a working ship to the
+brig (`peter-pan-15-71`, 12.08M).
 
-Use these **measured references** to size comparable work. Count triangles,
-not vertices, files or draw calls. These are quality targets by subject, not
-universal minimums or caps. A simple object can be simple. A textured box in
-place of a carved facade still fails, even in a ten-million-triangle scene.
+Count triangles, not vertices or draw calls. These are references, not
+minimums or caps. Inspect the scenery separately from the cast and discovery,
+including side rooms and outlying paths. A textured box in place of a carved
+facade still fails, even in a ten-million-triangle scene.
 
 - **People:** the original donor rigs measure 35,806–56,521 triangles per base
   performer, 123,962–176,385 close up. The fitted casts in
@@ -515,8 +620,22 @@ plants, props and distant layers. Never pad the count with invisible triangles.
   for timber, mineral, brushed metal, woven, glazed and leaf surfaces. Extend
   it for a new stock; preserve rain, foliage and other `onBeforeCompile` work.
   `src/cast/surfaces.ts` uses 256² microtextures over the portrait atlases.
-- **Materials and cost:** use physical materials, consistent UV scale, sRGB
-  color, linear normals and roughness/occlusion, fine wear and wetness. See
+- **Physical materials:** give prominent surfaces scan-quality PBR maps.
+  See [Poe’s stone and iron](public/scene/amontillado/CREDITS.md) and
+  [Barrie’s planks, linen and reef][stocks]. Keep sRGB color, linear +Y
+  normals and linear ARM (occlusion, roughness, metalness) in register at
+  a measured meters-per-tile scale. Preserve grain and weave across seams,
+  instances and motion. Use geometry for relief that changes a silhouette
+  or casts a shadow. Place wear, moisture and deposits where use, drainage
+  and light explain them; a uniform noise layer is not a finish.
+- Reuse appropriate stocks without copying the images. For new scans keep
+  artist, license, source URL, capture width and input hashes in
+  `public/scene/<slug>/scans.json`, with treatment and rebuild instructions
+  in `CREDITS.md`. Check in the reproducible baker under `art/<slug>/` and
+  optimized runtime maps, not raw scans. Normal builds must work offline.
+  Create materials during the stage build; clone before changing shared
+  flags and dispose resources with their owner.
+- **Materials and cost:** keep detail high by sharing construction. See
   `src/world/workshop.ts`, `src/furniture/` and `src/vehicles/`. Use indexed
   meshes, shared buffers, `Mason`'s `closeUp()` and `stamp()`, instancing, spatial
   culling and distance-based LOD. The mansion's ~2.24M triangles use ~455k
@@ -524,6 +643,8 @@ plants, props and distant layers. Never pad the count with invisible triangles.
   `art/grounds.py`); ship ready-to-load compressed assets. Keep supersampling,
   reflection probes, HDR contact shading and direct-render fallback. Don't
   silently lower quality in response to frame time.
+
+[stocks]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/public/scene/peter-pan/CREDITS.md
 
 ## 8. Real light sources and shadows are mandatory
 
@@ -533,7 +654,7 @@ plants, props and distant layers. Never pad the count with invisible triangles.
   aligned with `s.sun`. Keep `stage.focusShadows` following the reader in
   light-space texel steps so even the farthest paths have detailed shadows.
   Balance ambient and bounce light so silhouettes remain readable.
-- Each new volume visit, including outdoor ones, needs **a named local
+- Each new or upgraded visit, including outdoor ones, needs **a named local
   shadow-casting fixture in addition to the sky light**. Indoors, under cover
   and in `blue` or `night` light, use exactly one. Check
   `src/world/interiors/practicals.ts` first: shared rooms may already provide
@@ -562,6 +683,13 @@ receive shadows on displaced waves, separately from its reflection
 (`src/world/ripples.ts`). Verify an unobstructed fixture → actor → receiver
 path with rays, as in `tests/lighting.ts`. A roof can block every sky ray.
 
+Direct the changes in light, not just the opening. Balance sky, bounce,
+reflection intensity and `s.exposure` as the reader goes from sun to shade
+or a flame dies. Use [Poe’s atmosphere](src/volumes/amontillado/air.ts)
+for depth-aware scattering: dust and shafts must respect the actual shadow
+maps. Keep the same physical light sources, animated materials, exposure
+and readable action without the optional HDR `s.film` pass.
+
 Check that tapered geometry has finite, nonzero normals at both rows and
 columns that collapse to a point. A bad normal in fixed scenery can corrupt
 the filtered reflection probe and turn the scene black **after** a good first
@@ -573,13 +701,13 @@ Use Node 22.13+ and `npm ci` on a fresh checkout. Verify using local files
 and automated checks. Do not use browser or desktop automation to verify
 completion unless explicitly asked. Never take screenshots or record video as proof.
 
-Set `slug` to the **new book’s ID**. `VOLUME_SCENES` accepts comma-separated
+Set `slug` to the **volume ID** (for Gatsby see §10). `VOLUME_SCENES` accepts comma-separated
 book or visit IDs. It filters the volume tour and the volume portion of
 `discovery.test.ts`, not the Gatsby tour or book-specific script
 suites. Rerun the whole book after integrating the cast and scripts.
 
 ```sh
-: "${slug:?Set slug to the new book ID}"
+: "${slug:?Set slug to the volume ID}"
 npm run press
 npx tsx --test tests/bookshelf.test.ts tests/binding-art.test.ts
 npx tsx --test tests/story.test.ts tests/narrator.test.ts tests/observer.test.ts tests/reading-panel.test.ts
@@ -605,6 +733,36 @@ for local builds. `npm run dev` starts the app.
 Stage tests inspect geometry; the binding art tests also sample the software
 renderer’s pixels in memory. Neither runs a browser or GPU driver. Report
 what was actually tested and any missing content.
+
+### Prove the close-ups and the full performance
+
+- **Every visit:** add a bound-stage check at an interior phrase, including
+  brief transitions. Compare that first pose with forward play, a three-second
+  hold, reverse seek and repeat. Extend [the shared rehearsal](tests/rehearsal.ts)
+  with [whole-scene comparisons][rewind]: visibility, joints, facial shapes,
+  costumes, props, lights, exposure, guide and collision boxes. Also check
+  continuity across cuts. Exclude only genuinely independent ambient effects.
+- **Every critical interaction:** sample just before, at and after contact
+  and densely through fast movement. Use world-space rays or transformed
+  skinned vertices, as in [the wine test](tests/amontillado-wine.test.ts).
+  Measure both contact and non-penetration; specify tolerances in millimeters
+  appropriate to the object. A needle needs finer proof than a padded sleeve.
+- **Speech and sound:** audit the full speaker inventory against the text,
+  including silence. Check the fitted mouths during uneven word timings,
+  split captions and silent seeks. Test real synthesized samples with a
+  [simulated audio device](tests/amontillado-sound.test.ts), including
+  dropped frames, cancellation, late loads and audio-only playback.
+- **Rendering:** exercise base and refined actors, instancing, moving
+  surfaces, shadows and probe capture. Assemble Three’s actual WebGL 2
+  programs for HDR and direct rendering. Use a local `GLSLANG_VALIDATOR`
+  to compile and link both paths and check sampler limits where available;
+  see [the shader tests][shaders]. Report any skipped checks. Geometry
+  counts and offline shader checks cannot establish visual parity or FPS.
+
+[rewind]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/tests/peter-pan-continuity.ts
+[shaders]: https://github.com/matt-bornstein/hackworth-publishing/blob/12ce0f39aef0e137ca597cfd97e206909f46f406/tests/peter-pan-materials-shaders.test.ts
+
+### Preserve the shared experience
 
 - **Shelf:** `tests/bookshelf.test.ts` covers the real row, with Gatsby,
   Verne, Wells and Poe at indices 0–3. Update the fixtures and overflow tests when
@@ -682,3 +840,102 @@ what was actually tested and any missing content.
   dressing, horizons, real lights and shadow receivers. Use close-range
   rays to prove relief and gaps. Retain existing books’ narrative and
   geometry regressions; scope special cases rather than weakening checks.
+
+## 10. Upgrade the three earlier books
+
+Upgrade **in place**. The three books already have 459 scripted visits.
+Preserve the edition, binding, shelf position, chapter and passage order,
+visit IDs, cuts, focus changes, narrator, take boundaries and shared controls.
+Improve the performance under those marks. A visual or acting change should
+leave the text, narration roots and reusable recordings untouched.
+
+1. **Inventory before editing.** Read the book and its casting notes. List
+   every visit by ID, including returns, and map each to its set, script,
+   cast and looks, spoken spans, props, lighting, sound and discovery.
+   Record the starting revision, connected area, visible cast and
+   [entrance budget](tests/scene-budget.ts) per visit. Separate `sets` from
+   `total`; compare faces at base and refined detail. Identify a comparable
+   Poe or Barrie interaction and the specific shortfall to fix.
+2. **Finish one demanding passage end to end.** Add a test for the missing
+   behavior. Fit the cast, build the working object, then solve gestures,
+   speech, reactions, light and sound together. Measure contact again after
+   changing a body, costume or set. Prove direct entry and reversal before
+   applying the technique to other passages.
+3. **Work by set and cast family, verify by visit.** Reuse construction and
+   solvers; author each visit's changes and consequences. Replace generic
+   mouth cycles and repeating music beds with the scores in §5. Apply §§6–8 to
+   supporting rooms, distant views, weather, creatures and miniatures too.
+   Rehearse every use of a changed asset and both sides of each handoff.
+   A shader swap, denser mesh or showcase chapter alone is not an upgrade.
+4. **Preserve access.** Retain the walkable destinations, guide routes,
+   cast, working props and unique discoveries. This is not a new area
+   expansion. Keep Gatsby's original 3.55–4.55× check against
+   [the historical floor plans](tests/original-stages.json); never multiply
+   the expanded footprint again or apply that ratio to Wells or Verne.
+
+### The Time Machine · 17 divisions including the epilogue, 105 visits
+
+- Follow the [rehearsal notes](src/volumes/time-machine/SCRIPT.md) and
+  [casting book](src/volumes/time-machine/CHARACTERS.md). Keep `beat` dispatch
+  and the [Score](src/volumes/time-machine/blocking.ts) order: placement,
+  fitted details, posture, contact, then guides and footprints. Refit the
+  dinner guests, Eloi and Morlocks. Track the Traveller's wet wool, injured
+  chin, loose heel and ash-streaked hair through the frame story. Separate
+  his account of the journey from dialogue performed in the future.
+- Start with `time-machine-2-6` (`vanish`). Measure the Psychologist's
+  fingertip on the [lever](src/volumes/time-machine/salon.ts) at `6.522`,
+  extinguish the candle and its light at `6.707`, make the model vanish at `6.923`
+  and reverse all three. Carry that precision to the full-size machine,
+  Weena's rescue, the match-lit tunnels, the final shore and the two
+  flowers. Check Mrs. Watchett's reversed crossing on the return.
+
+### The Great Gatsby · 9 chapters, 91 visits
+
+- Keep [Gatsby’s own production](src/world/gatsby/index.ts), [cast](src/story/CHARACTERS.md),
+  `installPortraits`, `attendance` and the furnished wings. Keep young
+  Gatz recognizable as Gatsby. Use the sparse source IDs and
+  [Play’s character offsets](src/world/gatsby/score.ts).
+  Refine `say` into word-level turns; Nick does not mouth his retrospective
+  narration. Route scored sound through Gatsby's branch of [Sound.ambient](src/sound.ts).
+- Start with [tea](src/world/gatsby/reunion.ts): wet clothes, a failed laugh,
+  the clock tipping at `2977.339`, fingers catching it at `2977.559` and
+  its feet returning to the mantel. Test the glass on [Cody’s moving yacht](src/world/gatsby/memory.ts)
+  in deck coordinates. Synchronize the party orchestra, dancers and guests;
+  keep later empty spaces quiet. Recheck passengers, moving headlights,
+  road clearance and the green light from the waterfront.
+
+### Twenty Thousand Leagues Under the Sea · 46 divisions, 263 visits
+
+- Preserve both parts: Part II, chapter I is division 24. Keep [Log](src/volumes/leagues/log.ts)
+  and [dispatch by `motif`](src/volumes/leagues/score.ts), not the repeated
+  `beat` or venue. Resolve `Watch` and `Engineer` by [ship and assignment](src/volumes/leagues/CHARACTERS.md).
+  Replace paragraph-wide [speaker assignments](src/volumes/leagues/dialogue.ts)
+  with performed spans. Fit helmets over turning heads and check changes
+  between [shipboard and diving gear](tests/leagues-cast-changes.test.ts).
+- Start with [Manaar](src/volumes/leagues/manaar.ts), `leagues-26-32`,
+  `leagues-26-34` and `leagues-26-48`. Check the closing shell, swimmer and
+  shark paths, severed cord, rescue and bag passing to the diver. Carry the
+  waterline, wetness, buoyancy and underwater light through the transition
+  to the boat. Apply the same care to machinery, ice, marine life and
+  Nemo's hands, moving keys and audible notes at the organ.
+
+### Rehearse the upgrade
+
+Use these focused script checks while fitting the examples above. Wells
+selects beats, Gatsby selects visit IDs and Verne selects visit IDs or
+division numbers. `VOLUME_SCENES` does not filter these scripts.
+
+```sh
+TIME_MACHINE_BEATS=vanish,rescue,watchett,antennae,mallow npx tsx --test tests/time-machine-script.test.ts
+GATSBY_VISITS=tea,cody,party,accident npx tsx --test tests/gatsby-script.test.ts
+LEAGUES_SCRIPT=leagues-26-32,leagues-26-34,leagues-26-48 npx tsx --test tests/leagues-script.test.ts
+```
+
+Remove the filters for sign-off. Run §9 with `slug=time-machine` or
+`slug=leagues`. For `slug=gatsby` replace the `VOLUME_SCENES` command
+with `npx tsx --test tests/stages.test.ts`; retain the cast, script and
+shared checks. Run the unfiltered library suite and offline build. Report
+verified visits against the title total, before/after ranges, measured
+contacts, regressions and untested work in the production notes. Label a
+partial pass by its actual visit IDs. Do not declare a book upgraded until
+every visit meets the same standard and the other titles still pass.
