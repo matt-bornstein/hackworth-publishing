@@ -9,6 +9,7 @@ import { settings, type Beat, type Visit } from '../src/volumes/peter-pan/story'
 import { at } from '../src/volumes/peter-pan/time'
 import { actorAt } from '../src/world/acting'
 import { illuminate } from '../src/world/atmosphere'
+import { route } from '../src/world/routes'
 import { Stage } from '../src/world/stage'
 import { checkEntrance, localStage } from './stage-environment'
 
@@ -16,7 +17,7 @@ const visits = settings.flat().filter(v=>v.venue==='london'||v.venue==='garden')
 const bound = volumes.find(v=>v.id==='peter-pan')!.book.settings.flat()
 const jumps = {
   flower:[1,'her heart'], cab:[3,'first'], escort:[13,'umbrella'], stars:[103,'closed on'],
-  alarm:[151,'to heaven'], shadows:[185,'four'], future:[46,'London Station'], cheers:[18,'autograph'],
+  alarm:[151,'to heaven'], shadows:[186,'go softly'], future:[46,'London Station'], cheers:[18,'autograph'],
   practice:[55,'fly away'], grown:[73,'pink sash'],
 } satisfies Partial<Record<Beat,[number,string]>>
 
@@ -241,21 +242,66 @@ function alarm({get,who,word}:Show) {
   assert.ok(who('mary').pivot.position.z<7 && who('george').pivot.position.z<7)
 }
 
-function shadows({get,word,square,who}:Show) {
+function shadows({get,word,square,who,d,s,seek}:Show) {
   const silhouettes=()=>square.screen.children.filter(g=>g.name.includes('shadow')&&g.visible)
-  assert.equal(silhouettes().length,4)
   word(184,'three little figures')
   assert.equal(silhouettes().length,3)
   assert.ok(!get('Peter · shadow').visible)
   const first=point(get('Michael · shadow'))
   word(184,'in the air')
   assert.ok(point(get('Michael · shadow')).distanceTo(first)>.4)
-  word(186,'street door')
+  word(185,'four')
+  assert.equal(silhouettes().length,4)
   const door=get('No. 14 · street door')
+  const george=who('george'), mary=who('mary')
+  const tail=get('tailTip',get('nana'))
+  const open=d.at(186,'opened'), latch=d.at(186,'street door')
+  for (let i=0;i<=12;++i) {
+    seek(open+(latch-open)*i/12)
+    near(george.grip('right'),point(door,-.9,1.1,.12),11,'turning door knob')
+  }
   assert.ok(door.rotation.y<-.831)
-  near(who('george').grip('right'),point(door,-.9,1.1,.12),11,'turning door knob')
+  const walls=s.walls.flat()
+  const quiet=d.at(186,'signed him'), softly=d.at(186,'go softly')
+  const skin=george.part('Face') as SkinnedMesh
+  const vertex=new Vector3()
+  for (const p of [d.at(186,'rushed upstairs'),quiet]) {
+    seek(p)
+    near(mary.grip('left'),george.at('elbowR'),12,'Mary checks George')
+  }
+  for (const p of [quiet-.07,quiet-.05,quiet-.04,quiet-.03,quiet-.01,quiet,(quiet+softly)/2,softly,softly+.03]) {
+    seek(p)
+    // Probe the skinned hand against the actual 78 mm thick latch stile,
+    // not just the position requested from the arm solver.
+    const into=door.matrixWorld.clone().invert().multiply(skin.matrixWorld)
+    let gap=Infinity
+    for (let i=0;i<skin.geometry.attributes.position.count;i++) {
+      const {x,y,z}=skin.getVertexPosition(i,vertex).applyMatrix4(into)
+      if (x< -1.7 && y>.8 && y<1.35) gap=Math.min(gap,Math.max(-1.798-x,Math.abs(z)-.039))
+    }
+    assert.ok(gap>-.002,`fingers through the door at ${p}: ${gap*1000} mm`)
+    if (p>=quiet && p<=softly) assert.ok(gap<.006,`fingers off the edge at ${p}: ${gap*1000} mm`)
+  }
+  const end=d.at(187,'come right')
+  for (let i=0;i<=56;i++) {
+    seek(latch+(end-latch)*i/56)
+    if (mary.pivot.position.z< -6.7 && mary.pivot.position.z> -8.5) {
+      assert.ok(point(tail).z<mary.pivot.position.z-.3,'Nana clears the sill ahead of Mary')
+    }
+    for (const a of [george,mary]) for (const bone of ['head','chest','hips','armL','armR','footL','footR']) {
+      const {x,z}=door.worldToLocal(a.at(bone))
+      const gap=Math.hypot(Math.max(0,-1.8-x,x),z)
+      assert.ok(gap>.14,`${a.pivot.userData.person} · ${bone} crossed the leaf at sample ${i}`)
+    }
+  }
+  assert.ok(george.pivot.position.y>1.6 && mary.pivot.position.y>.98)
+  const way=route(s,[0,-5],[0,-10])
+  assert.deepEqual(way.at(-1),[0,-10])
+  assert.ok(way.every(([x])=>Math.abs(x)<1),'follow them through the ajar front door')
   word(186,'her heart')
-  handOnHeart(who('mary'))
+  handOnHeart(mary)
+  seek(latch)
+  assert.deepEqual(s.walls.flat(),walls)
 }
 
 function railway({get,who,word,d,seek}:Show) {

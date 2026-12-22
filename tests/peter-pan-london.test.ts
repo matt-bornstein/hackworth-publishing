@@ -202,6 +202,9 @@ test('The square · a child at the flowers, the mews, the six steps and the stat
         panel.updateMatrixWorld(true)
         const a=k*Math.PI*.5*amount
         const knob=new T.Vector3(0,1.1,.12).applyMatrix4(axis.matrixWorld)
+        assert.equal(turn.pivot,panel)
+        assert.ok(turn.knob('outside').distanceTo(knob)<1e-6)
+        assert.ok(turn.knob('inside').distanceTo(new T.Vector3(0,1.1,-.12).applyMatrix4(axis.matrixWorld))<1e-6)
         assert.ok(Math.abs(knob.x-(.9-.9*Math.cos(a)-k*.12*Math.sin(a)))<1e-6)
         assert.ok(Math.abs(knob.z-(7*k+.9*Math.sin(a)-k*.12*Math.cos(a)))<1e-6)
         assert.ok(!walkable(knob.x,knob.z,s.bounds,s.walls))

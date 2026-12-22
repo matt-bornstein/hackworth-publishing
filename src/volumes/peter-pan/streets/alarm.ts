@@ -3,7 +3,7 @@ import { ease, hold, mix, peak, point, ramp, turn, vec, type Direction } from '.
 import { animal } from '../fauna'
 import { tether } from './chain'
 import { crossing, pace } from './crossings'
-import { knob, supper, type Square } from './dinner'
+import { supper, type Square } from './dinner'
 import { hinge } from './joinery'
 
 export function alarm(d:Direction,set:Square) {
@@ -98,11 +98,10 @@ export function alarm(d:Direction,set:Square) {
     liza.mood.brow = -.47+.192*tug
     liza.mood.tilt = -.083*peak(p,tied,bark,wish)
 
-    const unlock = ease(p,road-.009,door)
     set.door14(0)
-    set.door27(unlock)
+    set.door27(ease(p,road-.009,door))
     const open = hold(p,away,road,door,inRoom)
-    const hand = knob(27,unlock,true)
+    const hand = set.door27.knob('inside')
     meal.maid.place(mix(1.342,hand.x-.292,open),mix(9.721,hand.z+.391,open),[hand.x,hand.z])
     meal.maid.mood.bend = .15*peak(p,road,door,inRoom)
     meal.maid.watch(nana.jaw)
@@ -144,7 +143,7 @@ export function alarm(d:Direction,set:Square) {
     liza.hand('left',collar.clone().lerp(set.ring,.036),1-ease(p,start,tied),.79,.63)
     liza.hand('right',currants,hold(p,again,snap,inRoom,heaven),.46,.196)
     const open=hold(p,away,road,door,inRoom)
-    meal.maid.hand('left',knob(27,ease(p,road-.009,door),true),open)
+    meal.maid.hand('left',set.door27.knob('inside'),open)
     meal.hostess.hand('right',meal.hostess.local(-.388,1.186,.54),hold(p,awful,nursery,goodbye,rush),.071)
     mary.hand('left',mary.at('lips',0,0,.043),hold(p,heaven,signal,parents,awful),.128)
     guide.position.copy(point(nana.jaw,0,.312,0))

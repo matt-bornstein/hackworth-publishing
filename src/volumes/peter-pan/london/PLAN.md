@@ -33,7 +33,9 @@ after the opening quotation mark.
   free and takes the open mews gap at Z=−14.5. She turns south along
   X=3.75, keeping the shut door of 14 to her right.
   Both street doors swing **inwards** about the +X jamb (X=.90); the
-  outer knob is at `(0,1.10,±6.88)` when shut. The open leaves lie along
+  outer knob is at `(0,1.10,±6.88)` when shut. Use `door14.knob('outside')`
+  or `door27.knob('inside')` after turning the leaf; both return world
+  points. The local latch edge is X=−1.798 from `.pivot`. The open leaves lie along
   X=.90 from |Z|=7 to 8.8. Keep to X=0 through the threshold. Secondary
   entrances from the mews allow exploration even with both doors shut.
   The first stair up from 14’s hall is at `(1.837,.165,-8.443)`; each

@@ -9,14 +9,6 @@ export type Square = ReturnType<typeof london>
 const {sin,cos} = Math
 const profile = pi/2
 
-/** Street doors swing into the houses, about the reader's right jamb
- * when facing No. 14. There is a brass knob on each side. */
-export function knob(house:14|27,open:number,inside=false) {
-  const k = house===14 ? -1 : 1, a = open*k*profile
-  const offset = (inside ? 1 : -1)*k*.12
-  return vec(.9-.9*cos(a)+offset*sin(a),1.1,7*k+.9*sin(a)+offset*cos(a))
-}
-
 /** The table keeps its seating plan when we cut away from it. The empty
  * chairs are on the aisle, where two late arrivals have just been standing. */
 export function supper(d:Direction) {
@@ -111,9 +103,8 @@ export function stars(d:Direction,set:Square) {
   const arms = (p:number)=>hold(p,yards,snow,starsAt,forever)+hold(p,punishment,older,little,peter)
   const opened = (p:number)=>hold(p,blow,fun,door,shut)
   d.block(p=>{
-    const open = opened(p)
     set.door14(0)
-    set.door27(open)
+    set.door27(opened(p))
     const u=.22*ease(p,start,snow)+.24*ease(p,pick,shoes)+.123*ease(p,alone,starsAt)
       +.235*ease(p,punishment,wink)+.182*ease(p,little,peter)
     const lookBack = hold(p,starsAt,forever,punishment,older)+peak(p,little,peter,fun)
@@ -149,7 +140,7 @@ export function stars(d:Direction,set:Square) {
     george.mood.lean = .136*stumble
     george.mood.bend = .091*down+.13*peak(p,shut,sky,small)
     george.mood.smile = .17+.3*stumble
-    const hand = knob(27,open,true)
+    const hand = set.door27.knob('inside')
     const serve = hold(p,little,blow,shut,sky)
     meal.maid.place(mix(1.37,hand.x-.326,serve),mix(9.78,hand.z+.342,serve),[hand.x,hand.z])
     meal.maid.watch(mary)
@@ -158,7 +149,7 @@ export function stars(d:Direction,set:Square) {
   })
   d.contact(p=>{
     join(mary,'left',george,'right',arms(p),.517)
-    meal.maid.hand('left',knob(27,opened(p),true),hold(p,peter,blow,shut,sky))
+    meal.maid.hand('left',set.door27.knob('inside'),hold(p,peter,blow,shut,sky))
     mary.hand('right',mary.at('hips',-.219,-.142,.131),hold(p,start,yards,peter,side),.7)
   })
 }

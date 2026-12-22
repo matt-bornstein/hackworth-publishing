@@ -5,7 +5,7 @@ import { ease, hold, peak, point, ramp, turn, vec, type Direction } from '../dir
 import { animal } from '../fauna'
 import { tether } from './chain'
 import { crossing, pace, palmAtHeart } from './crossings'
-import { knob, supper, type Square } from './dinner'
+import { supper, type Square } from './dinner'
 import { hinge, origin } from './joinery'
 
 const {sin,cos} = Math
@@ -98,13 +98,16 @@ export function shadows(d:Direction,set:Square) {
   const shake = d.cue(186,'Turn and break for home. The five links follow the dog.')
   const open = d.word(186,'opened','George gets to the knob the instant the dog draws clear.')
   const latch = d.word(186,'street door','Thrust it inwards and advance with the knob.')
+  const through = d.at(186,'Mr. Darling')
   const hurry = d.word(186,'rushed upstairs','One long step towards the newel; Mary has him by the cuff.')
-  const quiet = d.word(186,'signed him','Her other hand goes to her mouth. Set the raised boot down carefully.')
-  const softly = d.word(186,'go softly','The held arm goes slack; Nana makes herself small too.')
+  const quiet = d.word(186,'signed him','Her other hand goes to her mouth. George catches the edge of the door with his free hand.')
+  const softly = d.word(186,'go softly','Ease the door back without latching it. Nana makes herself small too.')
   const heart = d.word(186,'her heart','Lay that hand on the bodice, willing the beating to stop.')
   const time = d.cue(187,'Measure what remains of the hall with the eyes alone.')
   const relief = d.word(187,'delightful','The first step is quiet enough. Try one more.')
+  const firstStep = d.at(187,'breathe')
   const story = d.word(187,'no story','The dog hangs back just long enough to let the couple pass.')
+  const secondStep = d.at(187,'other hand')
   const end = d.word(187,'come right','Go up in single file. Hold them a moment short of the nursery.')
 
   const {s} = d
@@ -114,25 +117,27 @@ export function shadows(d:Direction,set:Square) {
   const short = tether(d,nana,set.ring)
   const meal = supper(d)
   const flyers = silhouettes(set.screen)
-  const travel = crossing([-.418,1.859],[-.876,.277],[-1.279,-3.387],[-1.105,-5.342],[-.939,-6.114])
-  const enter = crossing([-.939,-6.114],[-.677,-6.49],[-.409,-7.26],[-.357,-8.011],[-.197,-9.513])
+  const travel = crossing([-.418,1.859],[-.876,.277],[-1.279,-3.387],[-1.376,-5.491],[-1.028,-5.936])
+  const enter = crossing([-1.028,-5.936],[-.68,-6.381],[-.409,-7.26],[-.357,-8.011],[-.197,-10.68])
   const beam = point(set.screen)
   const guide = hinge(s.live,'The nursery blind')
   d.guide(guide)
   d.guide(mary,undefined,true)
   s.view(1.671,6.12,-1.032,-1.475,3.82)
-  const freedom = (p:number) => ease(p,open,latch+.035)
+  const door = set.door14.pivot
   const warning = (p:number) => hold(p,hurry,quiet,softly,heart)
   d.block((p,t)=>{
     set.door27(1-ease(p,street,window))
-    set.door14(freedom(p))
+    // Pass the end of the 1.8 m leaf before swinging it back. Leave the
+    // doorway usable and the turn around the stair newel clear.
+    set.door14(ease(p,open,latch+.035)-.41*ease(p,quiet,heart))
     set.window(0)
     meal.table(p,1,1,george)
-    const knob27 = knob(27,1-ease(p,street,window),true)
+    const knob27 = set.door27.knob('inside')
     meal.maid.place(knob27.x-.324,knob27.z+.359,[knob27.x,knob27.z])
     meal.maid.watch(mary)
     const floor=pace(ramp(p,start,street))*.38+.62*d.u(p,air,open)
-    const slip = d.u(p,latch,quiet)
+    const slip = pace(ramp(p,latch,hurry+.055),.12,.22)
     const a = travel(floor), b = enter(slip)
     const first = p<latch, front = first?a:b
     const walk = first ? a.weight*(1-hold(p,run,street,air,shake)) : b.weight
@@ -150,15 +155,18 @@ export function shadows(d:Direction,set:Square) {
     for (let i=0;i<4;++i) flyers[i](angle-(i===3 ? (1-split)*pi/2 : 0),split)
     const stare = hold(p,street,up,air,shake)
     george.route(p,[start,.364,3.359,pi],[run,.234,2.127,pi],[street,.241,.51,-2.867],
-      [air,.256,.418,-2.863],[shake,.18,-2.161,pi],[open,-.155,-6.491,pi],
-      [latch,.146,-7.338,pi],[hurry,.474,-8.42,2.174],[quiet,.464,-8.463,.382],
-      [time,.528,-8.369,1.612],[relief,1.194,-8.294,1.81,0],
+      [air,.256,.418,-2.863],[shake,.18,-2.161,pi],[open,-.115,-6.425,pi],
+      [latch,.146,-7.198,pi],[hurry,.288,-8.544,1.824],[quiet,.427,-9.134,.174],
+      [softly,.429,-9.146,.05],[time,.57,-9.008,.676],
+      [relief,1.035,-8.079,1.27,0],[firstStep,1.55,-8.146,2.468,0],
       [story,1.668,-8.625,pi,.331],[end,1.821,-10.21,pi,1.656])
     mary.route(p,[start,-.656,2.93,pi],[run,-.573,1.916,pi],[street,-.638,.184,-2.937],
       [see,-.53,.183,-2.81],[air,-.462,.16,-2.953],[shake,-.392,-1.459,pi],
-      [open,-.43,-5.547,pi],[latch,-.43,-6.935,pi],[hurry,-.15,-7.902,2.29],
-      [softly,-.072,-7.978,2.231],[time,.018,-7.986,1.985],[relief,.322,-8.211,1.773,0],
-      [story,1.327,-8.234,1.824,0],[end,1.749,-9.52,pi,.993])
+      [open,-.255,-5.29,pi],[latch,-.175,-5.4,pi],[through,-.184,-5.72,pi],
+      [hurry,-.114,-8.204,2.161],[quiet,-.246,-8.947,2.1],[softly,-.257,-8.979,2.11],
+      [time,-.24,-9.099,1.38],[relief,.215,-8.92,.92],
+      [firstStep,.754,-8.363,.978,0],[story,1.158,-8.094,1.51,0],
+      [secondStep,1.613,-8.16,2.55,0],[end,1.749,-9.52,pi,.993])
     mary.watch(beam,stare)
     george.watch(beam,stare*(1-peak(p,shut,ablaze,see)))
     george.watch(mary,peak(p,shut,ablaze,see)+hold(p,hurry,quiet,heart,time))
@@ -180,12 +188,20 @@ export function shadows(d:Direction,set:Square) {
     guide.position.copy(mary.local(0,1.91,0)).lerp(beam,hold(p,street,window,air,shake))
   })
   d.contact(p=>{
-    const front=1-ease(p,street,window)
-    meal.maid.hand('left',knob(27,front,true))
+    meal.maid.hand('left',set.door27.knob('inside'))
     george.hand('right',george.local(-.362,1.714,.344),hold(p,up,window,window,shut),.261,.061)
-    george.hand('right',knob(14,freedom(p)),hold(p,shake,open,latch,hurry))
+    george.hand('right',set.door14.knob('outside'),hold(p,shake,open,latch,through))
+    // Bring the fingertips around the latch stile before laying them flat
+    // on the inner face. Retract around the same edge as the leaf coasts.
+    const check = hold(p,quiet-.084,quiet-.042,softly+.018,softly+.061)
+    if (check) {
+      const around = ease(p,quiet-.042,quiet-.021)
+      const touch = hold(p,quiet-.021,quiet,softly,softly+.018)
+      george.hand('left',point(door,-1.992+.18*touch,1.18,.14-.2035*around),check,.28,.21,
+        vec(0,0,1).applyQuaternion(door.quaternion),vec(1,0,0).applyQuaternion(door.quaternion))
+    }
     mary.hand('left',george.at('elbowR'),
-      peak(p,ablaze,see,three)+peak(p,air,four,shake)+hold(p,latch,hurry,quiet,softly),.811,.683)
+      peak(p,ablaze,see,three)+peak(p,air,four,shake)+hold(p,through,hurry,quiet,softly),.811,.683)
     mary.hand('right',mary.at('lips',-.005,.009,.031),warning(p),.94,.025)
     palmAtHeart(mary,hold(p,softly,heart,time,story))
   })

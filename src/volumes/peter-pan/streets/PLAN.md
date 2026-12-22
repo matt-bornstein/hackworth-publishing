@@ -29,6 +29,10 @@ garden discovery by the west path is never part of the business.
   and the stem below the break stays rooted. From the garden opening
   (−14.74,15.98), both the child and the flower fit in the narrow frame.
   The hand over the heart returns at III:186, now under an evening sleeve.
+- At 14 George opens with his right hand. Nana slips past before Mary
+  catches his sleeve. Once all three are beyond the swing, his left hand
+  checks the door at the edge. Leave it ajar: the parents can turn round
+  the newel and the reader can follow them in from the street.
 - The lacquer boxes on the sewing basket give Mary’s metaphor a physical
   counterpart. The two outer lids lift. The third stays shut. The slammed
   door in I:3 is Wendy’s thought, not a fourth suitor.

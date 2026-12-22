@@ -148,7 +148,9 @@ export function streetDoor(s:Stage, number:14|27) {
     })
   }
   open(1)
-  return open
+  const knob = (side:'inside'|'outside') =>
+    leaf.localToWorld(new T.Vector3(0,1.1,side==='inside'?-.12:.12))
+  return Object.assign(open,{pivot,knob})
 }
 
 /** Slender glass bars, separate meeting rails in their own runners,
