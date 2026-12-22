@@ -99,8 +99,8 @@ VOLUME_SCENES=peter-pan npx tsx --test tests/volume-stages.test.ts
 ```
 
 The 193 desktop entrances have 149.88–1,571.12 m² of connected floor and
-3,600,454–23,588,460 triangles per visit. Summed across the visits:
-88,823.24 m², 1,908,389,951 triangles and 1,380 visible rigged appearances.
+3,600,454–23,550,764 triangles per visit. Summed across the visits:
+88,823.24 m², 1,907,673,727 triangles and 1,380 visible rigged appearances.
 The [measurement](../../../tests/scene-budget.ts) counts returns again,
 includes instances and uses the selected detail tiers. It does not measure
 unique resources, frame rate or the number of characters in the story.
