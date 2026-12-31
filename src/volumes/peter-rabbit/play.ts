@@ -16,8 +16,11 @@ export function at(paragraph: number, phrase: string) {
   const prose = tale[0][paragraph - 1]
   const offset = prose.indexOf(phrase)
   if (offset < 0) throw new Error(`Missing mark in Peter Rabbit ${paragraph}: ${phrase}`)
-  return paragraph + offset / prose.length
+  return Math.round((paragraph + offset / prose.length) * 1e9) / 1e9
 }
+
+// Share the four consonant attacks between the hoe blade and its sound.
+export const scrapes = [at(27,'scr-r-ritch'),at(27,'scratch'),at(27,'scratch, scritch'),at(27,'scritch.')]
 
 // A little under fifteen characters per second for breathing, fluttering
 // and footfalls. This is a measure *of the text*, not a second clock.
