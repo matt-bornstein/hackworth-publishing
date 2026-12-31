@@ -4,7 +4,7 @@ import { collection } from '../../src/collection.ts'
 import { scriptPosition } from '../../src/story/script-position.ts'
 import { spokenScore, type Timeline } from '../../src/story/score.ts'
 import { division, lineAt } from '../../src/volumes/contract.ts'
-import type { Part } from '../../src/volumes/peter-pan/audio/render.ts'
+import { measure, type Part } from '../../src/volumes/peter-pan/audio/render.ts'
 import { printed } from '../../src/volumes/scores.ts'
 
 export const fps = 24
@@ -39,7 +39,8 @@ function locate(track: Timeline[number], setting: number, shot: Shot) {
       passage, word, from: index / length, to: (index + word.length) / length,
     }))
   })
-  if (shot.pages.some(page => page.split('\n').length > 2 || page.split('\n').some(line => !line.trim()))) {
+  if (!shot.pages?.length || shot.pages.some(page =>
+    page.split('\n').length > 2 || page.split('\n').some(line => !line.trim()))) {
     throw new Error(`${shot.visit}: give each caption one or two nonempty lines`)
   }
   const quote = shot.pages.flatMap(text => text.trim().split(/\s+/))
@@ -51,8 +52,24 @@ function locate(track: Timeline[number], setting: number, shot: Shot) {
   return { track, quote: quote.join(' '), words: words.slice(matches[0], matches[0] + quote.length) }
 }
 
+// Check the optional backing tracks before committing to a long capture.
+function checkMusic(parts: Music = []) {
+  for (const [part, bars, peak, first = 0] of parts) {
+    try {
+      measure(part)
+    } catch {
+      throw new Error(`Unknown music part: ${part}`)
+    }
+    if (!Number.isInteger(bars) || bars < 1 || !Number.isInteger(first) || first < 0 ||
+        !Number.isFinite(peak) || peak <= 0 || peak > 1000) {
+      throw new Error(`${part}: expected [part, bar count, peak (0–1000), optional starting bar]`)
+    }
+  }
+}
+
 export function resolveSheet(sheet: Sheet) {
   const { id, index, title, author, book, readings } = edition(sheet.book)
+  checkMusic(sheet.overture)
   const shots = sheet.shots.map(shot => {
     const chapter = book.settings.findIndex(list => list.some(s => s.id === shot.visit))
     if (chapter === -1) throw new Error(`Unknown visit for ${id}: ${shot.visit}`)
@@ -61,9 +78,10 @@ export function resolveSheet(sheet: Sheet) {
     if (shot.camera?.some(v => v.length !== 7 || !v.every(Number.isFinite) || v[6] <= 0 || v[6] >= 180)) {
       throw new Error(`${shot.visit}: expected [x,y,z,lookX,lookY,lookZ,fov]`)
     }
-    if (shot.gamma !== undefined && !(shot.gamma >= .5 && shot.gamma <= 2)) {
+    if (shot.gamma !== undefined && !(Number.isFinite(shot.gamma) && shot.gamma >= .5 && shot.gamma <= 2)) {
       throw new Error(`${shot.visit}: choose a gamma between 0.5 and 2`)
     }
+    checkMusic(shot.music)
     return {
       ...shot, chapter, setting, scene, heading: division(book.chapters[chapter]),
       ...locate(readings[chapter], setting, shot),

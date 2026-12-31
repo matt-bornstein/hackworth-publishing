@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { caption, captions, subtitles } from '../scripts/demoreel/captions.ts'
-import { bookend, cursor, fps, lengths, readSheet, resolveSheet, timeShots } from '../scripts/demoreel/score.ts'
+import { bookend, cursor, fps, lengths, readSheet, resolveSheet, timeShots, type Sheet } from '../scripts/demoreel/score.ts'
 import { scriptPosition } from '../src/story/script-position.ts'
 
 const peter = readSheet('scripts/demoreel/peter-pan.json')
@@ -12,14 +12,15 @@ const takes = peter.shots.map(({ quote, words }) => ({
 
 test('opening words resolve against the same shelf, including sparse and unnumbered editions', () => {
   for (const [book, visit, first, line] of [
-    ['gatsby', 'west', 'In my younger and more vulnerable years', 65],
-    ['leagues', 'leagues-1-1', 'The year 1866 was signalised', 10001],
-    ['time-machine', 'time-machine-1-1', 'The Time Traveller (for so it will', 10001],
-    ['amontillado', 'amontillado-1-1', 'The thousand injuries of Fortunato', 10001],
-    ['peter-pan', 'peter-pan-1-1', 'All children, except one, grow up.', 10001],
+    ['gatsby', 'west', 'In my younger and more\nvulnerable years', 65],
+    ['leagues', 'leagues-1-1', 'The year 1866\nwas signalised', 10001],
+    ['time-machine', 'time-machine-1-1', 'The Time Traveller\n(for so it will', 10001],
+    ['amontillado', 'amontillado-1-1', 'The thousand injuries\nof Fortunato', 10001],
+    ['peter-pan', 'peter-pan-1-1', 'All children, except one,\ngrow up.', 10001],
   ] as const) {
     const { shots } = resolveSheet({ book, shots: [{ visit, pages: [first] }] })
     assert.equal(shots[0].track.cues[shots[0].words[0].passage][0], line)
+    assert.doesNotThrow(() => caption(shots[0].heading, first))
   }
 })
 
@@ -31,6 +32,18 @@ test('a misquote, wrong visit, ambiguous phrase or skipped opening stops the edi
   assert.throws(() => opening(['the']), /one match/)
   assert.throws(() => opening(['except one, grow up.']), /opening words/)
   assert.throws(() => opening(['All children,', '']), /nonempty/)
+})
+
+test('a bad camera, grade or soundtrack fails before recording footage', () => {
+  const sheet: Sheet = { book: 'gatsby', shots: [{
+    visit: 'west', pages: ['In my younger and more\nvulnerable years'],
+  }] }
+  const withShot = (options: Partial<Sheet['shots'][number]>) =>
+    resolveSheet({ ...sheet, shots: [{ ...sheet.shots[0], ...options }] })
+  assert.throws(() => withShot({ camera: [[1, 2, 3, 4, 5, 6, 180]] }), /fov/)
+  assert.throws(() => withShot({ gamma: 0 }), /gamma/)
+  assert.throws(() => withShot({ music: [['wind', 2, -3]] }), /peak/)
+  assert.throws(() => resolveSheet({ ...sheet, overture: JSON.parse('[["missing",3,80]]') }), /Unknown music/)
 })
 
 test('cuts fit two minutes on either capture grid, never truncating a spoken line', () => {

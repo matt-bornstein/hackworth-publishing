@@ -10,12 +10,14 @@ function ffmpeg(work: string, args: string[]) {
   execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-y', ...args], { cwd: work, stdio: 'inherit' })
 }
 
-function verify(work: string, file: string, seconds: number) {
-  const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
-    '-show_entries', 'stream=width,height,nb_frames,r_frame_rate', '-of', 'json', file], { cwd: work })
-  const [stream] = JSON.parse(probe.toString()).streams
-  if (stream?.width !== 1080 || stream.height !== 1920 || stream.r_frame_rate !== `${fps}/1` ||
-      Number(stream.nb_frames) !== Math.round(seconds * fps)) throw new Error(`Check video: ${file}`)
+function verify(work: string, file: string, seconds: number, master = false) {
+  const probe = execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file], { cwd: work })
+  const [video, audio] = JSON.parse(probe.toString()).streams
+  if (video?.codec_name !== 'h264' || video.width !== 1080 || video.height !== 1920 ||
+      video.r_frame_rate !== `${fps}/1` || Number(video.nb_frames) !== Math.round(seconds * fps) ||
+      !(Math.abs(Number(video.duration) - seconds) < .001)) throw new Error(`Check video: ${file}`)
+  if (master && (audio?.codec_name !== 'aac' || audio.channels !== 2 || audio.sample_rate !== '48000' ||
+      !(Math.abs(Number(audio.duration) - seconds) < 1 / fps))) throw new Error(`Check audio: ${file}`)
 }
 
 async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return') {
@@ -81,6 +83,6 @@ export async function finish(edit: Edit, work: string) {
   ffmpeg(work, ['-f', 'concat', '-i', 'parts.txt', '-i', 'mix.wav', '-map', '0:v', '-map', '1:a',
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
     '-metadata', `title=${edit.title} · ${edit.author}`, '-metadata', `artist=${publisher}`, `${name}.mp4`])
-  verify(work, `${name}.mp4`, twoMinutes)
+  verify(work, `${name}.mp4`, twoMinutes, true)
   console.log(join(work, `${name}.mp4`))
 }

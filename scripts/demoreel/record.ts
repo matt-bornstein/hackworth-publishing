@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { chromium, type Page } from 'playwright-core'
 import type { Book } from '../../src/story/books.ts'
 import type { Engine } from '../../src/world/engine.ts'
-import { cursor, type Edit, type View } from './score.ts'
+import { cursor, fps, type Edit, type View } from './score.ts'
 
 declare global {
   interface Window {
@@ -71,8 +71,11 @@ function viewAt(path: View[] | undefined, u: number): View | undefined {
 export async function record(edit: Edit, work: string, selected: number[], scout: boolean) {
   const chrome = await browser()
   try {
+    // The native preset captures a full HD master. Keep a single 720p
+    // buffer throughout a lower-rate edit, even for its 24 fps retakes.
+    const viewport = edit.rate === fps ? { width: 540, height: 960 } : { width: 360, height: 640 }
     const page = await chrome.newPage({
-      viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, reducedMotion: 'reduce',
+      viewport, deviceScaleFactor: 2, reducedMotion: 'reduce',
     })
     await enter(page, edit.index)
     for (const [i, shot] of edit.shots.entries()) {
@@ -82,7 +85,7 @@ export async function record(edit: Edit, work: string, selected: number[], scout
       mkdirSync(dir, { recursive: true })
       console.time(key)
       console.log(key, visit, shot.quote)
-      await page.evaluate(async ({ chapter, setting, passage, visit, first }) => {
+      const entrance = await page.evaluate(async ({ chapter, setting, passage, visit, first }) => {
         const player = window.reel
         if (!first) await player.go(chapter, setting, passage)
         player.suspend()
@@ -91,7 +94,12 @@ export async function record(edit: Edit, work: string, selected: number[], scout
             document.getElementById('scene-name')!.textContent !== scene.title) {
           throw new Error(`Failed to enter ${visit}`)
         }
+        // Give the next director a usable first waypoint in world space.
+        const { camera } = player.engine!.observer
+        const aim = camera.getWorldDirection(camera.position.clone()).multiplyScalar(3).add(camera.position)
+        return [...camera.position.toArray(), ...aim.toArray(), camera.fov].map(n => +n.toFixed(3))
       }, { chapter, setting, passage: shot.words[0].passage, visit, first: i === 0 })
+      if (scout) console.log(`Entrance camera: ${JSON.stringify(entrance)}`)
 
       const frames = Math.round(seconds * rate)
       let last = 0
@@ -104,6 +112,7 @@ export async function record(edit: Edit, work: string, selected: number[], scout
           // Substitute a smooth camera operator for live mouse input for
           // this frame only. All acting, lighting and rendering stay live.
           const update = observer.update
+          const originalFov = observer.camera.fov
           if (view) observer.update = () => {
             const [x, y, z, tx, ty, tz, fov] = view
             const lens = observer.camera
@@ -120,6 +129,11 @@ export async function record(edit: Edit, work: string, selected: number[], scout
             return canvas.toDataURL('image/jpeg', .98).split(',')[1]
           } finally {
             observer.update = update
+            // Observer.load resets the position but not the field of view.
+            if (view) {
+              observer.camera.fov = originalFov
+              observer.camera.updateProjectionMatrix()
+            }
           }
         }, { position, view: viewAt(camera, n / (frames - 1)), dt: (n - last) / rate })
         writeFileSync(join(dir, `${String(n).padStart(4, '0')}.jpg`), Buffer.from(image, 'base64'))
