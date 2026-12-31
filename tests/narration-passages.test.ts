@@ -8,13 +8,13 @@ import { chapterProofs, passageRoot } from '../src/story/narration-proof'
 import { volumes } from '../src/volumes/library'
 import { printed } from '../src/volumes/scores'
 
-test('the narration allowlist covers exactly the 90 bundled divisions and every take verifies offline', async t => {
+test('the narration allowlist covers exactly the 91 bundled divisions and every take verifies offline', async t => {
   t.mock.method(globalThis, 'fetch', async (url: URL) => {
     assert.ok(Object.values(printed).includes(url), 'Only bundled transcriptions may be loaded')
     return new Response(readFileSync(url))
   })
   const books = [gatsby, ...volumes.map(v => v.book)]
-  assert.equal(approvedChapters.size, 90)
+  assert.equal(approvedChapters.size, 91)
   assert.equal(books.reduce((total, book) => total + book.chapters.length, 0), approvedChapters.size)
   const checked = new Set<string>()
   let total = 0
@@ -37,6 +37,6 @@ test('the narration allowlist covers exactly the 90 bundled divisions and every 
     }
   }
   assert.deepEqual(checked, approvedChapters)
-  assert.equal(total, 2862)
+  assert.equal(total, 2889)
   t.diagnostic(`${checked.size} chapter readings, ${total} verified takes`)
 })
