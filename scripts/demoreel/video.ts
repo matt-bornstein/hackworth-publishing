@@ -52,9 +52,10 @@ async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return'
   }
   const output = `cuts/${key}.mp4`
   console.log(`${output} · ${seconds}s`)
+  // Target a shareable sub-100 MB master without re-encoding the montage.
   ffmpeg(work, [...inputs, '-filter_complex', graph, '-map', `[v${pages.length}]`,
     '-frames:v', String(Math.round(seconds * fps)), '-r', String(fps), '-an',
-    '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-maxrate', '9M', '-bufsize', '12M',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '6M', '-bufsize', '8M',
     '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-movie_timescale', '24000', '-video_track_timescale', '24000', output])
   verify(work, output, seconds)
