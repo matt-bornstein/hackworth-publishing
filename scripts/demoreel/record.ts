@@ -77,7 +77,7 @@ export async function record(edit: Edit, work: string, selected: number[], scout
     await enter(page, edit.index)
     for (const [i, shot] of edit.shots.entries()) {
       if (selected.length && !selected.includes(i + 1)) continue
-      const { chapter, setting, visit, key, seconds, camera } = shot
+      const { chapter, setting, visit, key, seconds, camera, rate } = shot
       const dir = join(work, scout ? 'scout' : 'footage', key)
       mkdirSync(dir, { recursive: true })
       console.time(key)
@@ -93,11 +93,11 @@ export async function record(edit: Edit, work: string, selected: number[], scout
         }
       }, { chapter, setting, passage: shot.words[0].passage, visit, first: i === 0 })
 
-      const frames = Math.round(seconds * edit.rate)
+      const frames = Math.round(seconds * rate)
       let last = 0
       for (let n = 0; n < frames; n++) {
         if (scout && n !== 0 && n !== Math.floor(frames / 2) && n !== frames - 1) continue
-        const position = cursor(shot, n / edit.rate)
+        const position = cursor(shot, n / rate)
         const image = await page.evaluate(({ position, view, dt }) => {
           const engine = window.reel.engine!
           const { observer } = engine
@@ -121,10 +121,10 @@ export async function record(edit: Edit, work: string, selected: number[], scout
           } finally {
             observer.update = update
           }
-        }, { position, view: viewAt(camera, n / (frames - 1)), dt: (n - last) / edit.rate })
+        }, { position, view: viewAt(camera, n / (frames - 1)), dt: (n - last) / rate })
         writeFileSync(join(dir, `${String(n).padStart(4, '0')}.jpg`), Buffer.from(image, 'base64'))
         last = n
-        if (scout || n % edit.rate === 0) console.log(key, n, '/', frames)
+        if (scout || n % rate === 0) console.log(key, n, '/', frames)
       }
       console.timeEnd(key)
     }

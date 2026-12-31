@@ -39,12 +39,12 @@ if (command === 'list') {
 } else if (command === 'plan') {
   const edit = readEdit(source, work)
   const { captions } = await import('./captions.ts')
-  console.log(`${edit.title} · ${edit.author} · ${edit.rate} scene frames/s`)
+  console.log(`${edit.title} · ${edit.author} · ${edit.rate} fps default`)
   for (const shot of edit.shots) {
     if (captions(shot).some(p => p.end - p.frame < 20)) {
       console.warn(`Check ${shot.key}: a caption is visible for less than 20 frames`)
     }
-    console.log(`${shot.key}  ${shot.start.toFixed(2)}s +${shot.seconds.toFixed(2)}s  ${shot.visit}  ${shot.quote}`)
+    console.log(`${shot.key}  ${shot.start.toFixed(2)}s +${shot.seconds.toFixed(2)}s  ${shot.rate} fps  ${shot.visit}  ${shot.quote}`)
   }
 } else if (command === 'finish') {
   const { finish } = await import('./video.ts')

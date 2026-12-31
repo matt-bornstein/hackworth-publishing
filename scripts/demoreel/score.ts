@@ -14,7 +14,7 @@ const number = (n: number) => String(n).padStart(2, '0')
 
 export type View = [x: number, y: number, z: number, lookX: number, lookY: number, lookZ: number, fov: number]
 export type Music = [part: Part, bars: number, peak: number, firstBar?: number][]
-type Shot = { visit: string; pages: string[]; camera?: View[]; gamma?: number; music?: Music }
+type Shot = { visit: string; pages: string[]; camera?: View[]; gamma?: number; music?: Music; native?: boolean }
 export type Sheet = { book: string; shots: Shot[]; overture?: Music }
 export type Recording = { quote: string; starts: number[]; duration: number }
 
@@ -107,7 +107,9 @@ export function timeShots(sheet: ReturnType<typeof resolveSheet>, audio: Recordi
     }
     const lead = (seconds[i] - duration) * (i === 0 ? .5 : .34)
     const words = shot.words.map((w, j) => ({ ...w, at: starts[j] + lead }))
-    const cut = { ...shot, words, start, lead, duration, seconds: seconds[i], key: number(i + 1) }
+    // Give fast action native frames without moving any edit point.
+    const cut = { ...shot, words, start, lead, duration, seconds: seconds[i], key: number(i + 1),
+      rate: shot.native ? fps : rate }
     start += seconds[i]
     return cut
   })

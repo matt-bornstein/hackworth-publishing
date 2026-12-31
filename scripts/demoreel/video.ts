@@ -61,7 +61,7 @@ async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return'
 export async function cutVideo(edit: Edit, work: string, selected: number[]) {
   mkdirSync(join(work, 'cuts'), { recursive: true })
   for (const [i, shot] of edit.shots.entries()) {
-    if (!selected.length || selected.includes(i + 1)) await encode(work, edit.rate, shot)
+    if (!selected.length || selected.includes(i + 1)) await encode(work, shot.rate, shot)
   }
 }
 

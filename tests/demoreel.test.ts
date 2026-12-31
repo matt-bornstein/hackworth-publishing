@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { caption, captions, subtitles } from '../scripts/demoreel/captions.ts'
-import { bookend, cursor, lengths, readSheet, resolveSheet, timeShots } from '../scripts/demoreel/score.ts'
+import { bookend, cursor, fps, lengths, readSheet, resolveSheet, timeShots } from '../scripts/demoreel/score.ts'
 import { scriptPosition } from '../src/story/script-position.ts'
 
 const peter = readSheet('scripts/demoreel/peter-pan.json')
@@ -42,6 +42,7 @@ test('cuts fit two minutes on either capture grid, never truncating a spoken lin
     for (const cut of shots) {
       assert.ok(cut.seconds >= 5 && cut.seconds <= 10)
       assert.equal(cut.seconds * rate, Math.round(cut.seconds * rate))
+      assert.equal(cut.rate, cut.native ? fps : rate)
       assert.ok(cut.lead > 0 && cut.lead + cut.duration < cut.seconds)
       assert.equal(cut.start, at)
       at += cut.seconds
@@ -53,6 +54,20 @@ test('cuts fit two minutes on either capture grid, never truncating a spoken lin
   assert.throws(() => lengths([10, ...Array(17).fill(5)], 24), /too long/)
   assert.throws(() => lengths([NaN], 24), /duration/)
   assert.throws(() => lengths([], 7), /divisor/)
+})
+
+test('switching a fast shot to native capture leaves every edit and subtitle in place', () => {
+  const allAtEight = timeShots({
+    ...peter, shots: peter.shots.map(s => ({ ...s, native: false })),
+  }, takes, 8)
+  const mixed = timeShots(peter, takes, 8)
+  assert.ok(mixed.shots.some(cut => cut.rate === fps))
+  assert.ok(mixed.shots.some(cut => cut.rate === 8))
+  assert.equal(subtitles(mixed), subtitles(allAtEight))
+  for (const [i, cut] of mixed.shots.entries()) {
+    assert.equal(cut.start, allAtEight.shots[i].start)
+    assert.deepEqual(cut.words, allAtEight.shots[i].words)
+  }
 })
 
 test('word starts drive exact script and chapter positions across caption and paragraph breaks', () => {
