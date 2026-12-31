@@ -342,7 +342,7 @@ async function leave(contents: boolean) {
   get('loading').hidden = false
   curtain.hidden = true
   transitioning = false
-  bookshelf.focus()
+  bookshelf.focus(chapter)
 }
 
 function refreshSound() {

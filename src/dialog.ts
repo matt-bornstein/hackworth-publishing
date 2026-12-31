@@ -45,6 +45,24 @@ export function showScenes(book: Book, chapter: number, select: (scene: number, 
     return button
   })
 
+  // Let readers scan a long chapter without starting it. The buttons
+  // retain native Tab, Enter and Space behavior, and the dialog owns Esc.
+  menu.onkeydown = event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const i = buttons.indexOf(event.target as HTMLButtonElement)
+    if (i < 0) return
+    let next: number
+    switch (event.key) {
+      case 'ArrowDown': next = i + 1; break
+      case 'ArrowUp': next = i - 1; break
+      case 'Home': next = 0; break
+      case 'End': next = buttons.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    buttons[next]?.focus()
+  }
+
   if (current === undefined) {
     const count = sceneCount(scenes.length)
     showDialog(label === entry.title ? count : `${label} · ${count}`, entry.title, menu)

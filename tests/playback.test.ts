@@ -602,10 +602,22 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
         for (let page = 0; page < Math.floor(index / 8); page++) await key('ArrowRight')
       }
       assert.ok(!row.hidden)
+      const titleButton = row.querySelector<HTMLButtonElement>('.chapter-link')!
+      titleButton.onfocus = () => { Object.assign(document, { activeElement: titleButton }) }
       const trigger = row.querySelector<HTMLButtonElement>('.scene-count')!
       trigger.click()
       requestedDialogs++
       assert.ok(info.open && get('theatre').hidden)
+      const items = info.querySelectorAll<HTMLButtonElement>('.setting-menu button')
+      items.forEach(item => { item.onfocus = () => { Object.assign(document, { activeElement: item }) } })
+      const browse = (from: number, key: string, to: number) => {
+        items[from].dispatchEvent(Object.assign(new Event('keydown', { bubbles:true, cancelable:true }), { key }))
+        assert.ok(document.activeElement === items[to] && info.open)
+      }
+      browse(0, 'End', target)
+      browse(target, 'ArrowUp', target - 1)
+      browse(target - 1, 'ArrowDown', target)
+      browse(target, 'Home', 0)
       await key('ArrowLeft')
       await click('dismiss')
       assert.ok(!info.open && !row.hidden && !leaf.inert)
@@ -627,6 +639,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.ok(passage(start).hasAttribute('aria-current'))
       await click('contents')
       assert.ok(!row.hidden && !leaf.inert)
+      assert.ok(document.activeElement === titleButton, 'return to the chosen chapter')
       assert.deepEqual([checks, posts.length, started], network)
 
       await click('sound')
