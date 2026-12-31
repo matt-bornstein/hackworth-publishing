@@ -128,7 +128,7 @@ each WAV, not the finished reel).
   record 720×1280 scene frames at 8 fps, interpolate only within each shot
   and scale to 1080×1920 before lettering. Add `"native": true` to fast action
   shots to capture all 24 frames/s without changing any edit points (see
-  Peter's dive). Both shelf shots always use 1080×1920 at 24 fps.
+  Peter's dive and the duel). Both shelf shots always use 1080×1920 at 24 fps.
 
 ```sh
 export REEL_FPS=24
@@ -176,6 +176,8 @@ below. You can `cut` finished shots while other shots are recording.
   Use `"camera": [[...], [...]]` for a steady push or track; waypoints are
   equally spaced in time. Frame faces and action above the lower third and
   clear of the right-hand buttons. Check for clipping throughout a move.
+  For overlapping action, try moving up and around the actors. In the duel,
+  looking down over Peter's shoulder separates the blades from the faces.
   Use `gamma` from 0.5 to 2 only as needed; above 1 lifts dark shots.
 - **Sound:** the editor ducks the backing under each reading. It renders
   Peter Pan's matching in-scene effects and music from the app's score.
