@@ -1,6 +1,7 @@
 import { addIcons, animate, get, icon } from './ui'
 import { Bookshelf } from './bookshelf'
 import { collection } from './collection'
+import { showDialog, showScenes } from './dialog'
 import { playerFor, Sound } from './sound'
 import { gatsby, type Book } from './story/books'
 import { scriptPosition } from './story/script-position'
@@ -46,8 +47,10 @@ const cursor = new SceneCursor(canvas, mode => {
   if (engine && !theatre.hidden) showMouseHint()
 })
 const readingPanel = new ReadingPanel(() => cursor.unlock(), at => seekPassage(at, true))
-const editions = collection((selected, index, pointerType) => {
+const editions = collection((selected, index, pointerType, scene) => {
   if (!bookshelf.opened || transitioning || bookshelf.selected?.book !== selected) return
+  // Release the modal's focus before requesting pointer lock in this gesture.
+  if (info.open) info.close()
   if (pointerType === 'mouse' || (!pointerType && matchMedia('(pointer: fine)').matches)) {
     cursor.lock('chapter')
   }
@@ -66,7 +69,7 @@ const editions = collection((selected, index, pointerType) => {
     panel.style.setProperty('--book-ink',accent)
     panel.style.setProperty('--case',binding.cloth)
   }
-  void go(index, 0)
+  void go(index, scene)
 }, about)
 const bookshelf = new Bookshelf(editions, opening => {
   sound.flip()
@@ -398,15 +401,12 @@ function setRepeat(on: boolean) {
 
 function modal(kicker: string, title: string, content: string) {
   suspend()
-  const article = info.querySelector('article')!
-  article.innerHTML = `<div class="kicker">${kicker}</div><h2 id="info-title">${title}</h2>${content}`
+  const article = showDialog(kicker, title, content)
   const sample = article.querySelector('audio')
   if (sample) sample.onerror = () => {
     sample.hidden = true
     article.querySelector<HTMLElement>('.sample-unavailable')!.hidden = false
   }
-  info.showModal()
-  info.scrollTop = 0
   return article
 }
 
@@ -454,6 +454,7 @@ function controls() {
   const shelf = theatre.hidden ? [
     ['Rotate shelf', mobile ? 'Drag the shelf' : 'Drag or Shift + arrows'],
     ['Reset shelf view', mobile ? 'Tap Reset view' : 'R or Esc'],
+    ['Jump to a scene', 'Select the scene count'],
   ] : []
   const rows = mobile ? [
     ['Walk', 'Joystick or tap ground'], ['Look around', 'Swipe the scene'],
@@ -477,17 +478,11 @@ function controls() {
 }
 
 function chooseSetting() {
-  const { chapters, settings, readings } = book
-  const locations = settings[chapter]
-  const times = readings[chapter]
-  const article = modal(division(chapters[chapter]), 'Settings', `
-    <div class="setting-menu">${locations.map((scene, i) =>
-      `<button${i === setting ? ' aria-current="location"' : ''}><span>${String(i + 1).padStart(2, '0')}</span>${scene.title}<span>¶ ${times.changes[i] + 1}</span></button>`
-    ).join('')}</div>`)
-  article.querySelectorAll('button').forEach((item, i) => {
-    item.onclick = () => { if (i === setting) info.close(); else void go(chapter, i) }
-  })
-  article.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+  suspend()
+  showScenes(book, chapter, i => {
+    if (i === setting) info.close()
+    else void go(chapter, i)
+  }, setting)
 }
 
 // A text activation means "play from here"; the scrubber preserves pause.
@@ -543,7 +538,7 @@ get('about').onclick = () => {
   const titles = new Intl.ListFormat('en').format(editions.map(e => `<em>${e.title}</em>`))
   modal('About the shelf', publisher, `
     <p>Drag to turn the shelf. Select a spine or an exposed cover to pull the book forward. Select the cover again to open it, or the shelf to put it back.</p>
-    <p>${titles} include the full text. Pick a chapter to start reading or listening.</p>`)
+    <p>${titles} include the full text. Pick a chapter or scene in Contents to start reading or listening.</p>`)
 }
 get('controls').onclick = get('world-controls').onclick = controls
 get('sound').onclick = get('world-sound').onclick = toggleSound

@@ -1,5 +1,6 @@
 import { Group, MathUtils, Scene } from 'three'
 import { CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js'
+import { sceneCount, showScenes } from './dialog'
 import type { Book } from './story/books'
 import { icon } from './ui'
 import { division } from './volumes/contract'
@@ -13,7 +14,7 @@ export interface Edition {
   height: number
   breadth: number
   book: Book
-  read: (chapter: number, pointerType: string) => void
+  read: (chapter: number, pointerType: string, scene?: number) => void
   about: () => void
 }
 
@@ -120,14 +121,28 @@ function printPages(left: HTMLElement, right: HTMLElement, edition: Edition) {
     const row = document.createElement('li')
     const button = document.createElement('button')
     const label = division(chapter)
-    button.setAttribute('aria-label', label===title ? title : `${label}: ${title}`)
+    const name = label === title ? title : `${label}: ${title}`
+    button.className = 'chapter-link'
+    button.setAttribute('aria-label', name)
     const numeral = document.createElement('span')
     numeral.textContent = number
     if (number.length>3) numeral.className = 'wide-numeral'
-    if (title.length>23) button.className = 'wide-caption'
-    button.append(numeral, title, icon('ChevronRight'))
+    if (title.length>23) button.classList.add('wide-caption')
+    button.append(numeral, title)
     button.onclick = e => edition.read(i, e.pointerType)
-    row.append(button)
+
+    const scenes = document.createElement('button')
+    const count = sceneCount(edition.book.settings[i].length)
+    scenes.className = 'scene-count'
+    scenes.setAttribute('aria-label', `${count} in ${name}`)
+    scenes.setAttribute('aria-haspopup', 'dialog')
+    scenes.setAttribute('aria-controls', 'info')
+    scenes.append(count, icon('ChevronRight'))
+    scenes.onclick = () => {
+      scenes.focus({ preventScroll: true })
+      showScenes(edition.book, i, (scene, pointerType) => edition.read(i, pointerType, scene))
+    }
+    row.append(button, scenes)
     list.append(row)
     return row
   })

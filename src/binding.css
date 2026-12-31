@@ -176,7 +176,7 @@
 .multi-line .title-type { font-size: 72px; margin: 0; }
 .multi-line .byline { font-size: 34px; letter-spacing: 3.2px; }
 .multi-line .title-page img { width: 70%; margin: 33px auto; }
-.index-page { padding: 96px 94px 65px 118px; }
+.index-page { padding: 96px 67px 65px 91px; }
 .index-page h2 { font-size: 88px; font-weight: 450; line-height: 1.18; letter-spacing: -1.5px; margin: 0; }
 .rule {
   color: #a17a3d;
@@ -195,31 +195,53 @@
 }
 .index-page ol { padding: 0; margin: 0 0 47px; list-style: none; }
 .index-page .rule { white-space: nowrap; }
+/* Two independent targets on one printed line. Keep the 109-unit pitch
+   used by the camera for the zoom through the selected chapter. */
+.index-page li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px;
+}
 .index-page li + li { border-top: 2px solid #8e734731; }
 .index-page li button {
-  width: 100%;
   height: 107px;
-  display: grid;
-  grid-template-columns: 114px 1fr 60px;
-  padding: 0;
-  align-items: center;
-  font: 460 49px / 1.03 var(--serif);
-  text-align: left;
   transition: background-color .2s;
 }
-.index-page button span {
+.chapter-link {
+  display: grid;
+  grid-template-columns: 102px minmax(0, 1fr);
+  padding-right: 10px;
+  font: 460 49px / 1.03 var(--serif);
+  text-align: left;
+  text-wrap: balance;
+}
+.chapter-link span {
   text-align: center;
   font: 500 36px / 1 var(--engraving);
   color: #93672d;
-  margin-right: 25px;
+  margin-right: 18px;
 }
-.index-page button svg { width: 35px; height: 35px; color: #987338; margin: auto; }
-.index-page li button.wide-caption { font-size: 41px; line-height: 1.08; text-wrap: balance; }
-.index-page button span.wide-numeral { font-size: 28px; margin-right: 12px; }
+.chapter-link.wide-caption { font-size: 40px; line-height: 1.08; }
+.chapter-link .wide-numeral { font-size: 28px; margin-right: 12px; }
+.scene-count {
+  justify-content: flex-end;
+  gap: 6px;
+  font: italic 500 37px / 1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #80591f;
+  white-space: nowrap;
+}
+.scene-count::before {
+  content: '';
+  height: 1em;
+  border-left: 2px solid #8e734750;
+  margin-right: auto;
+}
+.index-page button svg { width: 35px; height: 35px; color: #987338; }
 .index-page button:is(:hover,:focus-visible) {
   background-color: #ba923420;
-  outline-offset: 1px;
+  outline-offset: -3px;
 }
+.index-page button:focus-visible { outline-width: 4px; }
 .index-page button:hover svg { transform: translateX(8px); }
 .contents-pages {
   display: flex;
@@ -246,7 +268,10 @@
   color: var(--ink);
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .index-page li button { font-size: 59px; grid-template-columns: 90px 1fr 42px; }
   .index-page { padding-inline: 54px; }
-  .index-page button span { font-size: 43px; }
+  .index-page li { grid-template-columns: minmax(0, 1fr) 210px; }
+  .chapter-link { font-size: 52px; line-height: 1; }
+  .chapter-link.wide-caption { font-size: 42px; }
+  .chapter-link span { font-size: 43px; }
+  .scene-count { font-size: 43px; }
 }

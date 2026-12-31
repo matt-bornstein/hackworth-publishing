@@ -117,6 +117,12 @@ paths. Do not project closed-book artwork as separate CSS planes.
    returns the visible row for the entry zoom in `Bookshelf.draw()`. Check the
    sliding window of three ranges and the previous/next arrows. Test long
    titles, keyboard range changes and returning to the final chapter.
+6. Keep the chapter title and scene count separate buttons on the same row.
+   [The scene picker](src/dialog.ts) lists `book.settings[chapter]` in order,
+   even before the reading loads. Browsing must not start playback. Pass
+   the chosen scene index through `edition.read` to `go`; after preparation
+   use `reading.changes[scene]` for the exact start. Test every scene,
+   including unnumbered entries and repeated chapter numbers across parts.
 
 ## 4. Register the book, player and production
 
