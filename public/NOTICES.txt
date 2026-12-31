@@ -67,13 +67,33 @@ For the additional CC0 surface scans, processing and author credits see
 /scene/peter-pan/CREDITS.md, /scene/peter-pan/scans.json and the above
 Amontillado ledger. For portraits and creatures see /cast/CREDITS.md.
 
+The Tale of Peter Rabbit — theatrical reading
+---------------------------------------------
+Text and illustrations by Beatrix Potter, Frederick Warne & Co., 1902.
+Public domain in the United States. Check the laws where you live.
+Project Gutenberg 14838, prepared by Robert Cicconetti, Ronald Holder
+and the PG Online Distributed Proofreading Team.
+  https://www.gutenberg.org/cache/epub/14838/pg14838-images.html
+  Narrator: Alice.
+  https://elevenlabs.io/app/voice-library?voiceId=Xb7hH8MSUJpSbSDYk0k2
+
+The reading follows all 36 paragraphs, joining the stepped list of names
+and normalizing white space. The title, illustrations, colophon, THE END
+and site boilerplate are not spoken. Potter's illustrations guided the
+colour, costume, proportions and staging. The binding, animal models,
+settings, flower-press toys, music and sound effects were made for this
+edition. No illustration files or recordings are bundled from the source.
+The painted washes and ink are generated in code over the shared surfaces,
+including the CC0 soil study credited in /scene/peter-pan/CREDITS.md.
+See /cast/CREDITS.md for the human portraits.
+
 Narration and playback
 ----------------------
 The narrator names above identify ElevenLabs catalog voices, not
 author recordings. Samples are from the public voice catalog. Synthesis
 uses Eleven Flash v2.5.
 
-For all five readings, starting a chapter with sound on or
+For all six readings, starting a chapter with sound on or
 enabling sound during playback automatically requests narration. Short
 passages go to Hackworth Publishing and, only for new audio, to ElevenLabs.
 Hackworth Publishing retains the generated audio, caption times and
@@ -96,7 +116,7 @@ staging are original to this project. The adult cast is based on CC0 meshes
 and textures; see /cast/CREDITS.md for the complete material provenance.
 
 The adjoining rooms, exploratory routes, supporting performances and
-animated miniatures in all five books were designed for Hackworth Publishing.
+animated miniatures in all six books were designed for Hackworth Publishing.
 The miniature captions are original jokes, not quotations from the texts.
 The close-up grain, weave, glaze, metal, mineral and leaf detail maps
 are generated in code.
