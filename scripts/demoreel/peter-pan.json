@@ -1,0 +1,105 @@
+{
+  "book": "peter-pan",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "shots": [
+    {
+      "visit": "peter-pan-1-1",
+      "pages": ["All children, except one,\ngrow up."],
+      "camera": [[-14.74, 1.59, 15.98, -13.69, 0.9, 12.07, 75], [-15.5, 1.1, 14.2, -14.45, 0.66, 12.36, 53]]
+    },
+    {
+      "visit": "peter-pan-3-30",
+      "pages": ["“I was crying because I can’t\nget my shadow to stick on.", "Besides, I wasn’t crying.”"],
+      "camera": [[-0.98, 1.32, 1.07, -0.78, 0.94, -0.72, 67], [-1.32, 1.15, 0.72, -0.67, 1.06, -0.79, 54]]
+    },
+    {
+      "visit": "peter-pan-3-153",
+      "pages": ["“You just think lovely\nwonderful thoughts,”", "Peter explained, “and they\nlift you up in the air.”"],
+      "camera": [[0.04, 1.33, 2.9, 0.68, 1.04, 0.42, 59], [-0.73, 1.46, 3.11, 0.67, 1.23, 0.36, 67], [-1.57, 1.62, 3.65, 0.55, 2.05, 0.04, 69]]
+    },
+    {
+      "visit": "peter-pan-4-1",
+      "pages": ["“Second to the right, and\nstraight on till morning.”", "That, Peter had told Wendy,\nwas the way to the Neverland;"],
+      "camera": [[0.18, 1.5, 4.9, -0.01, 1.56, 0, 73], [-0.61, 1.76, 3.6, 0.29, 1.86, -0.28, 65]]
+    },
+    {
+      "visit": "peter-pan-4-6",
+      "pages": ["Eventually Peter would\ndive through the air,", "and catch Michael just before\nhe could strike the sea,"],
+      "camera": [[-4.7, 3.4, 0.3, -1.88, 2.2, -4.4, 65], [-4.64, 2.72, -3.21, -1.48, 1.13, -6.82, 69], [-5.1, -0.1, -7.5, -0.23, -3.24, -11.81, 59], [-3.76, -1.72, -8.46, 0.06, -3.66, -12.37, 57], [-2.9, -2.52, -9.2, 0.7, -3.39, -11.56, 53]]
+    },
+    {
+      "visit": "peter-pan-4-32",
+      "pages": ["“There it is,” said Peter calmly.", "“Where, where?”", "“Where all the arrows\nare pointing.”"],
+      "camera": [[1.2, 2.33, 4.33, 0.12, 1.59, -0.34, 72], [-0.32, 2.93, 3.07, -0.27, 0.87, -4, 76]]
+    },
+    {
+      "visit": "peter-pan-5-38",
+      "pages": ["“Peter flung my arm,”\nhe said, wincing,", "“to a crocodile that\nhappened to be passing by.”"],
+      "camera": [[0.66, 1.5, 3.89, 0.35, 1.21, 0.6, 61], [0.22, 1.47, 2.52, 1.01, 1.45, 0.46, 49]]
+    },
+    {
+      "visit": "peter-pan-5-15",
+      "pages": ["When they have passed,\ncomes the last figure of all,", "a gigantic crocodile."],
+      "camera": [
+        [-4.72, 1.39, 2.84, -8.25, 0.59, 0, 63],
+        [-3.11, 1.23, 2.84, -6.74, 0.54, -0.43, 68],
+        [-1.16, 1.07, 2.78, -4.49, 0.49, -0.74, 68],
+        [1.07, 0.89, 2.75, -1.6, 0.45, -0.59, 70],
+        [3.01, 0.71, 2.67, 0.6, 0.44, -0.09, 69],
+        [3.81, 0.58, 2.49, 1.41, 0.45, 0.16, 64],
+        [4.13, 0.51, 2.14, 1.94, 0.45, 0.33, 59]
+      ]
+    },
+    {
+      "visit": "peter-pan-6-94",
+      "pages": ["“Roses,” cried Peter sternly.", "Quickly they made-believe", "to grow the loveliest roses\nup the walls."],
+      "camera": [[-0.7, 1.45, 6.26, 0.01, 1.06, 0.57, 75], [0.28, 1.82, 5.44, 0, 1.21, 0.8, 68]]
+    },
+    {
+      "visit": "peter-pan-8-1",
+      "pages": ["The goals are at each end\nof the rainbow,", "and the keepers only are\nallowed to use their hands."],
+      "camera": [[-3.3, 0.94, 1.38, -4.3, 0.08, -1.66, 70], [-0.52, 2.52, 8.56, 0, 1.18, -1.66, 85], [3.62, 0.89, 1.84, 4.48, 0.13, -1.59, 68]]
+    },
+    {
+      "visit": "peter-pan-8-128",
+      "pages": ["He gave the pirate a hand\nto help him up.", "It was then that Hook bit him."],
+      "camera": [[-0.64, 1.38, -2.39, -0.13, 0.76, 0.31, 61], [-0.24, 0.99, -1.63, -0.11, 0.86, 0.29, 51]]
+    },
+    {
+      "visit": "peter-pan-8-162",
+      "pages": ["It was saying,", "“To die will be an\nawfully big adventure.”"],
+      "camera": [[-1.59, 1.03, -3.47, 0.12, 0.78, 0.17, 57], [-0.42, 0.81, -1.43, 0.12, 1.08, 0.17, 47]]
+    },
+    {
+      "visit": "peter-pan-13-44",
+      "pages": ["“It was poisoned, Peter,”\nshe told him softly;", "“and now I am going\nto be dead.”"],
+      "camera": [[2.54, 1.4, 0.61, 3.21, 1.06, -0.54, 55], [2.28, 1.1, 0.06, 3.2, 1.09, -0.5, 53]]
+    },
+    {
+      "visit": "peter-pan-13-54",
+      "pages": ["“If you believe,”\nhe shouted to them,", "“clap your hands;\ndon’t let Tink die.”", "Many clapped."],
+      "camera": [[3.79, 1.09, -0.65, 2.84, 1.02, -2.31, 59], [3.71, 1.5, 0.18, 2.87, 1, -2.39, 61]]
+    },
+    {
+      "visit": "peter-pan-15-58",
+      "pages": ["“Peter Pan the avenger!”\ncame the terrible answer;", "and as he spoke Peter\nflung off his cloak."],
+      "camera": [[-0.62, 1.04, -2.21, 0, 1.03, -3.05, 57], [-0.38, 0.88, -1.86, -0.04, 1.04, -3.08, 72]]
+    },
+    {
+      "visit": "peter-pan-15-71",
+      "pages": ["Without more words\nthey fell to,", "and for a space there was\nno advantage to either blade."],
+      "camera": [[0.46, 1.52, -3.13, 0.08, 1.02, 0, 76], [-0.25, 1.19, -2.93, 0.14, 1, 0, 77]]
+    },
+    {
+      "visit": "peter-pan-17-139",
+      "pages": ["“I am old, Peter.", "I am ever so much\nmore than twenty.", "I grew up long ago.”", "“You promised not to!”"],
+      "camera": [[1.79, 1.59, 2.72, 2.36, 1.21, -0.16, 62], [1.39, 1.41, 2.04, 2.13, 1.24, -0.06, 59]]
+    },
+    {
+      "visit": "peter-pan-17-157",
+      "pages": ["Our last glimpse of her\nshows her at the window,", "watching them receding\ninto the sky", "until they were\nas small as stars."],
+      "camera": [[-1.4, 1.6, 0.65, -0.15, 1.62, -4.54, 64], [-0.53, 1.62, -2.18, 0.05, 1.93, -4.65, 52]]
+    }
+  ]
+}

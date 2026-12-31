@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { bookend, cursor, lengths, readSheet, resolveSheet, timeShots } from '../scripts/demoreel/score.ts'
+import { scriptPosition } from '../src/story/script-position.ts'
+
+const peter = readSheet('scripts/demoreel/peter-pan.json')
+const takes = peter.shots.map(({ quote, words }) => ({
+  quote, duration: 2.5 + words.length * .16,
+  starts: words.map((_, i) => .1 + i * .16),
+}))
+
+test('opening words resolve against the same shelf, including sparse and unnumbered editions', () => {
+  for (const [book, visit, first, line] of [
+    ['gatsby', 'west', 'In my younger and more vulnerable years', 65],
+    ['leagues', 'leagues-1-1', 'The year 1866 was signalised', 10001],
+    ['time-machine', 'time-machine-1-1', 'The Time Traveller (for so it will', 10001],
+    ['amontillado', 'amontillado-1-1', 'The thousand injuries of Fortunato', 10001],
+    ['peter-pan', 'peter-pan-1-1', 'All children, except one, grow up.', 10001],
+  ] as const) {
+    const { shots } = resolveSheet({ book, shots: [{ visit, pages: [first] }] })
+    assert.equal(shots[0].track.cues[shots[0].words[0].passage][0], line)
+  }
+})
+
+test('a misquote, wrong visit, ambiguous phrase or skipped opening stops the edit', () => {
+  const opening = (pages: string[], visit = 'peter-pan-1-1') =>
+    resolveSheet({ book: 'peter-pan', shots: [{ visit, pages }] })
+  assert.throws(() => opening(['All children grow up.']), /one match/)
+  assert.throws(() => opening(['All children, except one,'], 'peter-pan-3-30'), /one match/)
+  assert.throws(() => opening(['the']), /one match/)
+  assert.throws(() => opening(['except one, grow up.']), /opening words/)
+  assert.throws(() => opening(['All children,', '']), /nonempty/)
+})
+
+test('cuts fit two minutes on either capture grid, never truncating a spoken line', () => {
+  assert.equal(new Set(peter.shots.map(s => s.visit)).size, 18)
+  assert.equal(peter.shots.at(-1)!.chapter, 16)
+  for (const rate of [8, 24]) {
+    const { shots } = timeShots(peter, takes, rate)
+    let at = bookend
+    for (const cut of shots) {
+      assert.ok(cut.seconds >= 5 && cut.seconds <= 10)
+      assert.equal(cut.seconds * rate, Math.round(cut.seconds * rate))
+      assert.ok(cut.lead > 0 && cut.lead + cut.duration < cut.seconds)
+      assert.equal(cut.start, at)
+      at += cut.seconds
+    }
+    assert.ok(Math.abs(at + bookend - 120) < 1e-9)
+  }
+  assert.throws(() => lengths([5, 7], 24), /more material/)
+  assert.throws(() => lengths(Array(18).fill(7), 24), /too long/)
+  assert.throws(() => lengths([10, ...Array(17).fill(5)], 24), /too long/)
+  assert.throws(() => lengths([NaN], 24), /duration/)
+  assert.throws(() => lengths([], 7), /divisor/)
+})
+
+test('word starts drive exact script and chapter positions across caption and paragraph breaks', () => {
+  const { shots } = timeShots(peter, takes, 8)
+  let crossings = 0
+  for (const shot of shots) {
+    let previous = -1
+    for (const word of shot.words) {
+      const point = cursor(shot, word.at)
+      assert.deepEqual(point, scriptPosition(shot.track, word.passage, word.from))
+      assert.ok(point.characters > previous)
+      assert.equal(shot.track.setting(word.passage), shot.setting)
+      if (word.passage !== shot.words[0].passage) crossings++
+      previous = point.characters
+    }
+    const last = shot.words.at(-1)!
+    assert.deepEqual(cursor(shot, shot.seconds), scriptPosition(shot.track, last.passage, last.to))
+  }
+  assert.ok(crossings > 0)
+  for (const bad of [{ quote: 'Wrong take' }, { starts: [] }, { starts: [0, .3, .2, .4, .5, .6] }]) {
+    assert.throws(() => timeShots(peter, [{ ...takes[0], ...bad }, ...takes.slice(1)], 8), /recording/)
+  }
+})

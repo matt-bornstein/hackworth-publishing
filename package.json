@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "press": "node --import tsx art/press/print.mjs",
+    "demoreel": "node --import tsx scripts/demoreel/index.ts",
     "narration:roots": "tsx scripts/narration-roots.ts",
     "predev": "npm run press",
     "dev": "vite --host 127.0.0.1 --port 4397",
@@ -20,6 +21,7 @@
     "@types/three": "^0.187.0",
     "fontkit": "^3.1.1",
     "linkedom": "^0.18.15",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "~7.0.2",
