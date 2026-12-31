@@ -3,7 +3,7 @@ import { gardener } from '../../../cast/peter-rabbit/gardener'
 import { neighbour } from '../../../cast/peter-rabbit/neighbours'
 import { looseJacket, looseShoe, type Rabbit } from '../../../cast/peter-rabbit/rabbits'
 import { paint } from '../../../furniture/finishes'
-import { front, sequence, signs, type P } from '../../../furniture/workshop'
+import { front, sequence, signs } from '../../../furniture/workshop'
 import type { Stage } from '../../../world/stage'
 import { half, random } from '../../../world/workshop'
 import { at, ease, hold, mix, phase, pulse, scrapes, u, type Play } from '../play'
@@ -53,14 +53,14 @@ function onions(s:Stage) {
  * target from the top of the moving rail rather than from a world height. */
 function peep(boy:Rabbit, cart:Barrow, amount:number) {
   cart.rock(amount)
+  if (!amount) return
   const base=cart.foot.localToWorld(new Vector3(0,0,-.601))
   boy.root.position.lerp(base,amount)
-  const grip=(side:number): P => {
+  const grip=(side:number) => {
     const lip=cart.foot.localToWorld(new Vector3(-.145*side,.543,-.984))
-    const hand=boy.root.worldToLocal(lip)
-    return [mix(.141*side,hand.x,amount),mix(.393,hand.y,amount),mix(.174,hand.z,amount)]
+    return boy.root.worldToLocal(lip).toArray()
   }
-  return {gripL:grip(1),gripR:grip(-1)}
+  return {gripL:grip(1),gripR:grip(-1),gripWeight:amount}
 }
 
 export function hoe(s:Stage,v:Visit,cart:Barrow):Play {
@@ -100,7 +100,7 @@ export function hoe(s:Stage,v:Visit,cart:Barrow):Play {
       const land=u(p,climb,peepOver)
       const rail=peep(boy,cart,ease(land,.34,1))
       boy.root.position.y+=.96*sin(PI*land)
-      boy.pose({phase:t,coat:'bare',wet:.327,...move, ...(land>0 ? rail : {}),
+      boy.pose({phase:t,coat:'bare',wet:.327,...move,...rail,
         pitch:.28*(1-land)-.153*ease(p,peepOver,see),ears:low,flat:.68*low,
         lean:.36*land,crouch:.79*low,turn:.61*hold(p,hear,27.221,27.329,hide)
           -.43*hold(p,see,27.777,27.859,gate),blink:pulse(p,scrapes[3],27.345,hide)})
@@ -149,7 +149,7 @@ export function dash(s:Stage,v:Visit,cart:Barrow): Play {
       const rail=peep(boy,cart,1-ease(landing,.084,.887))
       boy.root.position.y+=.846*sin(landing*PI)
       const flat=hold(p,29.376,slip,29.681,29.814)
-      boy.pose({phase:t,coat:'bare',wet:.237,...move,...(landing<1?rail:{}),flat,
+      boy.pose({phase:t,coat:'bare',wet:.237,...move,...rail,flat,
         turn:-.26*pulse(p,28,down,jump),pitch:.373*sin(landing*PI),ears:ease(p,jump,go),
         lean:.36*(1-landing),crouch:ease(p,go,28.559)})
       birds.forEach((bird,i)=>{

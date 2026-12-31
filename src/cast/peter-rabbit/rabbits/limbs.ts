@@ -114,8 +114,10 @@ export function forelimb(rig: Studio, spine: Joint, head: Joint, side: Side) {
       .lerp(v(-.043*side,-.1,1),reach*(1-flat))
       .lerp(v(-.421*side,.84,.326).applyQuaternion(head.quaternion),lift*(1-flat))
     if (direct) {
-      target.set(...direct).divideScalar(d.size)
-      aim.copy(target).sub(top).add(v(0,.037,.092))
+      const weight = p.gripWeight ?? 1
+      const grip = v(...direct).divideScalar(d.size)
+      target.lerp(grip,weight)
+      aim.lerp(grip.sub(top).add(v(0,.037,.092)),weight)
     }
     if (aim.lengthSq() < .00001) aim.set(0,0,1)
     aim.normalize()

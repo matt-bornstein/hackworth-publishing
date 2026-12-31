@@ -110,7 +110,7 @@ export function feast(s:Stage,v:Visit): Play {
       const l= Math.max(pulse(p,9,a,b),pulse(p,d,e,10.033))
       const r= Math.max(pulse(p,b,c,d),pulse(p,9.871,10.03,10.196))
       boy.pose({phase:t,coat:'blue',shoes:3,...move,chew,blink:.81*dull,ears:.63*dull,
-        gripL:p<10.55 ? raise(1,l) : undefined,gripR:p<10.55 ? raise(-1,r) : undefined,
+        gripL:raise(1,l),gripR:raise(-1,r),gripWeight:1-ease(p,sick,off),
         lean:.44*dull+.344*ease(p,parsley,11), turn:-.44*pulse(p,9.38,9.59,9.83)-.33*ease(p,parsley,11),
         pitch:-.28*pulse(p,9.59,9.85,10.12)+.19*dull+.32*ease(p,parsley,11)})
       const hop=ease(p,9.98,10.13), dx=mix(-.061,.076,hop)

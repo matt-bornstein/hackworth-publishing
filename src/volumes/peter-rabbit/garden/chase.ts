@@ -187,11 +187,12 @@ export function netting(s:Stage,v:Visit,net: ReturnType<typeof gooseberries>):Pl
   const boy=peter(s,v), man=gardener(s), jacket=castOff(s)
   const flock = [0,1,2].map(i=>neighbour(s,'sparrow',i))
   s.follow(v.turn!,'Peter and the sparrows',boy.head,.37)
+  shadow(s,boy.root,.83,.81)
   shadow(s,man.root,1.91,1.76)
   const run=route([15,-9.547,.827,-half],[15.217,-10.994,.567,-1.79],[15.384,-13.42,.424,-1.287],
     [15.482,-13.658,1.643,.62],[15.55,-12.596,2.42,.35],[impact,-12.4,3.231,.023],
     [release,-12.376,3.141,.043],[free,-12.146,2.653,1.55],[17.773,-10.477,2.614,1.166],
-    [17.83,-9.508,3.352,.31],[18,-9.21,8.818,0])
+    [17.83,-9.222,3.352,.24],[18,-9.21,8.818,0])
   const pursuit=route([17,-16.07,1.164,1.33],[17.209,-14.119,1.471,.914],
     [17.373,-13.416,1.754,.567],[18,-13.416,1.754,.567])
   const loop = new Vector3()

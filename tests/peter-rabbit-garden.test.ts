@@ -47,6 +47,24 @@ async function page(t:TestContext, direct:number) {
     seek(s.script!.cues.at(-1)![0])
     seek(direct)
     compare()
+    // A reversible snap still looks like a snap. Cross the actual word
+    // boundaries and the ends of the two grip releases in both directions.
+    const peter=s.live.getObjectByName('Peter'), gardener=s.live.getObjectByName('Mr. McGregor')
+    const joints=peter ? ['head','gripL','gripR','soleL','soleR'].map(name=>find(name,peter)) : []
+    if (gardener instanceof Group) {
+      const man=actorAt(gardener)!
+      joints.push(man.leftHand,man.rightHand)
+    }
+    const edges=s.script!.cues.map(([p])=>p)
+    if (v.line===10009) edges.push(10.55)
+    if (v.line===10028) edges.push(28.289)
+    for (const p of edges) {
+      seek(p-1e-7)
+      const before=joints.map(o=>pt(o))
+      seek(p+1e-7)
+      joints.forEach((o,i)=>assert.ok(pt(o).distanceTo(before[i])<.0002,`${v.id}: ${o.name} snaps at ${p}`))
+    }
+    seek(direct)
     s.tick(3,10000+direct)
     s.scene.updateMatrixWorld(true)
     compare()
@@ -168,6 +186,29 @@ test('Potter · the net catches the button, not the rabbit; the landing sieve is
   assert.ok(s.focus.anchor===find('head',boy))
   seek(15.763)
   assert.ok(worn.visible && !left.visible && !find('Shoe L',boy).visible)
+  // On the sprint back to the shed, clear the diagonal brace of the net.
+  for (let p=17.825;p<17.86;p+=.001) {
+    seek(p)
+    const {x,z}=pt(boy)
+    assert.ok(walkable(x,z,s.bounds,s.walls),`brace clips Peter at ${p}`)
+  }
+})
+
+test('Potter · wet ears throw off nine drops before the first hesitant steps',async t=>{
+  const {s,find,seek,repeat}=await page(t,22.893)
+  const peter=find('Peter'), head=find('head',peter)
+  const drops=s.live.children.filter(o=>o.name.startsWith('Drops from the water-can'))
+  assert.equal(drops.length,9)
+  assert.ok(drops.every(o=>o.visible))
+  repeat(head,...drops)
+  const start=pt(peter)
+  seek(22.41)
+  assert.ok(drops.every(o=>!o.visible))
+  near(pt(peter),start)
+  seek(at(23,'looking'))
+  assert.ok(drops.every(o=>!o.visible))
+  assert.ok(pt(peter).distanceTo(start)>3)
+  assert.equal(s.focus.anchor,head)
 })
 
 test('Potter · the mouse shakes her head without releasing the pea',async t=>{

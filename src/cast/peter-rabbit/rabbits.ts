@@ -39,6 +39,8 @@ export interface RabbitPose {
   /** Optional exact prop contacts in root-local metres, overriding reach/lift. */
   gripL?: readonly [number, number, number]
   gripR?: readonly [number, number, number]
+  /** Blend from the current stride into the grip; full contact by default. */
+  gripWeight?: number
 }
 
 /** Move root, then pose to update every world socket. +Z faces forward;
