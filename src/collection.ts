@@ -4,12 +4,12 @@ import { volumes } from './volumes/library'
 
 // Every binding opens its own playable edition, in left-to-right shelf order.
 export function collection(
-  read: (book: Book, chapter: number, pointerType: string) => void,
+  read: (book: Book, chapter: number, pointerType: string, scene: number) => void,
   about: (book: Book) => void,
 ): [Edition, ...Edition[]] {
   const production = (book: Book) => ({
     book,
-    read: (chapter: number, pointerType: string) => read(book, chapter, pointerType),
+    read: (chapter: number, pointerType: string, scene = 0) => read(book, chapter, pointerType, scene),
     about: () => about(book),
   })
   return [

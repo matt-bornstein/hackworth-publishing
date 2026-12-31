@@ -20,7 +20,11 @@ The cast and sets interpret the books, not film adaptations. Walk beyond the orc
 
 ## Explore
 
-Select a spine or exposed cover to pull the book forward. The camera backs up without resetting your view of the shelf. Drag the book to turn it, select the cover again to open it, or choose **Put back**. Pick a chapter from Contents, or choose **Next** to start at the beginning. On longer contents pages use the range buttons or left/right arrows.
+Select a spine or exposed cover to pull the book forward. The camera backs up without resetting your view of the shelf. Drag the book to turn it, select the cover again to open it, or choose **Put back**.
+
+In **Contents**, select a chapter title to start that chapter, or select its **scene count** (for example, **8 scenes**) and choose a scene by name. The reading and action start together at that scene’s first passage. Use the range buttons or left/right arrows for longer books. **Next** always starts the book at the beginning.
+
+Within the scene list, use up/down arrows or Home/End to browse and Enter or Space to start. Close the list with **×** or Esc to stay on the same page.
 
 - **Shelf:** Drag the shelf, bookends or shelved books to rotate and tilt the display, or use Shift + arrows. Browse with left/right arrows and select with Enter. Esc returns a selected book; with no book selected, **Reset view**, R or Esc restores the angled overview.
 - **Look around:** Move the mouse to turn, press Esc to free the cursor, then click the scene to resume mouse look. If the browser denies pointer lock, moving the mouse over the scene still turns the camera. You can also use left/right arrows or swipe on a touchscreen.

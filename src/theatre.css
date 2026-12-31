@@ -367,19 +367,6 @@
 #no-graphics img { width: min(32vw, 26vh); mix-blend-mode: multiply; }
 #no-graphics h2 { margin: 1.2rem 0 .4rem; font: 500 30px/1.2 var(--serif); }
 #no-graphics p { font-size: 14px; max-width: 36ch; line-height: 1.5; margin: 0; }
-.setting-menu { display: grid; gap: 1px; }
-.setting-menu button {
-  display: grid;
-  grid-template-columns: 34px 1fr max-content;
-  justify-content: stretch;
-  text-align: left;
-  padding: 14px 8px;
-  font-size: 15px;
-  border-top: 1px solid var(--line);
-}
-.setting-menu button:is(:hover,[aria-current]) { background: #efe3cb75; }
-.setting-menu span, .setting-menu svg { font-size: 12px; color: #92713e; }
-.setting-menu span:last-child { font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) {
   #joystick:not([hidden]) { display: grid; }
   #subtitles { width: min(66%, 680px); }

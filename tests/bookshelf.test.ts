@@ -6,6 +6,7 @@ import { Matrix4, Mesh, Vector3, type PerspectiveCamera } from 'three'
 import type { Surface } from '../src/book-mesh'
 import { collection } from '../src/collection'
 import { catalog, publisher } from '../src/volumes/catalog'
+import { division } from '../src/volumes/contract'
 
 // Test the actual mesh and CSS joinery transforms, including ray picks at
 // projected screen coordinates. Pixel tests live in binding-art.test.ts.
@@ -38,7 +39,11 @@ function setup({ copies = 1, count }: { copies?: number; count?: number } = {}) 
   }
   size(1440, 900)
   const visits: string[] = []
-  const editions = collection((book, chapter) => visits.push(`${book.id}:${chapter}`), () => {})
+  const launches: [string, number, number, string][] = []
+  const editions = collection((book, chapter, pointerType, scene) => {
+    visits.push(`${book.id}:${chapter}`)
+    launches.push([book.id, chapter, scene, pointerType])
+  }, () => {})
   if (count !== undefined) editions.splice(count)
   const titles = [...editions]
   for (let i = 1; i < copies; i++) editions.push(...titles)
@@ -63,7 +68,7 @@ function setup({ copies = 1, count }: { copies?: number; count?: number } = {}) 
     move('pointerup', x, view, y)
     await finished()
   }
-  return { shelf, size, move, tap, visits, element, view, editions, viewport, cases, screen, hit }
+  return { shelf, size, move, tap, visits, launches, element, view, editions, viewport, cases, screen, hit }
 }
 
 type Face = HTMLElement | Surface
@@ -224,16 +229,17 @@ for (const count of [4, 5]) test(`the exposed cover opens and resets with ${coun
     assert.ok(shelf.opened && !contents.inert)
     if (count === 4) {
       assert.ok(!contents.querySelector('.contents-pages'))
-      assert.equal(contents.querySelectorAll('li button').length, 1)
-      assert.equal(contents.querySelector('li button')!.getAttribute('aria-label'), editions[last].title)
-      assert.equal(contents.querySelector('li button span')!.textContent, '·')
+      assert.equal(contents.querySelectorAll('.chapter-link').length, 1)
+      assert.equal(contents.querySelector('.chapter-link')!.getAttribute('aria-label'), editions[last].title)
+      assert.equal(contents.querySelector('.chapter-link span')!.textContent, '·')
+      assert.equal(contents.querySelector('.scene-count')!.textContent, '9 scenes')
     } else {
       const ranges = contents.querySelectorAll<HTMLButtonElement>('.contents-pages button')
       assert.deepEqual([...ranges].map(b => b.textContent), ['1–8','9–16','17–17'])
-      assert.equal(contents.querySelectorAll('li button').length, 17)
-      assert.equal(contents.querySelector('li button')!.getAttribute('aria-label'), 'Chapter I: Peter Breaks Through')
+      assert.equal(contents.querySelectorAll('.chapter-link').length, 17)
+      assert.equal(contents.querySelector('.chapter-link')!.getAttribute('aria-label'), 'Chapter I: Peter Breaks Through')
       ranges[2].click()
-      const end = contents.querySelectorAll('li:not([hidden]) button')
+      const end = contents.querySelectorAll('li:not([hidden]) .chapter-link')
       assert.equal(end.length, 1)
       assert.equal(end[0].getAttribute('aria-label'), 'Chapter XVII: When Wendy Grew Up')
     }
@@ -532,7 +538,8 @@ test('only the second tap opens Gatsby, and the theatre can return to contents o
   assert.ok(!element('.reading-spread').hidden)
   assert.equal(element('.walnut.top').style.display, 'none')
   assert.equal(element('.sheet.right[data-book="0"]').inert, false)
-  assert.equal(view.querySelectorAll('.sheet.right[data-book="0"] .index-page button').length, 9)
+  assert.equal(view.querySelectorAll('.sheet.right[data-book="0"] .chapter-link').length, 9)
+  assert.equal(view.querySelectorAll('.sheet.right[data-book="0"] .scene-count').length, 9)
   assert.equal(element('#next').hidden, false)
   element('.index-page li:nth-child(4) button').click()
   assert.deepEqual(visits, ['gatsby:3'])
@@ -561,9 +568,10 @@ test('the epilogue has its own contents leaf, and Next still opens the first cha
   const tabs = page.querySelectorAll<HTMLButtonElement>('.contents-pages button')
   assert.equal(tabs.length, 3)
   tabs[2].click()
-  const buttons = page.querySelectorAll<HTMLButtonElement>('li:not([hidden]) button')
+  const buttons = page.querySelectorAll<HTMLButtonElement>('li:not([hidden]) .chapter-link')
   assert.equal(buttons.length, 1)
   assert.equal(buttons[0].getAttribute('aria-label'), 'Epilogue')
+  assert.equal(page.querySelector('li:not([hidden]) .scene-count')!.textContent, '1 scene')
   buttons[0].click()
   assert.equal(visits.at(-1), 'time-machine:16')
   await shelf.enter(16)
@@ -623,7 +631,7 @@ test('every contents row launches its own title and returns to the right leaf', 
       }
       const ranges=leaf.querySelectorAll('.contents-pages button:not(.turn-page):not([hidden])')
       assert.ok(ranges.length<=3)
-      const rows=leaf.querySelectorAll<HTMLButtonElement>('li:not([hidden]) button')
+      const rows=leaf.querySelectorAll<HTMLButtonElement>('li:not([hidden]) .chapter-link')
       assert.equal(rows.length,Math.min(count-start,length))
       rows.forEach((button,j)=>{
         assert.ok(button.textContent?.includes(book.chapters[start+j].title))
@@ -643,6 +651,55 @@ test('every contents row launches its own title and returns to the right leaf', 
     await shelf.putBack()
   }
   assert.equal(visits.length,90)
+})
+
+test('all 661 scenes are selectable from their chapter before lazy readings load', async () => {
+  const { shelf, tap, move, cases, launches, element, size } = setup()
+  size(390,844)
+  const info = element('#info') as HTMLDialogElement
+  Object.assign(info, {
+    showModal() { info.open = true },
+    close() { info.open = false },
+  })
+  for (const { spine, cover, book: binding } of cases) {
+    const { book } = binding.edition
+    await tap(spine)
+    await tap(cover)
+    const leaf = binding.contents
+    const rows = leaf.querySelectorAll('li')
+    assert.equal(rows.length, book.chapters.length)
+    for (const [index, entry] of book.chapters.entries()) {
+      if (rows[index].hidden) shelf.step(1)
+      assert.ok(!rows[index].hidden)
+      const scenes = book.settings[index]
+      const trigger = rows[index].querySelector<HTMLButtonElement>('.scene-count')!
+      const count = scenes.length === 1 ? '1 scene' : `${scenes.length} scenes`
+      assert.equal(trigger.textContent, count)
+      assert.equal(trigger.getAttribute('aria-haspopup'), 'dialog')
+      assert.equal(trigger.getAttribute('aria-controls'), info.id)
+      assert.ok(trigger.getAttribute('aria-label')!.includes(division(entry)))
+      const before = launches.length
+      trigger.click()
+      assert.ok(info.open && shelf.opened && !rows[index].hidden)
+      assert.equal(launches.length, before)
+      assert.equal(info.querySelector('h2')!.textContent, entry.title)
+      assert.equal(info.querySelector('.kicker')!.textContent, entry.number === '·' ? count : `${division(entry)} · ${count}`)
+      const choices = info.querySelectorAll<HTMLButtonElement>('.setting-menu button')
+      assert.equal(choices.length, scenes.length)
+      choices.forEach((choice, i) => {
+        assert.equal(choice.getAttribute('aria-label'), `Scene ${i+1}: ${scenes[i].title}`)
+        assert.equal(choice.firstElementChild!.textContent, String(i + 1).padStart(2, '0'))
+        assert.ok(choice.textContent!.includes(scenes[i].title))
+        const pointerType = i % 2 ? 'mouse' : 'touch'
+        move('click', 0, choice, 0, pointerType)
+        assert.deepEqual(launches.at(-1), [book.id, index, i, pointerType])
+      })
+      info.close()
+    }
+    if (book.prepare) assert.equal(book.readings.length, 0)
+    await shelf.putBack()
+  }
+  assert.equal(launches.length, 661)
 })
 
 async function motionClock(t: TestContext) {

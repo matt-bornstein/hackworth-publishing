@@ -378,8 +378,8 @@ export class Bookshelf {
     this.navigation()
   }
 
-  focus() {
-    const target = this.opening ? this.current.contents.querySelector<HTMLButtonElement>('li:not([hidden]) button') ?? get('close-book')
+  focus(chapter = 0) {
+    const target = this.opening ? this.current.contents.querySelectorAll<HTMLButtonElement>('.chapter-link')[chapter] ?? get('close-book')
       : this.pull ? get('open') : this.current.trigger
     target.focus({ preventScroll: true })
   }

@@ -492,7 +492,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.equal(get('library').dataset.view, 'contents')
       const leaf = document.querySelector<HTMLElement>(`.sheet.right[data-book="${i}"]`)!
       assert.ok(!leaf.inert && !leaf.querySelector('.contents-pages'))
-      const entries = leaf.querySelectorAll<HTMLButtonElement>('li button')
+      const entries = leaf.querySelectorAll<HTMLButtonElement>('li .chapter-link')
       assert.equal(entries.length, 1)
       assert.equal(entries[0].getAttribute('aria-label'), title)
       entries[0].click()
@@ -514,7 +514,7 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       const leaf = document.querySelector<HTMLElement>(`.sheet.right[data-book="${i}"]`)!
       const lastRange = leaf.querySelectorAll<HTMLButtonElement>('.contents-pages button')[2]
       lastRange.click()
-      const lastChapter = leaf.querySelector<HTMLButtonElement>('li:not([hidden]) button')!
+      const lastChapter = leaf.querySelector<HTMLButtonElement>('li:not([hidden]) .chapter-link')!
       assert.equal(lastChapter.getAttribute('aria-label'), 'Chapter XVII: When Wendy Grew Up')
       lastChapter.click()
       await label(voice)
@@ -583,6 +583,76 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       assert.deepEqual([checks, posts.length, started], network)
       assert.equal(timers.size, 0)
       await click('sound')
+    })
+    await t.test(`${book.id}: browse Contents, dismiss and play directly from a later scene`, async () => {
+      const network = [checks, posts.length, started]
+      const locks = lock.mock.callCount()
+      const index = book.id === 'leagues' ? 23 : book.id === 'time-machine' ? 15 : book.chapters.length - 1
+      const target = book.settings[index].length - 1
+      const track = book.readings[index]
+      const start = track.changes[target]
+      assert.ok(start > 0)
+      await click('sound')
+      document.querySelector<HTMLElement>(`.book-trigger[data-book="${i}"]`)!.click()
+      await tick()
+      await click('open')
+      const leaf = document.querySelector<HTMLElement>(`.sheet.right[data-book="${i}"]`)!
+      const row = leaf.querySelectorAll('li')[index]
+      if (row.hidden) {
+        for (let page = 0; page < Math.floor(index / 8); page++) await key('ArrowRight')
+      }
+      assert.ok(!row.hidden)
+      const titleButton = row.querySelector<HTMLButtonElement>('.chapter-link')!
+      titleButton.onfocus = () => { Object.assign(document, { activeElement: titleButton }) }
+      const trigger = row.querySelector<HTMLButtonElement>('.scene-count')!
+      trigger.click()
+      requestedDialogs++
+      assert.ok(info.open && get('theatre').hidden)
+      const items = info.querySelectorAll<HTMLButtonElement>('.setting-menu button')
+      items.forEach(item => { item.onfocus = () => { Object.assign(document, { activeElement: item }) } })
+      const browse = (from: number, key: string, to: number) => {
+        items[from].dispatchEvent(Object.assign(new Event('keydown', { bubbles:true, cancelable:true }), { key }))
+        assert.ok(document.activeElement === items[to] && info.open)
+      }
+      browse(0, 'End', target)
+      browse(target, 'ArrowUp', target - 1)
+      browse(target - 1, 'ArrowDown', target)
+      browse(target, 'Home', 0)
+      await key('ArrowLeft')
+      await click('dismiss')
+      assert.ok(!info.open && !row.hidden && !leaf.inert)
+      trigger.click()
+      requestedDialogs++
+      assert.deepEqual([checks, posts.length, started], network)
+      assert.equal(lock.mock.callCount(), locks)
+      const choose = () => info.querySelectorAll<HTMLButtonElement>('.setting-menu button')[target]
+      choose().dispatchEvent(Object.assign(new Event('click'), { pointerType:'touch' }))
+      assert.ok(!info.open)
+      await label('Sound off')
+      assert.equal(lock.mock.callCount(), locks)
+      assert.equal(get('theatre').dataset.book, book.id)
+      assert.equal(get('scene-name').textContent, book.settings[index][target].title)
+      assert.equal(seek.valueAsNumber, start)
+      assert.equal(get('spoken-line').textContent, track.passage(start)[2])
+      assert.ok((get('next-setting') as HTMLButtonElement).disabled)
+      await click('read-along')
+      assert.ok(passage(start).hasAttribute('aria-current'))
+      await click('contents')
+      assert.ok(!row.hidden && !leaf.inert)
+      assert.ok(document.activeElement === titleButton, 'return to the chosen chapter')
+      assert.deepEqual([checks, posts.length, started], network)
+
+      await click('sound')
+      trigger.click()
+      requestedDialogs++
+      choose().dispatchEvent(Object.assign(new Event('click'), { pointerType:'mouse' }))
+      assert.equal(lock.mock.callCount(), locks + 1, 'request lock in the scene gesture')
+      await label(voice)
+      assert.equal(seek.valueAsNumber, start)
+      assert.equal(offset, 0)
+      assert.equal(started, network[2]+1)
+      assert.deepEqual(follow.mock.calls.at(-1)!.arguments, [scriptPosition(track, start).line, true])
+      await click('exit')
     })
     assert.equal(dialogs,requestedDialogs,'no prompts during selection, playback or jumps')
     assert.equal(get('library').dataset.view,'shelf')

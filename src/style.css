@@ -195,6 +195,56 @@ dialog dd { margin: 0; color: var(--muted); }
   color: var(--gold);
 }
 #dismiss { position: absolute; top: 20px; right: 20px; width: 35px; height: 35px; }
+/* Both Contents and the player use this list. Only the numbered scenes
+   scroll, keeping the chapter heading and close control within reach. */
+#info:has(.setting-menu) {
+  width: min(470px, calc(100vw - 32px));
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+}
+#info article:has(.setting-menu) {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  max-height: inherit;
+  padding: 34px clamp(20px, 5vw, 34px) 18px;
+}
+#info:has(.setting-menu) .kicker { padding-right: 44px; color: #80591f; }
+#info:has(.setting-menu) h2 {
+  text-wrap: balance;
+  font-size: clamp(28px, 5vw, 36px);
+  margin: 10px 0 19px;
+}
+.setting-menu {
+  border-top: 1px solid #ba9f6c;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ba9f6c transparent;
+}
+.setting-menu button {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  grid-template-columns: 25px minmax(0, 1fr) max-content;
+  column-gap: 9px;
+  text-align: left;
+  padding: 12px 8px;
+  font: 500 20px/1.2 var(--serif);
+  overflow-wrap: anywhere;
+}
+.setting-menu button + button { border-top: 1px solid var(--line); }
+.setting-menu button:is(:hover,:focus-visible,[aria-current]) { background: #efe3cb75; }
+.setting-menu button:focus-visible { outline-offset: -2px; }
+.setting-menu span {
+  color: #80591f;
+  font: 560 12px/1.2 'DM Sans Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.setting-menu svg { width: 17px; height: 17px; color: var(--gold); }
+@media (max-height: 500px) {
+  #info article:has(.setting-menu) { padding-block: 18px 10px; }
+  #info:has(.setting-menu) h2 { margin: 4px 32px 10px 0; font-size: 26px; }
+}
 #reset-view { margin-top: 20px; height: 40px; font-size: 14px; }
 .voice-sample { margin: 20px 0; font-size: 13px; }
 .voice-sample figcaption { margin-bottom: 8px; font-weight: 580; }
