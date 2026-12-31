@@ -69,9 +69,6 @@ function viewAt(path: View[] | undefined, u: number): View | undefined {
 }
 
 export async function record(edit: Edit, work: string, selected: number[], scout: boolean) {
-  if (selected.some(n => !Number.isInteger(n) || n < 1 || n > edit.shots.length)) {
-    throw new Error(`Choose shot numbers between 1 and ${edit.shots.length}`)
-  }
   const chrome = await browser()
   try {
     const page = await chrome.newPage({

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { caption, captions, subtitles } from '../scripts/demoreel/captions.ts'
 import { bookend, cursor, lengths, readSheet, resolveSheet, timeShots } from '../scripts/demoreel/score.ts'
 import { scriptPosition } from '../src/story/script-position.ts'
 
@@ -74,4 +75,25 @@ test('word starts drive exact script and chapter positions across caption and pa
   for (const bad of [{ quote: 'Wrong take' }, { starts: [] }, { starts: [0, .3, .2, .4, .5, .6] }]) {
     assert.throws(() => timeShots(peter, [{ ...takes[0], ...bad }, ...takes.slice(1)], 8), /recording/)
   }
+})
+
+test('burned captions and SRT cover each take on the same 24 fps grid, leaving the shelf clear', () => {
+  const edit = timeShots(peter, takes, 8)
+  const srt = subtitles(edit)
+  assert.match(srt, /^1\n00:00:05,000 -->/)
+  assert.match(srt, /--> 00:01:55,000\nuntil they were\nas small as stars\.\n$/)
+  let count = 0
+  for (const cut of edit.shots) {
+    let next = 0
+    for (const { frame, text, end } of captions(cut)) {
+      assert.equal(frame, next)
+      assert.ok(frame < end && srt.includes(text))
+      assert.doesNotThrow(() => caption(cut.heading, text))
+      next = end
+      count++
+    }
+    assert.equal(next, cut.seconds * 24)
+  }
+  assert.equal(srt.match(/ --> /g)?.length, count)
+  assert.throws(() => caption('Chapter I', 'word '.repeat(30)), /Rebreak/)
 })

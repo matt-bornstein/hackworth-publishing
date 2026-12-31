@@ -4,16 +4,18 @@ import { collection } from '../../src/collection.ts'
 import { scriptPosition } from '../../src/story/script-position.ts'
 import { spokenScore, type Timeline } from '../../src/story/score.ts'
 import { division, lineAt } from '../../src/volumes/contract.ts'
+import type { Part } from '../../src/volumes/peter-pan/audio/render.ts'
 import { printed } from '../../src/volumes/scores.ts'
 
 export const fps = 24
 export const bookend = 5 // seconds each for the opening and closing binding
 export const twoMinutes = 120
-export const number = (n: number) => String(n).padStart(2, '0')
+const number = (n: number) => String(n).padStart(2, '0')
 
 export type View = [x: number, y: number, z: number, lookX: number, lookY: number, lookZ: number, fov: number]
-type Shot = { visit: string; pages: string[]; camera?: View[]; gamma?: number }
-export type Sheet = { book: string; shots: Shot[] }
+export type Music = [part: Part, bars: number, peak: number, firstBar?: number][]
+type Shot = { visit: string; pages: string[]; camera?: View[]; gamma?: number; music?: Music }
+export type Sheet = { book: string; shots: Shot[]; overture?: Music }
 export type Recording = { quote: string; starts: number[]; duration: number }
 
 export function edition(slug: string) {
@@ -70,7 +72,7 @@ export function resolveSheet(sheet: Sheet) {
   if (shots[0]?.chapter !== 0 || shots[0].words[0].passage !== 0 || shots[0].words[0].from !== 0) {
     throw new Error('Start with the opening words of the book')
   }
-  return { id, index, title, author, visits: book.settings.flat().length, shots }
+  return { id, index, title, author, overture: sheet.overture, shots }
 }
 
 // Spend spare frames on breathing room, never trim the recording or
@@ -82,7 +84,8 @@ export function lengths(durations: number[], rate: number) {
   const frames = durations.map(t => Math.max(5 * rate, Math.ceil((t + .4) * rate)))
   let spare = budget - frames.reduce((sum, n) => sum + n, 0)
   if (spare < 0 || frames.some(n => n > 10 * rate)) throw new Error('Shorten the reading; a take or the reel is too long')
-  if (spare > durations.length * rate * 1.5 || budget > durations.length * rate * 10) {
+  const silence = budget / rate - durations.reduce((sum, t) => sum + t, 0)
+  if (silence > durations.length * 1.9 || budget > durations.length * rate * 10) {
     throw new Error('Add more material to fill the two minutes')
   }
   while (spare-- > 0) {
