@@ -27,10 +27,11 @@ The shelf holds **playable public-domain editions only**, with the complete
 text included. No placeholder books. Each needs a
 real binding, all chapters and setting visits, a cast, replayable action, synchronized
 narration, captions, chapter text, navigation and optional guides. The
-[current shelf](README.md) has **5 books, 90 reading divisions and 661
+[current shelf](README.md) has **6 books, 91 reading divisions and 681
 scripted visits**. *The Great Gatsby*, *Twenty Thousand Leagues Under the Sea*,
-*The Time Machine*, *The Cask of Amontillado* and *Peter Pan* are in shelf order. Preserve
-these titles and update counts in both guides.
+*The Time Machine*, *The Cask of Amontillado*, *Peter Pan* and *The Tale of
+Peter Rabbit* are in shelf order. Preserve these titles and update counts
+in both guides.
 
 Choose a stable slug, independent of shelf position. Confirm that the exact
 edition, including any translation, is in the public domain. Read the entire
@@ -509,6 +510,11 @@ Representative desktop entrances (`tests/scene-budget.ts`, rounded millions):
 | `peter-pan-13-4` · Nine equal lengths | 23.59M | 18.65M |
 | `peter-pan-13-34` · Between lip and cup | 7.74M | 3.75M |
 | `peter-pan-15-71` · the duel on the brig | 12.08M | 9.00M |
+| `peter-rabbit-1-1` · the old fir and the sand-bank | 15.16M | 10.84M |
+| `peter-rabbit-1-9` · kitchen garden | 11.26M | 3.44M |
+| `peter-rabbit-1-18` · tool-shed and garden | 8.06M | 6.61M |
+| `peter-rabbit-1-26` · the dipping pond | 10.89M | 3.23M |
+| `peter-rabbit-1-36` · supper in the burrow | 7.29M | 6.62M |
 
 `total` counts visible LODs in `fixed` + `live`, multiplying by instance count;
 `sets` counts just `fixed`. `inView` is a frustum estimate with base actors,
@@ -615,7 +621,7 @@ npx tsx --test tests/script-position.test.ts tests/rehearsal.test.ts
 npx tsx --test tests/playback.test.ts tests/elevenlabs.test.ts tests/narration-*.test.ts
 npx tsx --test tests/closeup.test.ts tests/high-detail.test.ts tests/patch-normals.test.ts
 npx tsx --test tests/attendance.test.ts tests/routes.test.ts tests/discovery.test.ts tests/patina.test.ts
-SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6,amontillado-1-4,amontillado-1-75,peter-pan-1-1,peter-pan-3-30,peter-pan-4-6,peter-pan-6-94,peter-pan-8-137,peter-pan-13-34,peter-pan-15-71 npm test
+SCENE_BUDGET=lift,tea,parlor,train,avenue,party,west,leagues-1-1,time-machine-2-6,amontillado-1-4,amontillado-1-75,peter-pan-1-1,peter-pan-3-30,peter-pan-4-6,peter-pan-6-94,peter-pan-8-137,peter-pan-13-34,peter-pan-15-71,peter-rabbit-1-1,peter-rabbit-1-9,peter-rabbit-1-18,peter-rabbit-1-26,peter-rabbit-1-36 npm test
 ./node_modules/.bin/tsc --ignoreConfig --noEmit --skipLibCheck --types node,vite/client \
   --target es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions \
   tests/*.test.ts scripts/narration-roots.ts
@@ -632,7 +638,7 @@ renderer’s pixels in memory. Neither runs a browser or GPU driver. Report
 what was actually tested and any missing content.
 
 - **Shelf:** `tests/bookshelf.test.ts` covers the real row, with Gatsby,
-  Verne, Wells, Poe and Barrie at indices 0–4. Update the fixtures and overflow tests when
+  Verne, Wells, Poe, Barrie and Potter at indices 0–5. Update the fixtures and overflow tests when
   adding a book. Test real artwork, touch, keyboard, a quick second click,
   drag vs tap, all four margins, rotation, reshelving, framing from above
   and below, the exposed last cover at startup and reset, and every chapter button.
