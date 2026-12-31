@@ -43,7 +43,7 @@ const reflection = /* glsl */`
 uniform sampler2D normalSampler, mirrorSampler, mosaic;
 uniform vec3 sunDirection, sunColor, waterColor;
 uniform vec2 beacon;
-uniform float time, enclosed, moonlit, green;
+uniform float time, enclosed, moonlit, green, alpha;
 varying vec4 projected;
 varying vec3 world;
 varying vec2 slope;
@@ -115,7 +115,9 @@ void main() {
     float glimmer = max(dot(reflect(-v,n),normalize(toLamp)),0.);
     image += vec3(.012,.95,.37) * falloff * (1.3*pow(glimmer,823.)+.1*pow(glimmer,156.));
   }
-  gl_FragColor = vec4(image,1.);
+  // A shallow pond can show its actual bed (and fish) through the surface.
+  // Keep grazing reflections opaque; Water defaults alpha to one.
+  gl_FragColor = vec4(image,mix(alpha,1.,fresnel));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -163,4 +165,5 @@ export function water(stage: Stage, x: number, y: number, z: number, w: number, 
     normal.dispose()
     if (pool) tile.dispose()
   })
+  return mirror
 }
