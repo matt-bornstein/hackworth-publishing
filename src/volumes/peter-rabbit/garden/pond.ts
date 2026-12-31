@@ -147,6 +147,7 @@ export function pond(s: Stage) {
   const surface = water(s,11.25,level,-.75,6.47,4.47,true)
   surface.name = 'The garden pond · silver over the fish'
   const poolGlass = surface.material
+  poolGlass.defines.SHALLOW_WATER = 1
   poolGlass.transparent = true
   poolGlass.depthWrite = false
   poolGlass.uniforms.waterColor.value.set(0x679d90)

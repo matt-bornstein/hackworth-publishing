@@ -115,9 +115,13 @@ void main() {
     float glimmer = max(dot(reflect(-v,n),normalize(toLamp)),0.);
     image += vec3(.012,.95,.37) * falloff * (1.3*pow(glimmer,823.)+.1*pow(glimmer,156.));
   }
-  // A shallow pond can show its actual bed (and fish) through the surface.
-  // Keep grazing reflections opaque; Water defaults alpha to one.
-  gl_FragColor = vec4(image,mix(alpha,1.,fresnel));
+  #ifdef SHALLOW_WATER
+    // Reveal the actual bed through the pond, retaining grazing reflections.
+    gl_FragColor = vec4(image,mix(alpha,1.,fresnel));
+  #else
+    // The flight over the sea inserts its foam and lantern light here.
+    gl_FragColor = vec4(image,1.);
+  #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>

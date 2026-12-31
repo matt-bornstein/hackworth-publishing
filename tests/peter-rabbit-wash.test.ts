@@ -110,6 +110,7 @@ test('Potter · direct and HDR washes retain the underlying textures, wind, skin
     const pool=assemble(surface,s.scene,hdr)
     assert.match(pool.frag,/getShadow\(directionalShadowMap/)
     assert.match(pool.frag,/getShadow\(spotShadowMap/)
+    assert.match(pool.frag,/#define SHALLOW_WATER 1/)
     assert.match(pool.frag,/mix\(alpha,1\.,fresnel\)/)
   }
 })
