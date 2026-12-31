@@ -165,6 +165,12 @@ recording tab gets a camera controller. Capturing one rendered frame at a
 time keeps slow computers from dropping lines. `scout` stills are **not**
 the footage. A WebGL or stage failure must be fixed before recording.
 
+On software WebGL a few seconds of footage can take many minutes to render.
+Use a persistent terminal, keep the app running and avoid edits that trigger a
+Vite reload. Each progress line shows the shot, frame and target count. After
+an interruption, start again at the incomplete shot using the retake syntax
+below. You can `cut` finished shots while other shots are recording.
+
 - **Camera:** omit `camera` for the normal entrance. `scout` prints that
   view as `[x,y,z,lookX,lookY,lookZ,fov]` in meters, Y up, vertical degrees.
   Use `"camera": [[...], [...]]` for a steady push or track; waypoints are
@@ -191,16 +197,22 @@ reveal lands on the spoken words, the captions are readable, and the ending
 loops. Retake any stutter, distorted motion or obstructed action. Check the
 voice is clear over the effects, no words clip at edits, and no loading UI
 or broken frames slip in. `finish` checks 2,880 H.264 frames at 24 fps and a
-two-minute 48 kHz stereo AAC track. To inspect the exported file:
+two-minute 48 kHz stereo AAC track. Check the export, decode the whole film,
+and sample every three seconds to see the visual mix at phone size:
 
 ```sh
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration,sample_rate,channels \
   -of json "$WORK/$BOOK-demoreel.mp4"
 ffmpeg -v error -xerror -i "$WORK/$BOOK-demoreel.mp4" -f null -
+ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=180:320,tile=8x5' \
+  -frames:v 1 -y "$WORK/contact.png"
+ffmpeg -hide_banner -nostats -i "$WORK/$BOOK-demoreel.mp4" -vn \
+  -af 'ebur128=peak=true:framelog=verbose' -f null -
 ```
 
+The mix targets −15 LUFS with headroom for AAC. Investigate any clipping.
 Share the MP4 and `$WORK/$BOOK-demoreel.srt` as separate artifacts (e.g.
 under `/opt/cursor/artifacts/` on a cloud agent). The MP4 already contains
 the captions; don't display the SRT over them a second time. Credit the
-edition and voice, check rights before distribution, and don't post to
+[edition](public/NOTICES.txt) and voice, check rights before distribution, and don't post to
 social media unless asked. Commit the reusable shot sheet, not generated media.
