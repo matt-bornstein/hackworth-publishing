@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import { publisher } from '../../src/volumes/catalog.ts'
 import { mix } from './audio.ts'
 import { caption, captions, subtitles } from './captions.ts'
-import { bookend, fps, twoMinutes, type Cut, type Edit } from './score.ts'
+import { bookend, fps, frame, twoMinutes, type Cut, type Edit } from './score.ts'
 
 function ffmpeg(work: string, args: string[]) {
   execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-y', ...args], { cwd: work, stdio: 'inherit' })
@@ -13,9 +14,10 @@ function ffmpeg(work: string, args: string[]) {
 function verify(work: string, file: string, seconds: number, master = false) {
   const probe = execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file], { cwd: work })
   const [video, audio] = JSON.parse(probe.toString()).streams
-  if (video?.codec_name !== 'h264' || video.width !== 1080 || video.height !== 1920 ||
+  if (video?.codec_name !== 'h264' || video.width !== frame.width || video.height !== frame.height ||
+      video.sample_aspect_ratio !== '1:1' || video.display_aspect_ratio !== '16:9' ||
       video.r_frame_rate !== `${fps}/1` || Number(video.nb_frames) !== Math.round(seconds * fps) ||
-      !(Math.abs(Number(video.duration) - seconds) < .001)) throw new Error(`Check video: ${file}`)
+      !(Math.abs(Number(video.duration) - seconds) < .001)) throw new Error(`Check 16:9 video: ${file}`)
   if (master && (audio?.codec_name !== 'aac' || audio.channels !== 2 || audio.sample_rate !== '48000' ||
       !(Math.abs(Number(audio.duration) - seconds) < 1 / fps))) throw new Error(`Check audio: ${file}`)
 }
@@ -30,6 +32,14 @@ async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return'
       files.some((file, i) => file !== `${String(i).padStart(4, '0')}.jpg`)) {
     throw new Error(`Incomplete or stale frames: ${dir} (expected ${seconds * rate} at ${rate} fps)`)
   }
+  // A previous capture can have the right frame count but the wrong shape.
+  // Don't let the scaler stretch it into an apparently valid master.
+  for (const file of files) {
+    const { width, height } = await sharp(join(work, dir, file)).metadata()
+    if (width * frame.height !== height * frame.width) {
+      throw new Error(`Expected 16:9, got ${width}×${height} in ${dir}/${file}. Record this shot again.`)
+    }
+  }
 
   const inputs = ['-framerate', String(rate), '-i', `${dir}/%04d.jpg`]
   // The shelf always runs at 24. On software-only machines interpolate
@@ -41,14 +51,15 @@ async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return'
     const curve = `'pow(val/255,1/${cut.gamma})*255'`
     picture.push('format=rgb24', `lutrgb=r=${curve}:g=${curve}:b=${curve}`)
   }
-  picture.push('scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv', 'format=yuv420p', 'setsar=1')
+  picture.push(`scale=${frame.width}:${frame.height}:flags=lanczos:out_color_matrix=bt709:out_range=tv`,
+    'format=yuv420p', 'setsar=1')
   let graph = `[0:v]${picture.join(',')}[v0]`
   const pages = cut ? captions(cut) : []
   if (cut) for (const [i, page] of pages.entries()) {
     const file = `cuts/${key}-${i}.png`
     await caption(cut.heading, page.text).toFile(join(work, file))
     inputs.push('-i', file)
-    graph += `;[v${i}][${i+1}:v]overlay=0:960:enable='between(n,${page.frame},${page.end-1})'[v${i+1}]`
+    graph += `;[v${i}][${i+1}:v]overlay=0:H-h:enable='between(n,${page.frame},${page.end-1})'[v${i+1}]`
   }
   const output = `cuts/${key}.mp4`
   console.log(`${output} · ${seconds}s`)

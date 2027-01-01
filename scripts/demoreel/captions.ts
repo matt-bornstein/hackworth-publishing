@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { create, type Font } from 'fontkit'
 import sharp from 'sharp'
-import { fps, type Cut, type Edit } from './score.ts'
+import { fps, frame, type Cut, type Edit } from './score.ts'
 
 const font = (file: string) => create(readFileSync(`node_modules/${file}`)) as Font
 const body = font('@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2')
@@ -21,35 +21,37 @@ function lettering(font: Font, text: string, size: number, spacing = 0) {
     return `<path transform="translate(${x} ${yOffset})" d="${g.path.toSVG()}"/>`
   })
   advance -= spacing
-  const scale = Math.min(size / font.unitsPerEm, 848 / advance)
+  const scale = Math.min(size / font.unitsPerEm, frame.width * .8 / advance)
   if (scale * font.unitsPerEm < size * .84) throw new Error(`Rebreak caption: ${text}`)
   const width = advance * scale
   return { width, svg: `<g transform="translate(${-width/2} 0) scale(${scale} ${-scale})">${paths.join('')}</g>` }
 }
 
-// Reserve the bottom 22% and the reaction rail for social player chrome.
-// The ink wash is transparent above the caption, even in bright scenes.
+// Bottom-align the wash. Keep the last baseline fixed and leave 10% clear
+// at either edge so a single line can use the full landscape title area.
 export function caption(heading: string, text: string) {
   const label = lettering(caps, heading.toUpperCase(), 34, 93)
   const lines = text.split('\n')
+  const leading = 70
+  const height = 416 + (lines.length - 1) * leading
   const copy = lines.map((line, i) =>
-    `<g transform="translate(0 ${i * 76})">${lettering(body, line.trim(), 68).svg}</g>`).join('')
+    `<g transform="translate(0 ${i * leading})">${lettering(body, line.trim(), 64).svg}</g>`).join('')
   const rule = `<g transform="translate(${label.width/2 + 26} -13)">
     <path d="M0 0l6 -6 6 6 -6 6z M22 -1h72v2h-72z"/></g>`
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="960">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${height}">
     <defs>
       <linearGradient id="ink" x2="0" y2="1">
         <stop stop-color="#040f1b" stop-opacity="0"/>
-        <stop offset=".13" stop-color="#040f1b" stop-opacity=".17"/>
-        <stop offset=".33" stop-color="#040f1b" stop-opacity=".73"/>
-        <stop offset=".52" stop-color="#040f1b" stop-opacity=".8"/>
-        <stop offset="1" stop-color="#040f1b" stop-opacity=".42"/>
+        <stop offset=".18" stop-color="#040f1b" stop-opacity=".16"/>
+        <stop offset=".42" stop-color="#040f1b" stop-opacity=".72"/>
+        <stop offset=".7" stop-color="#040f1b" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#040f1b" stop-opacity=".52"/>
       </linearGradient>
     </defs>
-    <rect width="1080" height="960" fill="url(#ink)"/>
-    <g transform="translate(516 312)" fill="#ffdc96">
+    <rect width="${frame.width}" height="${height}" fill="url(#ink)"/>
+    <g transform="translate(${frame.width / 2} 206)" fill="#ffdc96">
       ${label.svg}${rule}<g transform="scale(-1 1)">${rule}</g>
-      <g transform="translate(0 ${lines.length === 1 ? 114 : 91})">
+      <g transform="translate(0 80)">
         <g transform="translate(1 4)" fill="#000" opacity=".65">${copy}</g>
         <g fill="#fffaf1">${copy}</g>
       </g>

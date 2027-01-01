@@ -7,6 +7,7 @@ import { division, lineAt } from '../../src/volumes/contract.ts'
 import { measure, type Part } from '../../src/volumes/peter-pan/audio/render.ts'
 import { printed } from '../../src/volumes/scores.ts'
 
+export const frame = { width: 1920, height: 1080 } as const
 export const fps = 24
 export const bookend = 5 // seconds each for the opening and closing binding
 export const twoMinutes = 120

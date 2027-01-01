@@ -1,19 +1,20 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bookend, fps, type resolveSheet } from './score.ts'
-import { browser, openApp } from './record.ts'
+import { browser, capturePage, openApp } from './record.ts'
 
 // The opening isn't just a canvas: the publisher, walnut shelf, moving
 // paper, contents and chapter zoom all come from the composited browser.
 export async function binding(edit: ReturnType<typeof resolveSheet>, work: string) {
   const chrome = await browser()
   try {
+    // Use the desktop layout so the frontispiece and contents open together.
+    const layout = capturePage(fps, 1.5)
+    const x = layout.viewport.width / 2, y = layout.viewport.height * .43
     for (const end of [false, true]) {
       const dir = join(work, end ? 'return' : 'shelf')
       mkdirSync(dir, { recursive: true })
-      const page = await chrome.newPage({
-        viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, hasTouch: true,
-      })
+      const page = await chrome.newPage(layout)
       await page.clock.install({ time: new Date(0) })
       await page.clock.pauseAt(new Date(60_000))
       await openApp(page)
@@ -23,14 +24,14 @@ export async function binding(edit: ReturnType<typeof resolveSheet>, work: strin
       if (end) {
         await select()
         await page.clock.runFor(650)
-        await page.mouse.move(216, 354)
+        await page.mouse.move(x, y)
         await page.mouse.down()
       }
       for (let n = 0; n < bookend * fps; n++) {
         if (end) {
           if (n <= 83) {
             const u = (1 - Math.cos(Math.PI * n / 83)) / 2
-            await page.mouse.move(216 - 40 * u, 354 - 11 * u)
+            await page.mouse.move(x - 40 * u, y - 11 * u)
           }
           if (n === 84) {
             await page.mouse.up()
