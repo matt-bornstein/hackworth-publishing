@@ -1,0 +1,101 @@
+{
+  "book": "peter-rabbit",
+  "voice": "bf_emma",
+  "speed": 0.93,
+  "pronunciations": { "McGregor": "Mcgregor", "Kertyschoo": "Kertishoo" },
+  "shots": [
+    {
+      "visit": "peter-rabbit-1-1",
+      "pages": ["Once upon a time there were four little Rabbits,", "and their names were—", "Flopsy, Mopsy, Cotton-tail, and Peter."],
+      "camera": [[0.48, 1.38, 4.93, 0, 0.69, 1.04, 41], [0.06, 0.93, 3.95, 0, 0.61, 1.13, 38], [-0.32, 0.84, 3.21, 0.79, 0.66, 1.33, 35]]
+    },
+    {
+      "visit": "peter-rabbit-1-4",
+      "pages": ["but don't go into Mr. McGregor's garden:", "your Father had an accident there;", "he was put in a pie by Mrs. McGregor.'"],
+      "camera": [[0.09, 1.49, 4.52, -0.07, 0.98, 1.2, 44], [0.28, 1.46, 3.78, 0.52, 1.12, 1.12, 42], [0.94, 1.55, 2.23, 1.19, 1.56, 0.77, 41]]
+    },
+    {
+      "visit": "peter-rabbit-1-6",
+      "pages": ["Then old Mrs. Rabbit took a basket and her umbrella,", "and went through the wood to the baker's."],
+      "camera": [[-2.18, 1.15, 3.86, -1.47, 0.92, 0.29, 45], [-0.41, 1.39, 4.22, -0.97, 0.9, 0.25, 46], [2.98, 1.57, 3.18, 1.12, 1.24, -1.04, 51]]
+    },
+    {
+      "visit": "peter-rabbit-1-7",
+      "pages": ["Flopsy, Mopsy, and Cotton-tail,", "who were good little bunnies,", "went down the lane to gather blackberries:"],
+      "camera": [[-1.18, 1.06, 4.62, -0.23, 0.52, 1.07, 42], [0.62, 1.27, 3.13, -0.09, 0.41, 0.71, 42]]
+    },
+    {
+      "visit": "peter-rabbit-1-8",
+      "pages": ["But Peter, who was very naughty,", "ran straight away to Mr. McGregor's garden,", "and squeezed under the gate!"],
+      "camera": [[-2.53, 0.91, -18.83, -0.4, 0.59, -17.01, 45], [-2.3, 0.84, -16.97, 0, 0.48, -16, 47], [-0.73, 0.24, -15.94, 0, 0.17, -14, 35]]
+    },
+    {
+      "visit": "peter-rabbit-1-9",
+      "pages": ["First he ate some lettuces and some French beans;", "and then he ate some radishes;"],
+      "camera": [[-7.31, 0.93, -8.33, -6.24, 0.61, -10.54, 38], [-7.92, 0.73, -8.97, -7.05, 0.64, -10.12, 42]]
+    },
+    {
+      "visit": "peter-rabbit-1-11",
+      "pages": ["Mr. McGregor was on his hands and knees", "planting out young cabbages,", "but he jumped up and ran after Peter,", "waving a rake and calling out, 'Stop thief!'"],
+      "camera": [[-7.67, 0.97, -6.52, -11.21, 0.83, -3.88, 41], [-8.26, 1.39, -7.66, -11.06, 1.26, -3.87, 51], [-6.92, 1.21, -8.41, -8.83, 1.34, -4.1, 56]]
+    },
+    {
+      "visit": "peter-rabbit-1-13",
+      "pages": ["He lost one of his shoes among the cabbages,", "and the other shoe amongst the potatoes."],
+      "camera": [[-5.76, 1.24, -0.82, -9.07, 0.43, -2.36, 44], [-5.74, 1.17, 0.46, -8.67, 0.32, 0.1, 45], [-6.03, 1.11, 3.08, -8.26, 0.33, 1.31, 45]]
+    },
+    {
+      "visit": "peter-rabbit-1-15",
+      "pages": ["I think he might have got away altogether", "if he had not unfortunately run into a gooseberry net,", "and got caught by the large buttons on his jacket."],
+      "camera": [[-11.7, 1.45, -2.42, -12.45, 0.4, 0.81, 44], [-10.31, 0.87, 0.37, -12.62, 0.55, 2.36, 47], [-11.34, 0.61, 1.37, -12.42, 0.45, 3.24, 38]]
+    },
+    {
+      "visit": "peter-rabbit-1-15",
+      "pages": ["but Peter wriggled out just in time,", "leaving his jacket behind him."],
+      "native": true,
+      "camera": [[-10.05, 1.12, 0.21, -12.64, 0.7, 2.76, 49], [-9.29, 1.41, 0.65, -11.34, 0.54, 2.82, 49], [-6.51, 1.86, 5.62, -9.39, 0.54, 7.95, 50]]
+    },
+    {
+      "visit": "peter-rabbit-1-18",
+      "pages": ["And rushed into the tool-shed,", "and jumped into a can.", "It would have been a beautiful thing to hide in,", "if it had not had so much water in it."],
+      "native": true,
+      "camera": [[-10.19, 1.41, 14.88, -8.43, 0.63, 10.76, 48], [-10.22, 1.38, 14.51, -7.81, 1.16, 12.09, 57], [-8.94, 2.19, 14.97, -6.83, 1.05, 12.77, 48], [-8.5, 2.45, 14.32, -6.84, 1.06, 12.81, 43], [-7.72, 1.82, 14.16, -6.94, 1.12, 12.83, 41]]
+    },
+    {
+      "visit": "peter-rabbit-1-18",
+      "pages": ["Presently Peter sneezed—'Kertyschoo!'", "Mr. McGregor was after him in no time."],
+      "camera": [[-7.92, 1.66, 14.02, -6.94, 1.15, 12.83, 36], [-7.51, 1.88, 15.07, -6.96, 1.32, 12.93, 50], [-6.37, 1.81, 17.39, -6.93, 1.19, 13.87, 56]]
+    },
+    {
+      "visit": "peter-rabbit-1-18",
+      "pages": ["And tried to put his foot upon Peter,", "who jumped out of a window,", "upsetting three plants."],
+      "native": true,
+      "camera": [[-5.13, 0.86, 16.82, -6.23, 0.48, 13.72, 47], [-5.21, 1.32, 15.06, -4.12, 1.03, 12.48, 55], [-4.73, 1.57, 12.16, -2.11, 0.62, 12.08, 44]]
+    },
+    {
+      "visit": "peter-rabbit-1-26",
+      "pages": ["A white cat was staring at some gold-fish,", "she sat very, very still,"],
+      "camera": [[11.75, 2.72, -1.71, 10.87, 0.01, 0.96, 64], [9.56, 0.73, -0.21, 10.98, 0.36, 2.03, 42]]
+    },
+    {
+      "visit": "peter-rabbit-1-28",
+      "pages": ["He slipped underneath the gate,", "and was safe at last in the wood outside the garden."],
+      "camera": [[-0.54, 0.24, -15.97, 0.06, 0.16, -13.54, 38], [-2.25, 0.89, -17.98, -0.56, 0.36, -15.95, 52], [-5.83, 1.16, -18.34, -3.5, 0.44, -18.91, 49]]
+    },
+    {
+      "visit": "peter-rabbit-1-30",
+      "pages": ["Mr. McGregor hung up the little jacket", "and the shoes for a scare-crow", "to frighten the blackbirds."],
+      "camera": [[-2.48, 1.63, -3.63, -4.79, 1.81, -6.11, 48], [-3.66, 2.13, -3.34, -4.78, 2.13, -5.93, 40], [-4.52, 1.36, -1.78, -4.85, 1.05, -5.51, 53]]
+    },
+    {
+      "visit": "peter-rabbit-1-33",
+      "pages": ["His mother put him to bed,", "and made some camomile tea;", "and she gave a dose of it to Peter!"],
+      "camera": [[12.79, 1.46, 2.03, 11.76, 0.82, -0.55, 47], [12.04, 1.51, 1.14, 11.45, 0.95, -1.26, 43], [12.98, 1.37, 0.83, 12.03, 0.91, -1.2, 35]]
+    },
+    {
+      "visit": "peter-rabbit-1-36",
+      "pages": ["But Flopsy, Mopsy, and Cotton-tail", "had bread and milk and blackberries for supper."],
+      "camera": [[0.32, 1.34, 12.45, 0, 0.48, 10.45, 46], [-0.15, 0.87, 12.3, -0.03, 0.5, 10.34, 40]]
+    }
+  ]
+}
