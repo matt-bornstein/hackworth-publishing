@@ -9,7 +9,7 @@ import { actorAt } from '../src/world/acting'
 import { buildStage } from '../src/world/production'
 import { localStage } from './stage-environment'
 
-// All five performers start from the same GLB. Exercise the live casting
+// All six performers start from the same GLB. Exercise the live casting
 // path: a different color, scale, accessory or role key cannot pass.
 const appearances: Record<SpokenTitle, [visit: string, performer: string]> = {
   gatsby: ['west', 'Nick Carraway'],
@@ -17,6 +17,7 @@ const appearances: Record<SpokenTitle, [visit: string, performer: string]> = {
   'time-machine': ['time-machine-1-1', 'The Time Traveller'],
   amontillado: ['amontillado-1-1', 'Montresor'],
   'peter-pan': ['peter-pan-1-50', 'Peter Pan'],
+  'peter-rabbit': ['peter-rabbit-1-11', 'Mr. McGregor'],
 }
 
 function surface(root: Object3D, name: string) {

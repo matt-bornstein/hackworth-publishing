@@ -93,7 +93,7 @@ function projectedSize(face: Face, camera: PerspectiveCamera) {
   }
 }
 
-test('the angled overview shows all five spines and Barrie’s front cover between the supports', () => {
+test('the angled overview shows all six spines and Potter’s front cover between the supports', () => {
   const { shelf, element, view, size, editions, viewport, cases, hit } = setup()
   const deck = element('.walnut.top')
   assert.equal(viewport.dataset.view, 'shelf')
@@ -104,8 +104,9 @@ test('the angled overview shows all five spines and Barrie’s front cover betwe
   assert.equal(shelf.selected, undefined)
   assert.deepEqual(editions.map(e => e.title), [
     'The Great Gatsby', 'Twenty Thousand Leagues Under the Sea', 'The Time Machine', 'The Cask of Amontillado', 'Peter Pan',
+    'The Tale of Peter Rabbit',
   ])
-  assert.deepEqual(editions.map(e => e.book.id), ['gatsby', 'leagues', 'time-machine', 'amontillado', 'peter-pan'])
+  assert.deepEqual(editions.map(e => e.book.id), ['gatsby', 'leagues', 'time-machine', 'amontillado', 'peter-pan', 'peter-rabbit'])
   assert.equal(view.querySelectorAll('button.book-trigger').length, editions.length)
   assert.equal(view.querySelectorAll('.book-piece').length, 0)
   assert.equal(view.querySelectorAll('canvas.binding-art').length, 1)
@@ -128,22 +129,25 @@ test('the angled overview shows all five spines and Barrie’s front cover betwe
   const poe = editions[3]
   assert.equal(poe.author, 'Edgar Allan Poe')
   assert.deepEqual([poe.height, poe.breadth, poe.cloth], [1398, 184, '#4a1019'])
-  const barrie = editions[last]
+  const barrie = editions[4]
   assert.equal(barrie.author, 'J. M. Barrie')
   assert.deepEqual([barrie.height, barrie.breadth, barrie.cloth], [1432, 244, '#102c45'])
+  const potter = editions[last]
+  assert.equal(potter.author, 'Beatrix Potter')
+  assert.deepEqual([potter.height, potter.breadth, potter.cloth], [1408, 198, '#a4c6ad'])
   assert.equal(cover.parent, cases[last].book.cover)
-  assert.ok(element(`link[rel="preload"][href="${barrie.artwork}/cover.webp"][fetchpriority="high"]`))
+  assert.ok(element(`link[rel="preload"][href="${potter.artwork}/cover.webp"][fetchpriority="high"]`))
   const camera = shelf['camera']
   const { centers, width: rowWidth, depth } = pack(editions)
   const original = pack(editions.slice(0, last))
   const halfDepth = parseFloat(deck.style.height) / 2
   const edge = parseFloat(deck.style.width) / 2
   const growth = rowWidth - original.width
-  assert.ok(growth > barrie.breadth)
+  assert.ok(growth > potter.breadth)
   assert.equal(2 * edge, original.span + growth)
   original.centers.forEach((x, i) => assert.equal(centers[i], x - growth / 2))
   assert.equal(centers[0] - editions[0].breadth/2, -rowWidth/2)
-  assert.equal(centers[last] + barrie.breadth/2, rowWidth/2)
+  assert.equal(centers[last] + potter.breadth/2, rowWidth/2)
   for (const [w, h, browse] of viewports) {
     size(w, h)
     const outward = new Vector3(0,0,1).transformDirection(world(cover))
@@ -194,7 +198,7 @@ test('the angled overview shows all five spines and Barrie’s front cover betwe
   }
 })
 
-test('all five bindings have finished plates for both boards, spine and title page', () => {
+test('all six bindings have finished plates for both boards, spine and title page', () => {
   for (const book of collection(() => {}, () => {})) {
     for (const plate of ['spine', 'cover', 'frontispiece', 'back']) {
       assert.ok(readFileSync(`public${book.artwork}/${plate}.webp`).length > 0)
@@ -212,7 +216,7 @@ test('the original three still fit without panning and expose Wells when he is l
   }
 })
 
-for (const count of [4, 5]) test(`the exposed cover opens and resets with ${count} books`, async () => {
+for (const count of [4, 5, 6]) test(`the exposed cover opens and resets with ${count} books`, async () => {
   const { shelf, element, tap, editions, size, cases } = setup({ count })
   const last = editions.length - 1
   const { cover } = cases[last]
@@ -227,12 +231,12 @@ for (const count of [4, 5]) test(`the exposed cover opens and resets with ${coun
     await tap(cover)
     const contents = element(`.sheet.right[data-book="${last}"]`)
     assert.ok(shelf.opened && !contents.inert)
-    if (count === 4) {
+    if (count === 4 || count === 6) {
       assert.ok(!contents.querySelector('.contents-pages'))
       assert.equal(contents.querySelectorAll('.chapter-link').length, 1)
       assert.equal(contents.querySelector('.chapter-link')!.getAttribute('aria-label'), editions[last].title)
       assert.equal(contents.querySelector('.chapter-link span')!.textContent, '·')
-      assert.equal(contents.querySelector('.scene-count')!.textContent, '9 scenes')
+      assert.equal(contents.querySelector('.scene-count')!.textContent, count === 4 ? '9 scenes' : '20 scenes')
     } else {
       const ranges = contents.querySelectorAll<HTMLButtonElement>('.contents-pages button')
       assert.deepEqual([...ranges].map(b => b.textContent), ['1–8','9–16','17–17'])
@@ -650,10 +654,10 @@ test('every contents row launches its own title and returns to the right leaf', 
     }
     await shelf.putBack()
   }
-  assert.equal(visits.length,90)
+  assert.equal(visits.length,91)
 })
 
-test('all 661 scenes are selectable from their chapter before lazy readings load', async () => {
+test('all 681 scenes are selectable from their chapter before lazy readings load', async () => {
   const { shelf, tap, move, cases, launches, element, size } = setup()
   size(390,844)
   const info = element('#info') as HTMLDialogElement
@@ -699,7 +703,7 @@ test('all 661 scenes are selectable from their chapter before lazy readings load
     if (book.prepare) assert.equal(book.readings.length, 0)
     await shelf.putBack()
   }
-  assert.equal(launches.length, 661)
+  assert.equal(launches.length, 681)
 })
 
 async function motionClock(t: TestContext) {
@@ -727,6 +731,7 @@ test('outer books stay in frame throughout a pull from a tilted phone or tablet 
     [390,844,0,0,0], [320,568,5,2,2], [568,320,2,-3,0], [844,390,3,-1,0],
     [390,844,0,0,3], [320,568,5,2,3], [568,320,2,-3,3], [820,1024,3,-1,3],
     [390,844,0,0,4], [320,568,5,2,4], [568,320,2,-3,4], [820,1024,3,-1,4],
+    [390,844,0,0,5], [320,568,5,2,5], [568,320,2,-3,5], [820,1024,3,-1,5],
   ]) {
     const { shelf, size, cases, element } = setup()
     size(w,h)
@@ -789,7 +794,7 @@ test('a quick second click waits for each cover to clear the shelf and turn', as
   }
 })
 
-test('all five spines open directly by keyboard', async () => {
+test('all six spines open directly by keyboard', async () => {
   const { shelf, element, size, visits, editions, view } = setup()
   size(390,844)
   for (const [i, book] of editions.entries()) {
@@ -808,7 +813,7 @@ test('all five spines open directly by keyboard', async () => {
     await finished()
     assert.equal(shelf.selected, undefined)
   }
-  assert.deepEqual(visits, ['gatsby:0', 'leagues:0', 'time-machine:0', 'amontillado:0', 'peter-pan:0'])
+  assert.deepEqual(visits, ['gatsby:0', 'leagues:0', 'time-machine:0', 'amontillado:0', 'peter-pan:0', 'peter-rabbit:0'])
   element('button.book-trigger[data-book="1"]').click()
   await finished()
   assert.equal(shelf.selected,editions[1])
@@ -859,7 +864,7 @@ async function swipeToBrowse(w: number, h: number, copies = 1) {
   assert.equal(shelf.selected, editions[0])
 }
 
-test('swipes and arrows reach both ends of the five-book row on phones and tablets', async () => {
+test('swipes and arrows reach both ends of the six-book row on phones and tablets', async () => {
   for (const [w,h,browse] of viewports) if (browse) await swipeToBrowse(w,h)
 })
 

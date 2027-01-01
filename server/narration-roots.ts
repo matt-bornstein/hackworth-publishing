@@ -95,4 +95,6 @@ export const approvedChapters = new Set([
   'k0lPWLwUsgyumXv69XjbICr+hs96867hogU6uhme9x8=',
   'yq2Q51OEEjsxB1i8MEZOI4QuwsNySn6KLXeImw3o3YM=',
   'zyrdDRzYkTxupEV7VpBlHcLYq+LRcxhntQdgD4ZeWRk=',
+  // peter-rabbit
+  '8AKV/ffDTZHBZW6wUbetMLJCdYzsB/eloRGdf4rRlYU=',
 ])

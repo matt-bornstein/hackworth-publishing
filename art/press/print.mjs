@@ -9,6 +9,7 @@ const plates = {
   'time-machine': ['clock','clockJacket'],
   amontillado: ['amontillado','amontilladoJacket'],
   'peter-pan': ['peter-pan','peterPanJacket'],
+  'peter-rabbit': ['peter-rabbit','peterRabbitJacket'],
 }
 
 const clamp = x=>Math.max(0,Math.min(255,Math.round(x)))

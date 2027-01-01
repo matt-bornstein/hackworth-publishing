@@ -26,6 +26,8 @@ export const voices = {
     'ac833bd8-ffda-4938-9ebc-b0f99ca25481',.71,.95),
   'peter-pan': narrator('Lily','A warm, wry British reading','pFZP5JQG7iQjIQuC4Bku',
     '89b68b35-b3dd-4348-a84a-a3c13a3c2b30',.61,.97),
+  'peter-rabbit': narrator('Alice','A gentle British storytime reading','Xb7hH8MSUJpSbSDYk0k2',
+    'd10f7534-11f6-41fe-a012-2de1e482d336',.54,.93),
 } as const satisfies Record<'gatsby' | VolumeId, ReturnType<typeof narrator>>
 
 export type SpokenTitle = keyof typeof voices
