@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { chromium, type Page } from 'playwright-core'
 import type { Book } from '../../src/story/books.ts'
 import type { Engine } from '../../src/world/engine.ts'
-import { cursor, fps, type Edit, type View } from './score.ts'
+import { cursor, fps, frame, type Edit, type View } from './score.ts'
 
 declare global {
   interface Window {
@@ -13,6 +13,16 @@ declare global {
       go(chapter: number, setting: number, at: number): Promise<void>
       suspend(): void
     }
+  }
+}
+
+// Set the actual camera aspect in the app. The software preset changes
+// pixel count, never composition, including for its 24 fps action shots.
+export function capturePage(rate: number, deviceScaleFactor = 2) {
+  const { width, height } = rate === fps ? frame : { width: 1280, height: 720 }
+  return {
+    viewport: { width: width / deviceScaleFactor, height: height / deviceScaleFactor },
+    deviceScaleFactor,
   }
 }
 
@@ -71,12 +81,7 @@ function viewAt(path: View[] | undefined, u: number): View | undefined {
 export async function record(edit: Edit, work: string, selected: number[], scout: boolean) {
   const chrome = await browser()
   try {
-    // The native preset captures a full HD master. Keep a single 720p
-    // buffer throughout a lower-rate edit, even for its 24 fps retakes.
-    const viewport = edit.rate === fps ? { width: 540, height: 960 } : { width: 360, height: 640 }
-    const page = await chrome.newPage({
-      viewport, deviceScaleFactor: 2, reducedMotion: 'reduce',
-    })
+    const page = await chrome.newPage({ ...capturePage(edit.rate), reducedMotion: 'reduce' })
     await enter(page, edit.index)
     for (const [i, shot] of edit.shots.entries()) {
       if (selected.length && !selected.includes(i + 1)) continue

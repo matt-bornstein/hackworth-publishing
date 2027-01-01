@@ -56,9 +56,9 @@ test('every visit and caption maps to its full source line and chapter character
       captions += track.cues.length
     }
   }
-  assert.equal(chapters, 90)
-  assert.equal(visits, 661)
-  assert.equal(captions, 14299)
+  assert.equal(chapters, 91)
+  assert.equal(visits, 681)
+  assert.equal(captions, 14359)
   t.diagnostic(`${chapters} chapters, ${visits} visits, ${captions} captions`)
 })
 

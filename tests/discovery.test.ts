@@ -98,6 +98,7 @@ test('every return visit has its own articulated miniature and punch line', asyn
   localStage(t)
   const titles = new Map<string,string>(), jokes = new Map<string,string>()
   const mechanisms = new Map<string,string>()
+  const clockworks = new Set(['amontillado', 'peter-pan', 'peter-rabbit'])
   const issues: string[] = []
   const filter = process.env.VOLUME_SCENES?.split(',')
   const extra = volumes.flatMap(({id,book})=>book.settings.flat().filter(v=>
@@ -132,7 +133,7 @@ test('every return visit has its own articulated miniature and punch line', asyn
       if (![x,y,z].every(n=>Number.isFinite(n) && n>.05 && n<1.05)) {
         issues.push(`${s.id}: invalid scale: ${x},${y},${z}`)
       }
-      if ('volume' in visit && (visit.volume === 'amontillado' || visit.volume === 'peter-pan')) {
+      if ('volume' in visit && clockworks.has(visit.volume)) {
         // A new plaque or paint job on the same model is not a new surprise.
         const shape = createHash('sha256')
         for (const part of parts) shape.update(part.geometry.attributes.position.array)
@@ -148,10 +149,10 @@ test('every return visit has its own articulated miniature and punch line', asyn
     }
   }
   assert.deepEqual(issues,[])
-  assert.equal(mechanisms.size,extra.filter(v=>'volume' in v && ['amontillado','peter-pan'].includes(v.volume)).length)
+  assert.equal(mechanisms.size,extra.filter(v=>'volume' in v && clockworks.has(v.volume)).length)
   if (!filter) {
-    assert.equal(mechanisms.size, 9+193)
-    assert.equal(titles.size, 661)
+    assert.equal(mechanisms.size, 9+193+20)
+    assert.equal(titles.size, 681)
   }
   assert.equal(jokes.size, titles.size)
   t.diagnostic(`${titles.size} unique moving discoveries across the selected books`)

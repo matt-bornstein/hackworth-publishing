@@ -433,7 +433,9 @@ function about(title: Book) {
     const voice = voices[title.id]
     const note = title.id === 'peter-pan'
       ? '<p>First published as <i>Peter and Wendy</i> in 1911. This reading retains Barrie’s original language, including racial stereotypes.</p>'
-      : ''
+      : title.id === 'peter-rabbit'
+        ? '<p>Beatrix Potter illustrated her own tale. Her pen lines and watercolours inspired this rabbit’s-eye view of the fir-tree, the kitchen garden and the rooms beneath the roots.</p>'
+        : ''
     modal(`${publisher} · ${info.imprint}`,info.title,`
       <p>Includes the complete reading from the <a href="${info.source}" target="_blank" rel="noopener noreferrer">Project Gutenberg edition</a>.</p>
       ${note}

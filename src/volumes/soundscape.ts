@@ -15,7 +15,7 @@ const air = {
 // Small original figures for the rooms where music is actually heard.
 // Voices, audio clocks and the on/off switch belong to the shared player.
 type Phrase = [seconds: number, root: number, steps: number[], wave: OscillatorType]
-const themes: Record<Exclude<VolumeId,'amontillado' | 'peter-pan'>,Phrase> = {
+const themes: Record<Exclude<VolumeId,'amontillado' | 'peter-pan' | 'peter-rabbit'>,Phrase> = {
   leagues: [7.7, 48, [0,7,12,15,19,17,14,7], 'sine'],
   'time-machine': [6.4, 52, [0,12,7,16,14,11,7,4], 'triangle'],
 }
@@ -54,6 +54,7 @@ export function soundscape(c: AudioContext, noise: AudioBuffer, bed: GainNode,
   const { ambience,volume } = visit
   if (volume === 'amontillado') return theatre(c, bed, visit.line, import('./amontillado/audio'))
   if (volume === 'peter-pan') return theatre(c, bed, visit.line, import('./peter-pan/audio'))
+  if (volume === 'peter-rabbit') return theatre(c, bed, visit.line, import('./peter-rabbit/audio'))
   const submerged = visit.horizon==='underwater'
   const rain = visit.light==='rain' && !submerged
   const [pitch,sweep,period,level] = air[ambience]

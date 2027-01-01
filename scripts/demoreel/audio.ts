@@ -1,7 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
+import { lineAt } from '../../src/volumes/contract.ts'
 import { sheets } from '../../src/volumes/peter-pan/audio.ts'
 import { effect, measure, render, type Effect } from '../../src/volumes/peter-pan/audio/render.ts'
+import { score as rabbitScore, sound as rabbitSound } from '../../src/volumes/peter-rabbit/audio.ts'
+import { settings as rabbitVisits } from '../../src/volumes/peter-rabbit/story.ts'
 import { cursor, twoMinutes, type Cut, type Edit, type Music } from './score.ts'
 
 const rate = 48000
@@ -13,7 +16,7 @@ const studio = {
   sampleRate: rate,
   createBuffer(channels: number, length: number) {
     const data = Array.from({ length: channels }, () => new Float32Array(length))
-    return { length, getChannelData: (i: number) => data[i] }
+    return { length, numberOfChannels: channels, getChannelData: (i: number) => data[i] }
   },
 } as unknown as AudioContext
 
@@ -27,6 +30,16 @@ function when(cut: Cut, line: number) {
     else end = mid
   }
   return cut.start + end
+}
+
+// Potter's score uses fractional paragraphs. Take only the notes actually
+// crossed in this excerpt: three different shots share the same tool-shed.
+export function rabbitCues(cut: Cut) {
+  const from = cursor(cut, 0).line, to = cursor(cut, cut.seconds).line
+  return rabbitScore.flatMap(([paragraph, kind, hz]) => {
+    const line = lineAt(1, paragraph)
+    return line >= from && line <= to ? [{ at: when(cut, line), kind, hz }] : []
+  })
 }
 
 function voice(cut: Cut, work: string) {
@@ -46,7 +59,7 @@ export function mix(edit: Edit, work: string) {
     const at = samples(start)
     const length = Math.min(sound.length, samples(until) - at, stereo.length / 2 - at)
     for (let side = 0; side < 2; side++) {
-      const channel = sound.getChannelData(side)
+      const channel = sound.getChannelData(sound.numberOfChannels === 1 ? 0 : side)
       for (let i = 0; i < length; i++) {
         stereo[2 * (at + i) + side] += gain * channel[i] * Math.min(1, (length - i) / samples(.08))
       }
@@ -72,6 +85,18 @@ export function mix(edit: Edit, work: string) {
   hit(twoMinutes - .9, 'thud', 90)
   for (const cut of edit.shots) {
     music(cut.start, cut.music)
+    if (edit.id === 'peter-rabbit') {
+      const visit = rabbitVisits[cut.chapter][cut.setting]
+      if (visit.ambience !== 'hall') {
+        const air = rabbitSound(studio, 'air', 137 + visit.start)
+        for (let t = 0; t < cut.seconds; t += air.length / rate) {
+          play(air, cut.start + t, 1.2, cut.start + cut.seconds)
+        }
+      }
+      for (const { at, kind, hz } of rabbitCues(cut)) {
+        play(rabbitSound(studio, kind, hz), at, kind === 'knock' ? 2.2 : 3.7)
+      }
+    }
     if (edit.id !== 'peter-pan') continue
     const { cues, music: passages } = sheets[cut.chapter]
     const a = cursor(cut, 0).line, b = cursor(cut, cut.seconds).line

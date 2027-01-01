@@ -16,6 +16,7 @@ const expected: Record<VolumeId,[number,number,number]> = {
   'time-machine': [17,306,105],
   amontillado: [1,89,9],
   'peter-pan': [17,1653,193],
+  'peter-rabbit': [1,36,20],
 }
 
 function checkReading(settings: VolumeVisit[][], copy: string[][]) {
@@ -130,6 +131,27 @@ test('Barrie’s original text keeps its songs, close cuts and last generation i
   const tracks = spokenScore(settings,lineAt,copy)
   assert.equal(tracks.flatMap(t=>t.cues).length,3058)
   assert.equal(tracks.flatMap(t=>planTakes(t)).length,616)
+})
+
+test('Potter’s single tale keeps the stepped names, all twenty visits and the last line of supper', () => {
+  const { chapters, settings: [visits] } = scores['peter-rabbit']
+  const copy = paragraphs('peter-rabbit')
+  assert.equal(catalog['peter-rabbit'].source, 'https://www.gutenberg.org/cache/epub/14838/pg14838-images.html')
+  assert.deepEqual(chapters, [{ number: '·', title: 'The Tale of Peter Rabbit' }])
+  assert.equal(createHash('sha256').update(JSON.stringify(copy)).digest('hex'),
+    '6b70266687f2932c97d50e2bc674974021f281450f3ff15663232ef8ee734b7d')
+  assert.equal(copy[0][1], 'Flopsy, Mopsy, Cotton-tail, and Peter.')
+  assert.match(copy[0][35], /bread and milk and blackberries for supper\.$/)
+  assert.equal(new Set(visits.map(v => v.beat)).size, 20)
+  assert.deepEqual(visits.map(v => v.start), [1,4,6,7,8,9,11,13,15,18,22,24,26,27,28,30,31,32,33,36])
+  for (const [i, v] of visits.entries()) {
+    assert.equal(v.line, lineAt(1, v.start))
+    assert.equal(v.end, visits[i+1]?.start ?? 37)
+  }
+  const [track] = spokenScore([visits], lineAt, copy)
+  assert.deepEqual(track.changes, [0,3,7,9,10,11,13,17,19,26,33,36,40,44,47,51,52,53,56,59])
+  assert.equal(track.end, 60)
+  assert.equal(planTakes(track).length, 27)
 })
 
 test('opening and cueing share one text load per book, and failed loads can be retried', async t => {

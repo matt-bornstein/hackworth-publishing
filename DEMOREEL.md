@@ -1,15 +1,19 @@
 # Make a two-minute book reel
 
-Deliver a **9:16 MP4 with narration and burned-in captions**, plus the matching
-`.srt`. Record the actual Hackworth shelf and performances. Don't substitute
-illustrations, a slideshow, another renderer or footage from an adaptation.
-The reference edit is [Peter Pan](scripts/demoreel/peter-pan.json).
+Every video, including social clips, must be **16:9 landscape**. Deliver a
+**1920×1080 MP4 at 24 fps** with narration and burned-in captions, plus the
+matching `.srt`. Record the actual Hackworth shelf and performances in
+widescreen. Never crop, stretch or pad a vertical recording to fit. Don't
+substitute illustrations, a slideshow, another renderer or adaptation footage.
+Reference edits: [Peter Pan](scripts/demoreel/peter-pan.json) and
+[The Tale of Peter Rabbit](scripts/demoreel/peter-rabbit.json).
 
 ## 1. Choose the moments
 
-Start from the repo root with Node 22.13+ and `npm ci`. Pick a book ID from
-`gatsby`, `leagues`, `time-machine`, `amontillado`, `peter-pan` or the current
-[collection](src/collection.ts). A **visit** is one continuous scene in the app.
+Start from the repo root with Node 22.13+ and `npm ci`. The current
+[collection](src/collection.ts) has six book IDs: `gatsby`, `leagues`,
+`time-machine`, `amontillado`, `peter-pan` and `peter-rabbit`. A **visit**
+is one continuous scene in the app.
 
 ```sh
 npm run demoreel -- list peter-pan                  # visits in reading order
@@ -23,7 +27,8 @@ verify every quote, speaker and action against this edition. Never narrate a
 summary, a chapter label or a film-only line.
 
 - **0:00–0:05:** let the shelf pull the book forward, show the cover, open to
-  Contents and zoom into the first chapter. The recorder does this for you.
+  the title page and Contents side by side, then zoom into the first chapter.
+  The recorder does this for you.
 - **0:05–1:55:** start with the actual first words in the opening scene. Then
   cut together about 16–19 excerpts **including** that opening. Start with
   roughly 12–21 words per shot. Pick lines that land without extra explanation.
@@ -44,11 +49,17 @@ Wendy. Her “I grew up long ago” answers “All children, except one, grow up
 The window and stars give the last line room to fade. That's 18 different
 visits in nine chapters, 290 words and about 92 seconds of speech.
 
+*The Tale of Peter Rabbit* uses 18 excerpts from 15 visits in one unnumbered
+tale. The gate appears twice at rabbit height: first Peter slips in wearing
+his blue jacket, then he races out without it. The tool-shed gets three cuts:
+the plunge, the sneeze and the window leap. Four names open the reading;
+only the three sisters get supper.
+
 ## 2. Write a shot sheet
 
-Save `scripts/demoreel/<book-id>.json`. Use the Peter Pan sheet to reproduce
-that edit. For another book, here's a valid **first shot**; add the rest of the
-montage before timing it.
+Save `scripts/demoreel/<book-id>.json`. To reproduce either reference edit,
+use its existing sheet. For a new book, here's a valid **first shot**; add
+the rest of the montage before timing it.
 
 ```json
 {
@@ -59,17 +70,18 @@ montage before timing it.
     {
       "visit": "west",
       "pages": [
-        "In my younger and more\nvulnerable years",
-        "my father gave me\nsome advice",
-        "that I’ve been turning over\nin my mind ever since."
+        "In my younger and more vulnerable years",
+        "my father gave me some advice",
+        "that I’ve been turning over in my mind ever since."
       ]
     }
   ]
 }
 ```
 
-Each `pages` entry is one caption, with `\n` for a second line. Break at
-natural phrases, aiming for at most 25–30 characters per line. Together they
+Each `pages` entry is one caption. Favor one centered line of up to about
+55 characters. Break at a natural phrase with `\n` if a second line is needed.
+`check` measures the actual lettering against the safe width. Together the captions
 must match one **unique, uninterrupted** run of whole words in that visit,
 including case, curly quotes and punctuation. Cross paragraph boundaries
 freely, but start a new shot at a scene change. Don't splice words to make
@@ -94,7 +106,7 @@ per edit. Use an installed Chrome via `CHROME`, or, with it unset, install
 the matching browser with `npx playwright-core install chromium`.
 
 ```sh
-BOOK=peter-pan
+BOOK=peter-pan  # or peter-rabbit
 SHEET="scripts/demoreel/$BOOK.json"
 WORK="$(mktemp -d "/tmp/$BOOK-reel.XXXXXX")"
 echo "$WORK"
@@ -113,8 +125,13 @@ curl -fL --create-dirs "$release/voices-v1.0.bin" -o "$MODELS/voices-v1.0.bin"
 
 The reel uses a **separate offline voice-over**, not the app's paid narrator.
 The recorder blocks `/api/narration` and doesn't need a key. Pick a suitable
-English Kokoro voice (e.g. British `bf_emma` or American `am_michael`). Peter
-Pan uses `bf_emma` at `0.86`. Listen for names, numbers and comic timing.
+English Kokoro voice (e.g. British `bf_emma` or American `am_michael`). Both
+references use `bf_emma`: `0.86` for Barrie, `0.93` for Potter. Listen for
+names, numbers and comic timing. For tricky words, add a top-level
+`"pronunciations": { "Kertyschoo": "Kertishoo" }`. Use one alphabetic word
+per spelling, matching case. Only the voice sees the hint; the caption,
+word timing and action still refer to the printed word.
+
 If using a separately cleared recording instead, skip Kokoro and `narrate.py`.
 Supply `01.wav`, `02.wav`, … plus `voice.json` in `WORK`: an array in shot
 order of objects with `quote` (single spaces), `duration` (seconds) and
@@ -123,18 +140,19 @@ each WAV, not the finished reel).
 
 **Choose a capture preset before `plan`** and keep it for the entire edit:
 
-- Native (default): 1080×1920 at 24 fps.
-- Software WebGL (the Peter Pan reference on Linux with Chrome and Mesa):
-  record 720×1280 scene frames at 8 fps, interpolate only within each shot
-  and scale to 1080×1920 before lettering. Add `"native": true` to fast action
-  shots to capture all 24 frames/s without changing any edit points (see
-  Peter's dive and the duel). Both shelf shots always use 1080×1920 at 24 fps.
+- Native (default): 1920×1080 at 24 fps.
+- Software WebGL (Linux with Chrome and Mesa): record 1280×720 scene frames
+  at 8 fps for *Peter Pan* or 12 fps for *Peter Rabbit*. Interpolate only
+  within each shot and scale to 1920×1080 before lettering. Add `"native": true`
+  to fast action shots to capture all 24 frames/s without changing any edit
+  points (see the watering-can plunge and the duel). Both shelf shots always
+  use 1920×1080 at 24 fps.
 
 ```sh
 export REEL_FPS=24
 # For software WebGL, uncomment the next two lines:
 # export CHROME="$(command -v google-chrome)"
-# export REEL_FPS=8 REEL_GL=gl LP_NUM_THREADS=2
+# export REEL_FPS=8 REEL_GL=gl LP_NUM_THREADS=2  # use REEL_FPS=12 for peter-rabbit
 "$VOICE/bin/python" scripts/demoreel/narrate.py "$SHEET" "$WORK" "$MODELS"
 npm run demoreel -- plan "$SHEET" "$WORK"
 ```
@@ -174,13 +192,18 @@ below. You can `cut` finished shots while other shots are recording.
 - **Camera:** omit `camera` for the normal entrance. `scout` prints that
   view as `[x,y,z,lookX,lookY,lookZ,fov]` in meters, Y up, vertical degrees.
   Use `"camera": [[...], [...]]` for a steady push or track; waypoints are
-  equally spaced in time. Frame faces and action above the lower third and
-  clear of the right-hand buttons. Check for clipping throughout a move.
+  equally spaced in time. Compose for the whole width: show both sides of
+  a conversation or leave space ahead of a moving subject. Keep faces and
+  action above the lower-third captions. Check the top and both edges for
+  clipping throughout a move. If the subject looks small, narrow the field
+  of view or move closer in the app, then scout again.
   For overlapping action, try moving up and around the actors. In the duel,
   looking down over Peter's shoulder separates the blades from the faces.
   Use `gamma` from 0.5 to 2 only as needed; above 1 lifts dark shots.
 - **Sound:** the editor ducks the backing under each reading. It renders
-  Peter Pan's matching in-scene effects and music from the app's score.
+  Peter Pan's music and effects and Peter Rabbit's [phrase cues and outdoor
+  air](src/volumes/peter-rabbit/audio.ts) from the app. Only sounds in the
+  selected passage play, even when a visit spans multiple shots.
   For any title, optionally place `overture` at the root or `music` on a shot,
   e.g. `"music": [["wind", 2, 65]]`. Each entry is `[part, bars, peak in
   thousandths, optional zero-based first bar]`. Choose from the app's
@@ -193,20 +216,22 @@ below. You can `cut` finished shots while other shots are recording.
   music change, run `finish` again. Always finish after the last edit. Use a
   fresh `WORK` for a changed reading or capture grid to avoid stale frames.
 
-Watch `$WORK/$BOOK-demoreel.mp4` with sound and again muted at phone size.
+Watch `$WORK/$BOOK-demoreel.mp4` with sound and again muted at small size.
 Check the shelf opens the right book, the first sentence is intact, each
 reveal lands on the spoken words, the captions are readable, and the ending
-loops. Retake any stutter, distorted motion or obstructed action. Check the
+loops. Retake any stutter, black bars, distorted motion or obstructed action. Check the
 voice is clear over the effects, no words clip at edits, and no loading UI
-or broken frames slip in. `finish` checks 2,880 H.264 frames at 24 fps and a
-two-minute 48 kHz stereo AAC track. Check the export, decode the whole film,
-and sample every three seconds to see the visual mix at phone size:
+or broken frames slip in. `cut` rejects source frames that aren't 16:9.
+`finish` checks every clip and the master for 1920×1080 square pixels
+(display aspect 16:9, no rotation), 2,880 H.264 frames in total and a
+two-minute 48 kHz stereo AAC track. Check the export, decode the whole film
+and sample every three seconds to see the visual mix:
 
 ```sh
-ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration,sample_rate,channels \
+ffprobe -v error -show_entries stream=codec_name,width,height,display_aspect_ratio,sample_aspect_ratio,r_frame_rate,nb_frames,duration,sample_rate,channels:stream_tags=rotate:stream_side_data=rotation \
   -of json "$WORK/$BOOK-demoreel.mp4"
 ffmpeg -v error -xerror -i "$WORK/$BOOK-demoreel.mp4" -f null -
-ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=180:320,tile=8x5' \
+ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=320:180,tile=5x8' \
   -frames:v 1 -y "$WORK/contact.png"
 ffmpeg -hide_banner -nostats -i "$WORK/$BOOK-demoreel.mp4" -vn \
   -af 'ebur128=peak=true:framelog=verbose' -f null -

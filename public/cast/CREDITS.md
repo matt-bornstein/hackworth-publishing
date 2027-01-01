@@ -75,3 +75,16 @@ Eye, skin, scale and textile detail is generated in code.
 Nana, the Never bird, the crocodile and the other animals are original
 jointed models made for this reading. See `src/volumes/peter-pan/CHARACTERS.md`
 for the evidence, artistic choices and links to the individual studies.
+
+# The Tale of Peter Rabbit — the family and the kitchen garden
+
+Based on Beatrix Potter’s text and pictures in the [1902 edition](https://www.gutenberg.org/cache/epub/14838/pg14838-images.html).
+The family, birds, wood mouse, white cat and goldfish are original jointed
+models in `src/cast/peter-rabbit/`. Their fur, feathers, scales, eyes,
+fabric, shoes and surface washes are generated in code.
+
+Mr. McGregor and the baker use the CC0 MakeHuman sources credited above.
+Each has a separately sculpted head and build, fitted hair, clothing,
+shoes, work implements and gestures. The models do not depict screen
+performers. See `src/volumes/peter-rabbit/CHARACTERS.md` for the plate
+references and design choices.

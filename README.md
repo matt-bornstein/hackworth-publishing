@@ -1,12 +1,12 @@
 # Hackworth Publishing
 
-Walk through five public-domain works in your browser. Every book includes its full text. Listen to the reading, follow the text or wander off on your own. You’re an unseen observer: the actors address each other, never the camera.
+Walk through six public-domain works in your browser. Every book includes its full text. Listen to the reading, follow the text or wander off on your own. You’re an unseen observer: the actors address each other, never the camera.
 
-**Try it:** [Run the app locally](#run-locally). Select the moonlit cover of *Peter Pan* at the right end of the shelf, open it and choose **Chapter III**. Open **Text** (T) and pick a passage under **A needle for a shadow**. Walk up to the stitching, then jump ahead to **Michael lets go** to watch the first flying lesson. **Repeat scene** (L) replays the action from your current viewpoint.
+**Try it:** [Run the app locally](#run-locally). Select the green cover of *The Tale of Peter Rabbit* at the right end of the shelf and open it. Choose **Next** to start under the fir-tree, or **20 scenes → The gooseberry net** to join the chase. Pause and walk up to see which button is caught. **Repeat scene** (L) replays the action from your current viewpoint.
 
 ## Bookshelf
 
-The shelf has 90 contents entries, including the epilogue to *The Time Machine* and Poe’s single unnumbered tale. Each of the 661 scene visits has its own action script, even when the story returns to the same room. Across the five books, 12,082 cues tie movement to specific passages. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
+The shelf has 91 contents entries, including the epilogue to *The Time Machine* and the unnumbered tales by Poe and Potter. Each of the 681 scene visits has its own action script, even when the story returns to the same room. Across the six books, 12,390 cues tie movement to specific passages. The title links below open each book’s casting notes, which distinguish descriptions in the text from design choices.
 
 | Edition · casting notes | Author | Contents entries | Scene visits | Narrator |
 | --- | --- | ---: | ---: | --- |
@@ -15,6 +15,7 @@ The shelf has 90 contents entries, including the epilogue to *The Time Machine* 
 | [The Time Machine](src/volumes/time-machine/CHARACTERS.md) | H. G. Wells | 17 | 105 | George |
 | [The Cask of Amontillado](src/volumes/amontillado/CHARACTERS.md) | Edgar Allan Poe | 1 | 9 | Callum |
 | [Peter Pan](src/volumes/peter-pan/CHARACTERS.md) | J. M. Barrie | 17 | 193 | Lily |
+| [The Tale of Peter Rabbit](src/volumes/peter-rabbit/CHARACTERS.md) | Beatrix Potter | 1 | 20 | Alice |
 
 The cast and sets interpret the books, not film adaptations. Walk beyond the orchestra into Gatsby’s gardens or explore the passages between the Nautilus’s cabins. Each visit hides a different working miniature off the main path. Look at it up close to see its title and a short joke. These additions to the staging are never read aloud.
 
@@ -46,7 +47,7 @@ Tab to the current passage, browse with left/right arrows, and press Enter or Sp
 
 ### Narration
 
-All five books use **Eleven Flash v2.5** (`eleven_flash_v2_5`). Starting a chapter with sound on automatically plays that book’s assigned ElevenLabs voice. No voice prompt or public-site sign-in is needed. These voices are not clones of the authors.
+All six books use **Eleven Flash v2.5** (`eleven_flash_v2_5`). Starting a chapter with sound on automatically plays that book’s assigned ElevenLabs voice. No voice prompt or public-site sign-in is needed. These voices are not clones of the authors.
 
 - **Silent reading:** switch sound off before choosing a chapter or **Next**. Opening a book and reading while muted never send passages. Turn sound on to hear narration at your current place.
 - **During playback with sound**, short passages go to the Hackworth Publishing server. Only missing clips go to ElevenLabs and use the app owner’s [credits](https://elevenlabs.io/pricing). The player requests the current clip and at most one following clip in the same scene.
@@ -87,7 +88,7 @@ Each reader may generate up to 18 clips and 5,000 characters per minute. Guests 
 
 ## Tests and scene rehearsals
 
-`npm test` prepares the artwork and runs the full Node suite. It builds all 661 visits, loads the actual models and checks movement, sightlines, lighting, walkable routes and discoveries. The checks run without a browser, GPU or paid narration. To run a smaller set after `npm ci`:
+`npm test` prepares the artwork and runs the full Node suite. It builds all 681 visits, loads the actual models and checks movement, sightlines, lighting, walkable routes and discoveries. The checks run without a browser, GPU or paid narration. To run a smaller set after `npm ci`:
 
 ```sh
 npm run press
@@ -101,11 +102,13 @@ VOLUME_SCENES=time-machine-2-6 npx tsx --test tests/volume-stages.test.ts
 VOLUME_SCENES=amontillado npx tsx --test tests/volume-stages.test.ts tests/amontillado-*.test.ts
 # Barrie: all 17 chapters, from the garden to the last spring cleaning
 VOLUME_SCENES=peter-pan npx tsx --test tests/volume-stages.test.ts tests/peter-pan-*.test.ts
+# Potter: all 20 visits, the painted surfaces, characters, toys and sound cues
+VOLUME_SCENES=peter-rabbit npx tsx --test tests/volume-stages.test.ts tests/peter-rabbit-*.test.ts
 ```
 
 The [shared rehearsal](tests/rehearsal.ts) samples every direction and midpoint, holds the end pose and rewinds. Book-specific tests also check physical interactions on the fitted cast, such as [a glass changing hands on a moving yacht](tests/gatsby-script-actions.test.ts) and [the Psychologist’s finger pressing the lever](tests/time-machine-script.test.ts).
 
-- **Verne, Wells, Poe and Barrie:** `VOLUME_SCENES=leagues` selects a whole book for `tests/volume-stages.test.ts`. Use comma-separated visit IDs for individual scenes or omit the filter for all 570 visits in `src/volumes/`. This filter does not narrow the book-specific script tests.
+- **Verne, Wells, Poe, Barrie and Potter:** `VOLUME_SCENES=leagues` selects a whole book for `tests/volume-stages.test.ts`. Use comma-separated visit IDs for individual scenes or omit the filter for all 590 visits in `src/volumes/`. This filter does not narrow the book-specific script tests.
 - **Gatsby:** `npx tsx --test tests/stages.test.ts` covers all 91 visits and compares connected walkable floor against [the original floor plans](tests/original-stages.json).
 - **Art and geometry:** `npx tsx --test tests/bookshelf.test.ts tests/binding-art.test.ts tests/closeup.test.ts` checks the printed bindings, rotation, picking and close-up detail. `SCENE_BUDGET=west,party,leagues-1-1,time-machine-2-6 npm test` adds triangle counts for selected entrances. These are geometry counts, not frame rates.
 - **Sources and audio:** `npx tsx --test tests/volume-sources.test.ts tests/volume-scores.test.ts tests/elevenlabs.test.ts tests/narration-*.test.ts` checks the bundled readings, cuts, timing, passage proofs, guest access, limits and caching with simulated provider responses.
@@ -115,7 +118,7 @@ After changing text, scene cuts or the way captions are grouped into clips, run 
 ## How it works
 
 For adding or revising a public-domain book, start with [the production guide](AGENTS.md).
-To record a narrated, two-minute vertical video of any book in the running app, follow [the demo reel guide](DEMOREEL.md). It includes the [Peter Pan shot sheet](scripts/demoreel/peter-pan.json).
+To record a narrated, two-minute video of any book in the running app, follow [the demo reel guide](DEMOREEL.md). All reels use **16:9 landscape (1920×1080)**. Shot sheets are available for [Peter Pan](scripts/demoreel/peter-pan.json) and [The Tale of Peter Rabbit](scripts/demoreel/peter-rabbit.json).
 
 ### Shelf and rendering
 
@@ -163,6 +166,14 @@ There are 114 fitted appearances for 63 characters, plus [15 jointed animal mode
 
 [Twenty-four new maps](public/scene/peter-pan/CREDITS.md) carry the texture of the reef, moss, tree bark, slate, sand, earth, linen and worn planks. Each of the 193 visits has its own [working clockwork toy](src/volumes/peter-pan/curios/PLAN.md); pause the reading and walk around to watch the gears turn.
 
+### The Tale of Peter Rabbit
+
+Potter’s [illustrations](https://www.gutenberg.org/cache/epub/14838/pg14838-images.html) suggested the shape of the rabbit family, the colours of the vegetables and the sightlines through the garden. [Watercolour washes](src/volumes/peter-rabbit/watercolour.ts) move with the cloth, fur and foliage. In HDR, a fine brown line picks out their edges against the paper grain.
+
+Try **Lettuces, beans and radishes** and look for the robin on the spade. Return after the chase to find one shoe among the cabbages and the other among the potatoes. Follow the path around the shed to the three fallen geraniums. At **Blackberries for supper**, leave the sisters at their bowl and walk through the kitchen to find Peter asleep under the quilt.
+
+The [production book](src/volumes/peter-rabbit/PRODUCTION.md) maps the 308 directions to the text and the [twenty little flower presses](src/volumes/peter-rabbit/curios/PLAN.md) to their scenes. The music, birds and garden sounds are synthesized locally. The four scrapes of the hoe and the strokes of the blade share the same words.
+
 ## Environment art
 
 `src/world/estates/`, `interiors/`, `boroughs/`, `grounds/` and `botany/` contain the building, prop and planting models. Repeated details share geometry and materials. The water uses a displaced grid with an animated normal field and a planar reflection; scanned surfaces use separate normal, cavity and roughness channels.
@@ -193,5 +204,7 @@ The supplied Project Gutenberg editions of [Twenty Thousand Leagues Under the Se
 Poe’s [The Cask of Amontillado](https://www.gutenberg.org/cache/epub/1063/pg1063-images.html) uses the English transcription produced by Levent Kurnaz, HTML by Al Haines. [The extractor](src/volumes/amontillado/extract.mjs) verifies the edition and preserves every paragraph, including the one-word replies. [Callum](https://elevenlabs.io/app/voice-library?voiceId=N2lVS1w4EtoT3dr4eOWO) narrates the tale.
 
 Barrie’s [Peter Pan](https://www.gutenberg.org/cache/epub/16/pg16-images.html), first published as *Peter and Wendy* (1911), uses the Duncan Research transcription. The [extractor](src/volumes/peter-pan/extract.mjs) checks all 17 chapters and retains all nine song stanzas. The original text includes racial stereotypes. [Lily](https://elevenlabs.io/app/voice-library?voiceId=pFZP5JQG7iQjIQuC4Bku) narrates.
+
+Beatrix Potter wrote and illustrated [*The Tale of Peter Rabbit*](https://www.gutenberg.org/cache/epub/14838/pg14838-images.html) (Frederick Warne & Co., 1902). The [extractor](src/volumes/peter-rabbit/extract.mjs) preserves all 36 paragraphs, joining the four lines of names. The binding and 3D models are original to this edition. [Alice](https://elevenlabs.io/app/voice-library?voiceId=Xb7hH8MSUJpSbSDYk0k2) narrates.
 
 See [notices and material credits](public/NOTICES.txt) and [cast credits](public/cast/CREDITS.md) for sources and licenses.
