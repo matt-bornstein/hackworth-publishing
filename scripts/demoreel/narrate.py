@@ -23,8 +23,21 @@ def starts_for(model, text, lang, sounds):
     return [voiced[0], *(voiced[i] for i in offsets)]
 
 
+def spoken_text(quote, pronunciations):
+    # The caption and the action still use the original spelling. Keep one
+    # word per hint so each start maps back to the same printed word.
+    text = quote.replace("“", "").replace("”", "").replace("’", "'")
+    text = re.sub(r"(?<!\w)'|'(?!\w)", "", text)
+    text = re.sub(r"\b(Mrs?)\.(?=\s+[A-Z])", r"\1", text)
+    text = re.sub(r"\w+", lambda m: pronunciations.get(m[0], m[0]), text)
+    return re.sub(r"[,;:]$", ".", text)
+
+
 def record(sheet, output, models):
     edit = json.loads(sheet.read_text())
+    pronunciations = edit.get("pronunciations", {})
+    if any(not key.isalpha() or not value.isalpha() for key, value in pronunciations.items()):
+        raise ValueError("Use single-word pronunciation hints")
     model = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
     if not model.has_timings:
         raise ValueError("Use the model-files-v1.1 export with phoneme durations")
@@ -34,9 +47,7 @@ def record(sheet, output, models):
     lang = "en-gb" if voice.startswith("b") else "en-us"
     for i, shot in enumerate(edit["shots"], 1):
         quote = " ".join(" ".join(shot["pages"]).split())
-        text = quote.replace("“", "").replace("”", "").replace("’", "'")
-        # Give a cut at a clause boundary a closing cadence.
-        text = re.sub(r"[,;:]$", ".", text)
+        text = spoken_text(quote, pronunciations)
         audio, rate, sounds = model.create_timed(
             text, voice=voice, speed=edit["speed"], lang=lang,
         )
