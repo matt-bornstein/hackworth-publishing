@@ -11,11 +11,23 @@ function ffmpeg(work: string, args: string[]) {
   execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-y', ...args], { cwd: work, stdio: 'inherit' })
 }
 
+// ffprobe still reports a 16:9 display aspect when an MP4 display matrix
+// instructs players to turn a 1920×1080 track on its side.
+export function fitsReelFrame(video: {
+  width: number; height: number
+  sample_aspect_ratio: string; display_aspect_ratio: string
+  tags?: { rotate?: string }
+  side_data_list?: { rotation?: number }[]
+}) {
+  return video.width === frame.width && video.height === frame.height &&
+    video.sample_aspect_ratio === '1:1' && video.display_aspect_ratio === '16:9' &&
+    Number(video.tags?.rotate ?? 0) === 0 && !video.side_data_list?.some(side => side.rotation)
+}
+
 function verify(work: string, file: string, seconds: number, master = false) {
   const probe = execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file], { cwd: work })
   const [video, audio] = JSON.parse(probe.toString()).streams
-  if (video?.codec_name !== 'h264' || video.width !== frame.width || video.height !== frame.height ||
-      video.sample_aspect_ratio !== '1:1' || video.display_aspect_ratio !== '16:9' ||
+  if (video?.codec_name !== 'h264' || !fitsReelFrame(video) ||
       video.r_frame_rate !== `${fps}/1` || Number(video.nb_frames) !== Math.round(seconds * fps) ||
       !(Math.abs(Number(video.duration) - seconds) < .001)) throw new Error(`Check 16:9 video: ${file}`)
   if (master && (audio?.codec_name !== 'aac' || audio.channels !== 2 || audio.sample_rate !== '48000' ||
@@ -35,9 +47,9 @@ async function encode(work: string, rate: number, shot: Cut | 'shelf' | 'return'
   // A previous capture can have the right frame count but the wrong shape.
   // Don't let the scaler stretch it into an apparently valid master.
   for (const file of files) {
-    const { width, height } = await sharp(join(work, dir, file)).metadata()
-    if (width * frame.height !== height * frame.width) {
-      throw new Error(`Expected 16:9, got ${width}×${height} in ${dir}/${file}. Record this shot again.`)
+    const { width, height, orientation = 1 } = await sharp(join(work, dir, file)).metadata()
+    if (width * frame.height !== height * frame.width || orientation !== 1) {
+      throw new Error(`Expected 16:9 without rotation, got ${width}×${height} (orientation ${orientation}) in ${dir}/${file}. Record this shot again.`)
     }
   }
 

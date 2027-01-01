@@ -7,7 +7,7 @@ import sharp from 'sharp'
 import { caption, captions, subtitles } from '../scripts/demoreel/captions.ts'
 import { capturePage } from '../scripts/demoreel/record.ts'
 import { bookend, cursor, fps, frame, lengths, readSheet, resolveSheet, timeShots, type Sheet } from '../scripts/demoreel/score.ts'
-import { cutVideo } from '../scripts/demoreel/video.ts'
+import { cutVideo, fitsReelFrame } from '../scripts/demoreel/video.ts'
 import { scriptPosition } from '../src/story/script-position.ts'
 
 const peter = readSheet('scripts/demoreel/peter-pan.json')
@@ -27,7 +27,17 @@ test('the shelf and both WebGL presets start at 16:9 before any encoding', () =>
   }
 })
 
-test('a stale portrait frame stops the cut before scaling, even in a complete sequence', async t => {
+test('the output must play in landscape even when a player applies rotation metadata', () => {
+  const video = { ...frame, sample_aspect_ratio: '1:1', display_aspect_ratio: '16:9' }
+  assert.ok(fitsReelFrame(video))
+  assert.ok(!fitsReelFrame({ ...video, width: 1080, height: 1920 }))
+  assert.ok(!fitsReelFrame({ ...video, sample_aspect_ratio: '3:4' }))
+  assert.ok(!fitsReelFrame({ ...video, display_aspect_ratio: '9:16' }))
+  assert.ok(!fitsReelFrame({ ...video, side_data_list: [{ rotation: 90 }] }))
+  assert.ok(!fitsReelFrame({ ...video, tags: { rotate: '-90' } }))
+})
+
+test('a portrait or rotated frame stops the cut before scaling, even in a complete sequence', async t => {
   const work = mkdtempSync(join(tmpdir(), 'reel-'))
   t.after(() => rmSync(work, { recursive: true, force: true }))
   const edit = timeShots(peter, takes, 8)
@@ -41,6 +51,8 @@ test('a stale portrait frame stops the cut before scaling, even in a complete se
     writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), i === 3 ? portrait : wide)
   }
   await assert.rejects(cutVideo(edit, work, [1]), /Expected 16:9.*0003\.jpg/)
+  writeFileSync(join(dir, '0003.jpg'), await sharp(wide).withMetadata({ orientation: 6 }).toBuffer())
+  await assert.rejects(cutVideo(edit, work, [1]), /orientation 6.*0003\.jpg/)
 })
 
 test('one- and two-line captions sit centered in the landscape lower third', async () => {

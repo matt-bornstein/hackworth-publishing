@@ -207,12 +207,12 @@ loops. Retake any stutter, black bars, distorted motion or obstructed action. Ch
 voice is clear over the effects, no words clip at edits, and no loading UI
 or broken frames slip in. `cut` rejects source frames that aren't 16:9.
 `finish` checks every clip and the master for 1920×1080 square pixels
-(display aspect 16:9), 2,880 H.264 frames in total and a two-minute 48 kHz
-stereo AAC track. Check the export, decode the whole film and sample every
-three seconds to see the visual mix:
+(display aspect 16:9, no rotation), 2,880 H.264 frames in total and a
+two-minute 48 kHz stereo AAC track. Check the export, decode the whole film
+and sample every three seconds to see the visual mix:
 
 ```sh
-ffprobe -v error -show_entries stream=codec_name,width,height,display_aspect_ratio,sample_aspect_ratio,r_frame_rate,nb_frames,duration,sample_rate,channels \
+ffprobe -v error -show_entries stream=codec_name,width,height,display_aspect_ratio,sample_aspect_ratio,r_frame_rate,nb_frames,duration,sample_rate,channels:stream_tags=rotate:stream_side_data=rotation \
   -of json "$WORK/$BOOK-demoreel.mp4"
 ffmpeg -v error -xerror -i "$WORK/$BOOK-demoreel.mp4" -f null -
 ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=320:180,tile=5x8' \
