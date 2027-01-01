@@ -4,17 +4,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import sharp from 'sharp'
+import { rabbitCues } from '../scripts/demoreel/audio.ts'
 import { caption, captions, subtitles } from '../scripts/demoreel/captions.ts'
 import { capturePage } from '../scripts/demoreel/record.ts'
 import { bookend, cursor, fps, frame, lengths, readSheet, resolveSheet, timeShots, type Sheet } from '../scripts/demoreel/score.ts'
 import { cutVideo, fitsReelFrame } from '../scripts/demoreel/video.ts'
 import { scriptPosition } from '../src/story/script-position.ts'
 
-const peter = readSheet('scripts/demoreel/peter-pan.json')
-const takes = peter.shots.map(({ quote, words }) => ({
+const takesFor = ({ shots }: ReturnType<typeof readSheet>) => shots.map(({ quote, words }) => ({
   quote, duration: 2.5 + words.length * .16,
   starts: words.map((_, i) => .1 + i * .16),
 }))
+const peter = readSheet('scripts/demoreel/peter-pan.json')
+const takes = takesFor(peter)
 
 test('the shelf and both WebGL presets start at 16:9 before any encoding', () => {
   assert.deepEqual(frame, { width: 1920, height: 1080 })
@@ -84,11 +86,31 @@ test('opening words resolve against the same shelf, including sparse and unnumbe
     ['time-machine', 'time-machine-1-1', 'The Time Traveller\n(for so it will', 10001],
     ['amontillado', 'amontillado-1-1', 'The thousand injuries\nof Fortunato', 10001],
     ['peter-pan', 'peter-pan-1-1', 'All children, except one,\ngrow up.', 10001],
+    ['peter-rabbit', 'peter-rabbit-1-1', 'Once upon a time there were four little Rabbits,', 10001],
   ] as const) {
     const { shots } = resolveSheet({ book, shots: [{ visit, pages: [first] }] })
     assert.equal(shots[0].track.cues[shots[0].words[0].passage][0], line)
     assert.doesNotThrow(() => caption(shots[0].heading, first))
   }
+})
+
+test('Potter’s three tool-shed excerpts play only the sounds crossed in each reading', () => {
+  const rabbit = readSheet('scripts/demoreel/peter-rabbit.json')
+  const edit = timeShots(rabbit, takesFor(rabbit), 12)
+  const shed = edit.shots.filter(s => s.visit === 'peter-rabbit-1-18')
+  assert.deepEqual(shed.map(s => rabbitCues(s).map(c => c.kind)), [
+    ['splash', 'splash'], ['splash'], ['knock', 'clay', 'clay'],
+  ])
+  const plunge = shed[0]
+  const words = plunge.words.filter(w => w.word === 'can.' || w.word === 'water')
+  for (const [i, cue] of rabbitCues(plunge).entries()) {
+    assert.ok(Math.abs(cue.at - plunge.start - words[i].at) < .001)
+  }
+  assert.equal(edit.shots.length, 18)
+  assert.equal(new Set(edit.shots.map(s => s.visit)).size, 15)
+  const srt = subtitles(edit)
+  assert.match(srt, /Presently Peter sneezed—'Kertyschoo!'/)
+  assert.match(srt, /--> 00:01:55,000\nhad bread and milk and blackberries for supper\.\n$/)
 })
 
 test('a misquote, wrong visit, ambiguous phrase or skipped opening stops the edit', () => {

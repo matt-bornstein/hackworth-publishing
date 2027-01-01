@@ -3,6 +3,7 @@
   "voice": "bf_emma",
   "speed": 0.93,
   "pronunciations": { "McGregor": "Mcgregor", "Kertyschoo": "Kertishoo" },
+  "overture": [["musicBox", 3, 172, 5]],
   "shots": [
     {
       "visit": "peter-rabbit-1-1",
@@ -21,6 +22,7 @@
     },
     {
       "visit": "peter-rabbit-1-7",
+      "music": [["whistle", 4, 72]],
       "pages": ["Flopsy, Mopsy, and Cotton-tail,", "who were good little bunnies,", "went down the lane to gather blackberries:"],
       "camera": [[-1.18, 1.06, 4.62, -0.23, 0.48, 1.07, 42], [0.62, 1.27, 3.27, -0.09, 0.41, 0.71, 43]]
     },
@@ -58,6 +60,7 @@
     },
     {
       "visit": "peter-rabbit-1-15",
+      "music": [["pipes", 4, 78, 4]],
       "pages": ["but Peter wriggled out just in time,", "leaving his jacket behind him."],
       "native": true,
       "camera": [
@@ -104,6 +107,7 @@
     },
     {
       "visit": "peter-rabbit-1-28",
+      "music": [["whistle", 4, 72]],
       "pages": ["He slipped underneath the gate,", "and was safe at last in the wood outside the garden."],
       "native": true,
       "camera": [
@@ -133,6 +137,7 @@
     },
     {
       "visit": "peter-rabbit-1-36",
+      "music": [["musicBox", 5, 139, 3]],
       "pages": ["But Flopsy, Mopsy, and Cotton-tail", "had bread and milk and blackberries for supper."],
       "camera": [[0.32, 1.45, 12.7, 0, 0.42, 10.49, 49], [-0.19, 0.98, 12.39, -0.03, 0.49, 10.35, 43]]
     }
