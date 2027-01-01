@@ -115,7 +115,7 @@ After changing text, scene cuts or the way captions are grouped into clips, run 
 ## How it works
 
 For adding or revising a public-domain book, start with [the production guide](AGENTS.md).
-To record a narrated, two-minute vertical video of any book in the running app, follow [the demo reel guide](DEMOREEL.md). It includes the [Peter Pan shot sheet](scripts/demoreel/peter-pan.json).
+To record a narrated, two-minute video of any book in the running app, follow [the demo reel guide](DEMOREEL.md). All reels use **16:9 landscape (1920×1080)**. See the [Peter Pan shot sheet](scripts/demoreel/peter-pan.json) for an example.
 
 ### Shelf and rendering
 

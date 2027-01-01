@@ -1,8 +1,10 @@
 # Make a two-minute book reel
 
-Deliver a **9:16 MP4 with narration and burned-in captions**, plus the matching
-`.srt`. Record the actual Hackworth shelf and performances. Don't substitute
-illustrations, a slideshow, another renderer or footage from an adaptation.
+Every video, including social clips, must be **16:9 landscape**. Deliver a
+**1920×1080 MP4 at 24 fps** with narration and burned-in captions, plus the
+matching `.srt`. Record the actual Hackworth shelf and performances in
+widescreen. Never crop, stretch or pad a vertical recording to fit. Don't
+substitute illustrations, a slideshow, another renderer or adaptation footage.
 The reference edit is [Peter Pan](scripts/demoreel/peter-pan.json).
 
 ## 1. Choose the moments
@@ -23,7 +25,8 @@ verify every quote, speaker and action against this edition. Never narrate a
 summary, a chapter label or a film-only line.
 
 - **0:00–0:05:** let the shelf pull the book forward, show the cover, open to
-  Contents and zoom into the first chapter. The recorder does this for you.
+  the title page and Contents side by side, then zoom into the first chapter.
+  The recorder does this for you.
 - **0:05–1:55:** start with the actual first words in the opening scene. Then
   cut together about 16–19 excerpts **including** that opening. Start with
   roughly 12–21 words per shot. Pick lines that land without extra explanation.
@@ -59,17 +62,18 @@ montage before timing it.
     {
       "visit": "west",
       "pages": [
-        "In my younger and more\nvulnerable years",
-        "my father gave me\nsome advice",
-        "that I’ve been turning over\nin my mind ever since."
+        "In my younger and more vulnerable years",
+        "my father gave me some advice",
+        "that I’ve been turning over in my mind ever since."
       ]
     }
   ]
 }
 ```
 
-Each `pages` entry is one caption, with `\n` for a second line. Break at
-natural phrases, aiming for at most 25–30 characters per line. Together they
+Each `pages` entry is one caption. Favor one centered line of up to about
+55 characters. Break at a natural phrase with `\n` if a second line is needed.
+`check` measures the actual lettering against the safe width. Together the captions
 must match one **unique, uninterrupted** run of whole words in that visit,
 including case, curly quotes and punctuation. Cross paragraph boundaries
 freely, but start a new shot at a scene change. Don't splice words to make
@@ -123,12 +127,12 @@ each WAV, not the finished reel).
 
 **Choose a capture preset before `plan`** and keep it for the entire edit:
 
-- Native (default): 1080×1920 at 24 fps.
+- Native (default): 1920×1080 at 24 fps.
 - Software WebGL (the Peter Pan reference on Linux with Chrome and Mesa):
-  record 720×1280 scene frames at 8 fps, interpolate only within each shot
-  and scale to 1080×1920 before lettering. Add `"native": true` to fast action
+  record 1280×720 scene frames at 8 fps, interpolate only within each shot
+  and scale to 1920×1080 before lettering. Add `"native": true` to fast action
   shots to capture all 24 frames/s without changing any edit points (see
-  Peter's dive and the duel). Both shelf shots always use 1080×1920 at 24 fps.
+  Peter's dive and the duel). Both shelf shots always use 1920×1080 at 24 fps.
 
 ```sh
 export REEL_FPS=24
@@ -174,8 +178,11 @@ below. You can `cut` finished shots while other shots are recording.
 - **Camera:** omit `camera` for the normal entrance. `scout` prints that
   view as `[x,y,z,lookX,lookY,lookZ,fov]` in meters, Y up, vertical degrees.
   Use `"camera": [[...], [...]]` for a steady push or track; waypoints are
-  equally spaced in time. Frame faces and action above the lower third and
-  clear of the right-hand buttons. Check for clipping throughout a move.
+  equally spaced in time. Compose for the whole width: show both sides of
+  a conversation or leave space ahead of a moving subject. Keep faces and
+  action above the lower-third captions. Check the top and both edges for
+  clipping throughout a move. If the subject looks small, narrow the field
+  of view or move closer in the app, then scout again.
   For overlapping action, try moving up and around the actors. In the duel,
   looking down over Peter's shoulder separates the blades from the faces.
   Use `gamma` from 0.5 to 2 only as needed; above 1 lifts dark shots.
@@ -193,20 +200,22 @@ below. You can `cut` finished shots while other shots are recording.
   music change, run `finish` again. Always finish after the last edit. Use a
   fresh `WORK` for a changed reading or capture grid to avoid stale frames.
 
-Watch `$WORK/$BOOK-demoreel.mp4` with sound and again muted at phone size.
+Watch `$WORK/$BOOK-demoreel.mp4` with sound and again muted at small size.
 Check the shelf opens the right book, the first sentence is intact, each
 reveal lands on the spoken words, the captions are readable, and the ending
-loops. Retake any stutter, distorted motion or obstructed action. Check the
+loops. Retake any stutter, black bars, distorted motion or obstructed action. Check the
 voice is clear over the effects, no words clip at edits, and no loading UI
-or broken frames slip in. `finish` checks 2,880 H.264 frames at 24 fps and a
-two-minute 48 kHz stereo AAC track. Check the export, decode the whole film,
-and sample every three seconds to see the visual mix at phone size:
+or broken frames slip in. `cut` rejects source frames that aren't 16:9.
+`finish` checks every clip and the master for 1920×1080 square pixels
+(display aspect 16:9), 2,880 H.264 frames in total and a two-minute 48 kHz
+stereo AAC track. Check the export, decode the whole film and sample every
+three seconds to see the visual mix:
 
 ```sh
-ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration,sample_rate,channels \
+ffprobe -v error -show_entries stream=codec_name,width,height,display_aspect_ratio,sample_aspect_ratio,r_frame_rate,nb_frames,duration,sample_rate,channels \
   -of json "$WORK/$BOOK-demoreel.mp4"
 ffmpeg -v error -xerror -i "$WORK/$BOOK-demoreel.mp4" -f null -
-ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=180:320,tile=8x5' \
+ffmpeg -v error -i "$WORK/$BOOK-demoreel.mp4" -vf 'fps=1/3,scale=320:180,tile=5x8' \
   -frames:v 1 -y "$WORK/contact.png"
 ffmpeg -hide_banner -nostats -i "$WORK/$BOOK-demoreel.mp4" -vn \
   -af 'ebur128=peak=true:framelog=verbose' -f null -
