@@ -213,6 +213,11 @@ ffmpeg -hide_banner -nostats -i "$WORK/$BOOK-demoreel.mp4" -vn \
 ```
 
 The mix targets −15 LUFS with headroom for AAC. Investigate any clipping.
+To check that the music hasn't masked any words, transcribe the **finished
+MP4** locally without giving the recognizer the script. For Peter Pan, three
+shots at a time worked well. Compare with the SRT, ignoring punctuation and
+number formatting (e.g. “second” vs “2nd”). Listen back to any discrepancies.
+
 Share the MP4 and `$WORK/$BOOK-demoreel.srt` as separate artifacts (e.g.
 under `/opt/cursor/artifacts/` on a cloud agent). The MP4 already contains
 the captions; don't display the SRT over them a second time. Credit the
