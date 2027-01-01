@@ -11,9 +11,10 @@ import type { Surface } from '../src/book-mesh'
 
 test('the published binding directory and preloads match the playable shelf exactly', () => {
   const books = collection(() => {}, () => {})
-  assert.equal(books.length, 5)
+  assert.equal(books.length, 6)
   assert.equal(books[3].artwork, '/binding/press/amontillado')
-  assert.equal(books.at(-1)!.artwork, '/binding/press/peter-pan')
+  assert.equal(books[4].artwork, '/binding/press/peter-pan')
+  assert.equal(books.at(-1)!.artwork, '/binding/press/peter-rabbit')
   const prints = books.flatMap(({ artwork }) =>
     ['cover', 'spine', 'back', 'frontispiece'].map(plate => `${artwork}/${plate}.webp`))
   const materials = ['/binding/pages.webp', '/binding/paper.webp', '/binding/walnut.webp']
@@ -22,12 +23,21 @@ test('the published binding directory and preloads match the playable shelf exac
     .map(file => '/' + relative('public', join(file.parentPath, file.name)).split(sep).join('/'))
   assert.deepEqual(files.sort(), [...prints, ...materials].sort())
   const unique = new Set(prints.map(path => createHash('sha256').update(readFileSync(`public${path}`)).digest('hex')))
-  assert.equal(unique.size, 20, 'each book has its own front, back, spine and frontispiece')
+  assert.equal(unique.size, 24, 'each book has its own front, back, spine and frontispiece')
 
   const { document } = parseHTML(readFileSync('index.html', 'utf8'))
   const preloads = [...document.querySelectorAll('link[rel="preload"][as="image"]')].map(link => link.getAttribute('href'))
   const spines = books.map(({ artwork }) => `${artwork}/spine.webp`)
   assert.deepEqual(preloads.sort(), [...spines, `${books.at(-1)!.artwork}/cover.webp`].sort())
+})
+
+test('the frontispieces print both ink and clear paper, including in audio-only mode', async () => {
+  for (const book of collection(() => {}, () => {})) {
+    const pixels=await sharp(`public${book.artwork}/frontispiece.webp`).greyscale().raw().toBuffer()
+    const ink=pixels.filter(v=>v<160).length/pixels.length
+    const paper=pixels.filter(v=>v>235).length/pixels.length
+    assert.ok(ink>.1 && paper>.4,`${book.title} · ${ink} ink, ${paper} paper`)
+  }
 })
 
 // Supply only the canvas I/O boundary. The app itself loads the plates,

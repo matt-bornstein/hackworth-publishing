@@ -45,6 +45,7 @@ function checkChapter(text: HTMLElement, book: Book, chapter: number) {
   const paragraphs = [...text.querySelectorAll('p')]
   assert.equal(spans.length, track.cues.length)
   if (book.id === 'amontillado') assert.equal(paragraphs.length, 89)
+  if (book.id === 'peter-rabbit') assert.equal(paragraphs.length, 36)
   assert.ok(paragraphs.map(p => p.textContent).join(' ') === track.cues.map(cue => cue[2]).join(' '))
   for (const [i, cue] of track.cues.entries()) {
     assert.ok(spans[i].textContent === cue[2])
@@ -88,8 +89,8 @@ test('all books print every paragraph and seek to every scene cut, including ret
       scenes += track.changes.length
     }
   }
-  assert.equal(chapters, 90)
-  assert.equal(scenes, 661)
+  assert.equal(chapters, 91)
+  assert.equal(scenes, 681)
 })
 
 test('switching books at the same chapter redraws long paragraphs as text, not markup', () => {

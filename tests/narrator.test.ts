@@ -50,7 +50,10 @@ test('each title uses approved opening and closing takes, Flash and cached word 
         const { text, offsets } = takes[i]
         assert.deepEqual(clip.starts, offsets.map(at => at ? .11 + at / 16 : 0))
         assert.deepEqual(clip.words?.flat(), [...text.matchAll(/\S+/gu)].map(word => .11 + word.index / 16))
-        assert.equal(clip.words?.[1][0], clip.starts[1])
+        // Potter's supper is just one caption. The first caption can have
+        // leading silence; every later one starts exactly at its first word.
+        assert.equal(clip.words?.length, offsets.length)
+        assert.deepEqual(clip.words?.slice(1).map(words => words[0]), clip.starts.slice(1))
       }
       store = cache()
       const replay = new SpeechClips(id)
@@ -79,5 +82,5 @@ test('every setting can be cued directly or rewound without fetching speech', t 
       }
     }
   }
-  assert.equal(visits, 661)
+  assert.equal(visits, 681)
 })

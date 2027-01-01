@@ -24,6 +24,11 @@ export const catalog = {
     cloth: '#102c45', height: 1432, breadth: 244, accent: '#f5d99b',
     source: 'https://www.gutenberg.org/cache/epub/16/pg16-images.html',
   },
+  'peter-rabbit': {
+    title: 'The Tale of Peter Rabbit', author: 'Beatrix Potter', imprint: 'London  ·  1902',
+    cloth: '#a4c6ad', height: 1408, breadth: 198, accent: '#d4edbe',
+    source: 'https://www.gutenberg.org/cache/epub/14838/pg14838-images.html',
+  },
 } satisfies Record<VolumeId, {
   title: string; author: string; imprint: string
   cloth: string; height: number; breadth: number; accent: string

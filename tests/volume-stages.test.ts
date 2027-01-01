@@ -27,7 +27,7 @@ for (const {id,book,visits} of selected) {
         assert.ok('volume' in visit && visit.volume===id)
         const report=await tour(visit,issues,s=>{
           scripts.run(s)
-          if (id==='peter-pan') rewindPerformance(s)
+          if (id==='peter-pan' || id==='peter-rabbit') rewindPerformance(s)
         })
         areas.push(report.area)
         triangles.push(report.triangles)

@@ -342,7 +342,8 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       await tick(1)
       await label(voice)
       atPassage(last)
-      await jump(last + 1)
+      // Potter closes on a single passage; select it again during repeat.
+      await jump(Math.min(last + 1, track.end - 1))
       assert.equal(get('repeat-scene').getAttribute('aria-pressed'), 'true')
       await jump(cut)
       assert.equal(get('repeat-scene').getAttribute('aria-pressed'), 'false')
@@ -675,6 +676,10 @@ test('chapter playback, text jumps, scene breaks and inline retry without a voic
       if (book.id === 'peter-pan') {
         assert.match(info.textContent!, /Peter and Wendy in 1911/)
         assert.match(info.textContent!, /17 sections · 193 scenes/)
+      }
+      if (book.id === 'peter-rabbit') {
+        assert.match(info.textContent!, /One complete story · 20 scenes/)
+        assert.match(info.textContent!, /pen lines and watercolours/)
       }
       assert.ok(info.querySelector('a[href^="https://www.gutenberg.org/"]'))
       assert.ok(info.querySelector('a[href="/NOTICES.txt"]'))
